@@ -9,7 +9,7 @@ export type GetBooksParams = {
   maxPrice?: number
   page?: number
   pageSize?: number
-  sort?: 'newest' | 'price_asc' | 'price_desc'
+  sort?: 'newest' | 'title_asc' | 'rating_desc'
 }
 
 // Expected REST endpoints (you can adjust to your backend):

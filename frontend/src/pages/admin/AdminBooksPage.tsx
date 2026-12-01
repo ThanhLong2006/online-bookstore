@@ -1,355 +1,238 @@
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Book, Category } from '../../types/book'
-import { formatVND } from '../../utils/format'
-import { mockBooks, mockCategories } from '../../services/api/mockData'
 import toast from 'react-hot-toast'
+import { useLibraryState } from '../../hooks/useLibraryState'
+import { createLibraryId, type LibraryBook } from '../../services/libraryStorage'
+import { mockCategories } from '../../services/api/mockData'
 
-function uid() {
-  return Math.random().toString(16).slice(2) + Date.now().toString(16)
-}
+type BookDraft = Omit<LibraryBook, 'id' | 'availableCopies'>
 
 export function AdminBooksPage() {
-  const [books, setBooks] = useState<Book[]>(() => [...mockBooks])
-  const categories = useMemo<Category[]>(() => [...mockCategories], [])
+  const { library, commitLibrary } = useLibraryState()
   const [bookQuery, setBookQuery] = useState('')
-  const [showAddForm, setShowAddForm] = useState(false)
-  const [editingId, setEditingId] = useState<string | number | null>(null)
-
-  const editingBook = useMemo(
-    () => books.find((b) => String(b.id) === String(editingId)) ?? null,
-    [books, editingId],
-  )
-
-  function removeBook(id: string | number) {
-    const b = books.find((x) => String(x.id) === String(id))
-    const ok = window.confirm(`Xoá sách "${b?.title ?? id}"?`)
-    if (!ok) return
-    setBooks((prev) => prev.filter((x) => String(x.id) !== String(id)))
-    if (String(editingId) === String(id)) setEditingId(null)
-  }
-
-  function upsertBook(next: Book) {
-    setBooks((prev) => {
-      const idx = prev.findIndex((b) => String(b.id) === String(next.id))
-      if (idx >= 0) {
-        const copy = [...prev]
-        copy[idx] = next
-        return copy
-      }
-      return [next, ...prev]
-    })
-  }
+  const [editingBook, setEditingBook] = useState<LibraryBook | null>(null)
+  const [showEditor, setShowEditor] = useState(false)
 
   const filteredBooks = useMemo(() => {
-    const q = bookQuery.trim().toLowerCase()
-    if (!q) return books
-    return books.filter((b) => {
-      const s = `${b.title ?? ''} ${b.author ?? ''} ${b.category?.name ?? ''}`.toLowerCase()
-      return s.includes(q)
-    })
-  }, [bookQuery, books])
+    const query = bookQuery.trim().toLocaleLowerCase()
+    if (!query) return library.books
+    return library.books.filter((book) =>
+      `${book.title} ${book.author} ${book.category}`.toLocaleLowerCase().includes(query),
+    )
+  }, [bookQuery, library.books])
+
+  function openAddForm() {
+    setEditingBook(null)
+    setShowEditor(true)
+  }
+
+  function saveBook(draft: BookDraft) {
+    const existing = editingBook
+    const borrowedCopies = existing ? existing.totalCopies - existing.availableCopies : 0
+    if (draft.totalCopies < borrowedCopies) {
+      toast.error(`Không thể giảm tổng bản thấp hơn ${borrowedCopies} cuốn đang được mượn.`)
+      return
+    }
+
+    const nextBook: LibraryBook = {
+      ...draft,
+      id: existing?.id ?? createLibraryId('BOOK'),
+      availableCopies: draft.totalCopies - borrowedCopies,
+    }
+    const books = existing
+      ? library.books.map((book) => book.id === existing.id ? nextBook : book)
+      : [nextBook, ...library.books]
+
+    if (commitLibrary({ ...library, books })) {
+      setShowEditor(false)
+      setEditingBook(null)
+      toast.success(existing ? 'Đã cập nhật đầu sách.' : 'Đã thêm đầu sách vào kho.')
+    }
+  }
+
+  function removeBook(book: LibraryBook) {
+    if (library.loans.some((loan) => loan.bookId === book.id && loan.status === 'borrowed')) {
+      toast.error('Sách đang được mượn. Hãy ghi nhận trả sách trước khi xoá đầu sách.')
+      return
+    }
+    if (!window.confirm(`Xoá "${book.title}" khỏi kho thư viện?`)) return
+    if (commitLibrary({ ...library, books: library.books.filter((item) => item.id !== book.id) })) {
+      toast.success('Đã xoá đầu sách khỏi kho.')
+    }
+  }
+
+  const totalCopies = library.books.reduce((sum, book) => sum + book.totalCopies, 0)
+  const availableCopies = library.books.reduce((sum, book) => sum + book.availableCopies, 0)
 
   return (
     <div className="space-y-5">
-      {/* Page header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: '#1A365D' }}>Quản trị</div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-stone-900">📚 Quản lý sách</h1>
-          <p className="text-sm text-stone-500">Thêm, sửa, xóa và quản lý toàn bộ danh mục sách.</p>
+          <div className="text-[9px] font-bold uppercase tracking-[0.17em] text-violet-500">Không gian thư viện</div>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-800">Kho sách</h1>
+          <p className="mt-1 text-xs text-slate-500">Quản lý danh mục, bản sách và thông tin giới thiệu.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowAddForm(!showAddForm)}
-          className="rounded-xl px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:opacity-90"
-          style={{ background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' }}>
-          {showAddForm ? '✕ Đóng form' : '+ Thêm sách mới'}
+        <button type="button" onClick={openAddForm} className="rounded-lg bg-violet-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700">
+          + Thêm đầu sách
         </button>
       </div>
 
-      {/* Add book form */}
-      {showAddForm && (
-        <AddBookCard
-          categories={categories}
-          onAdded={(b) => {
-            upsertBook(b)
-            setShowAddForm(false)
-            toast.success('Thêm sách thành công!')
-          }}
-        />
-      )}
+      <section className="grid gap-3 sm:grid-cols-3">
+        <QuickStat label="Đầu sách" value={library.books.length} />
+        <QuickStat label="Tổng số bản" value={totalCopies} />
+        <QuickStat label="Đang sẵn sàng" value={availableCopies} />
+      </section>
 
-      {/* Book table */}
-      <div className="overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-100 bg-amber-50/60 px-4 py-3">
+      <section className="overflow-hidden rounded-2xl border border-[#efedf5] bg-white shadow-[0_3px_14px_rgba(29,23,56,0.035)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f1eff6] px-4 py-4 sm:px-5">
           <div>
-            <div className="text-sm font-bold text-stone-900">Danh sách sách</div>
-            <div className="text-xs text-stone-500">{filteredBooks.length} sản phẩm</div>
+            <h2 className="text-sm font-bold text-slate-800">Danh mục đầu sách</h2>
+            <p className="mt-1 text-[10px] text-slate-400">{filteredBooks.length} kết quả · giá bán không áp dụng cho thư viện</p>
           </div>
-          <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-white px-3 py-2 shadow-sm focus-within:border-amber-400">
-            <svg viewBox="0 0 24 24" className="h-4 w-4 text-amber-500">
-              <path fill="currentColor" d="M10 18a8 8 0 1 1 5.293-14.293A8 8 0 0 1 10 18Zm0-2a6 6 0 1 0-4.243-1.757A5.98 5.98 0 0 0 10 16Zm9.707 5.293-4.256-4.256 1.414-1.414 4.256 4.256-1.414 1.414Z" />
+          <label className="flex w-full max-w-xs items-center gap-2 rounded-lg border border-[#e9e6f0] bg-white px-3 py-2 focus-within:border-violet-300">
+            <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" />
             </svg>
-            <input
-              value={bookQuery}
-              onChange={(e) => setBookQuery(e.target.value)}
-              className="w-64 bg-transparent text-sm outline-none placeholder:text-stone-400"
-              placeholder="Tìm tên sách, tác giả, thể loại..."
-            />
-          </div>
+            <input value={bookQuery} onChange={(event) => setBookQuery(event.target.value)} className="w-full bg-transparent text-xs text-slate-700 outline-none placeholder:text-slate-400" placeholder="Tìm tên sách, tác giả, thể loại..." />
+          </label>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full text-left text-sm">
-            <thead className="text-xs font-bold uppercase tracking-wide text-stone-600" style={{ background: '#fef9f3' }}>
+          <table className="min-w-full text-left text-xs">
+            <thead className="bg-[#fbfaff] text-[9px] font-bold uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="px-4 py-3">Sách</th>
+                <th className="px-4 py-3 sm:px-5">Đầu sách</th>
                 <th className="px-4 py-3">Thể loại</th>
-                <th className="px-4 py-3">Giá</th>
-                <th className="px-4 py-3">Tồn kho</th>
-                <th className="px-4 py-3 text-right">Hành động</th>
+                <th className="px-4 py-3">Năm</th>
+                <th className="px-4 py-3">Bản sẵn sàng</th>
+                <th className="px-4 py-3 text-right">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-amber-50">
-              {filteredBooks.map((b) => (
-                <tr key={String(b.id)} className="hover:bg-amber-50/40 transition">
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <div className="h-12 w-9 overflow-hidden rounded-lg border border-amber-100 bg-amber-50 shrink-0">
-                        {b.coverUrl ? (
-                          <img src={b.coverUrl} alt={b.title} className="h-full w-full object-cover" />
-                        ) : (
-                          <div className="h-full w-full flex items-center justify-center text-amber-300 text-lg">📖</div>
-                        )}
+            <tbody className="divide-y divide-[#f3f1f7]">
+              {filteredBooks.map((book) => (
+                <tr key={book.id} className="transition hover:bg-[#fcfbff]">
+                  <td className="px-4 py-3 sm:px-5">
+                    <div className="flex min-w-[220px] items-center gap-3">
+                      <div className="flex h-12 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[#efedf5] bg-[#f7f5ff]">
+                        {book.coverUrl
+                          ? <img src={book.coverUrl} alt={`Bìa sách ${book.title}`} className="h-full w-full object-cover" />
+                          : <span className="text-violet-300" aria-hidden="true">▤</span>}
                       </div>
                       <div className="min-w-0">
-                        <div className="line-clamp-1 font-semibold text-stone-900">{b.title}</div>
-                        <div className="line-clamp-1 text-xs text-stone-500">{b.author ?? '—'}</div>
+                        <div className="line-clamp-1 font-semibold text-slate-800">{book.title}</div>
+                        <div className="mt-0.5 line-clamp-1 text-[10px] text-slate-400">{book.author}</div>
                       </div>
                     </div>
                   </td>
+                  <td className="px-4 py-3 text-slate-600">{book.category}</td>
+                  <td className="px-4 py-3 text-slate-500">{book.year ?? '—'}</td>
                   <td className="px-4 py-3">
-                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                      {b.category?.name ?? '—'}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 font-bold" style={{ color: '#1A365D' }}>{formatVND(b.price)}</td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      (b.stock ?? 0) > 10 ? 'bg-green-100 text-green-700' :
-                      (b.stock ?? 0) > 0 ? 'bg-yellow-100 text-yellow-700' :
-                      'bg-red-100 text-red-700'
-                    }`}>
-                      {typeof b.stock === 'number' ? b.stock : '—'}
-                    </span>
+                    <span className={`font-semibold ${book.availableCopies === 0 ? 'text-rose-600' : 'text-emerald-700'}`}>{book.availableCopies}</span>
+                    <span className="text-slate-400"> / {book.totalCopies}</span>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setEditingId(b.id)}
-                        className="rounded-lg border border-amber-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-amber-50">
-                        ✏️ Sửa
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => removeBook(b.id)}
-                        className="rounded-lg bg-rose-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-600">
-                        🗑️ Xóa
-                      </button>
+                    <div className="flex justify-end gap-1.5">
+                      <button type="button" onClick={() => { setEditingBook(book); setShowEditor(true) }} className="rounded-lg border border-[#e9e6f0] px-2.5 py-1.5 text-[10px] font-semibold text-slate-600 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700">Sửa</button>
+                      <button type="button" onClick={() => removeBook(book)} className="rounded-lg border border-rose-100 px-2.5 py-1.5 text-[10px] font-semibold text-rose-600 transition hover:bg-rose-50">Xoá</button>
                     </div>
                   </td>
                 </tr>
               ))}
-              {filteredBooks.length === 0 && (
-                <tr>
-                  <td className="px-4 py-10 text-center text-stone-500" colSpan={5}>
-                    Không tìm thấy sách phù hợp.
-                  </td>
-                </tr>
-              )}
+              {filteredBooks.length === 0 && <tr><td className="px-5 py-10 text-center text-xs text-slate-400" colSpan={5}>Không tìm thấy đầu sách phù hợp.</td></tr>}
             </tbody>
           </table>
         </div>
+      </section>
 
-        {editingBook && (
-          <EditModal
-            book={editingBook}
-            categories={categories}
-            onClose={() => setEditingId(null)}
-            onSave={(b) => {
-              upsertBook(b)
-              setEditingId(null)
-              toast.success('Cập nhật sách thành công!')
-            }}
-          />
-        )}
-      </div>
+      {showEditor && (
+        <BookEditor
+          book={editingBook}
+          onClose={() => { setShowEditor(false); setEditingBook(null) }}
+          onSave={saveBook}
+        />
+      )}
     </div>
   )
 }
 
-function AddBookCard({ categories, onAdded }: { categories: Category[]; onAdded: (b: Book) => void }) {
-  const [title, setTitle] = useState('')
-  const [author, setAuthor] = useState('')
-  const [price, setPrice] = useState('')
-  const [categoryId, setCategoryId] = useState(categories[0]?.id ? String(categories[0].id) : '')
-  const [stock, setStock] = useState('10')
-  const [coverUrl, setCoverUrl] = useState('')
-  const [description, setDescription] = useState('')
-  const previewUrl = coverUrl.trim() || 'https://covers.openlibrary.org/b/id/8225266-L.jpg'
-  const canSubmit = title.trim() && price && Number(price) > 0
-
-  function onSubmit(e: FormEvent) {
-    e.preventDefault()
-    if (!canSubmit) return
-    const cat = categories.find((c) => String(c.id) === String(categoryId))
-    const b: Book = {
-      id: uid(),
-      title: title.trim(),
-      author: author.trim() || undefined,
-      price: Number(price),
-      category: cat,
-      stock: Number(stock || '0') || 0,
-      coverUrl: coverUrl.trim() || undefined,
-      description: description.trim() || undefined,
-      createdAt: new Date().toISOString(),
-    }
-    onAdded(b)
-    setTitle(''); setAuthor(''); setPrice(''); setStock('10'); setCoverUrl(''); setDescription('')
-  }
-
-  const inputCls = 'w-full rounded-xl border border-amber-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-100'
-  const labelCls = 'mb-1 text-xs font-bold uppercase tracking-wider text-stone-500'
-
+function QuickStat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm">
-      <h3 className="text-base font-bold text-stone-900 mb-4">➕ Thêm sách mới</h3>
-      <form onSubmit={onSubmit} className="grid gap-5 lg:grid-cols-[1fr_260px]">
-        <div className="grid gap-3 md:grid-cols-2">
-          <label className="block md:col-span-2">
-            <div className={labelCls}>Tên sách *</div>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} placeholder="Ví dụ: Clean Code" />
-          </label>
-          <label className="block">
-            <div className={labelCls}>Tác giả</div>
-            <input value={author} onChange={(e) => setAuthor(e.target.value)} className={inputCls} placeholder="Robert C. Martin" />
-          </label>
-          <label className="block">
-            <div className={labelCls}>Thể loại</div>
-            <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={inputCls}>
-              {categories.map((c) => <option key={String(c.id)} value={String(c.id)}>{c.name}</option>)}
-            </select>
-          </label>
-          <label className="block">
-            <div className={labelCls}>Giá (VND) *</div>
-            <input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ''))} className={inputCls} placeholder="199000" />
-          </label>
-          <label className="block">
-            <div className={labelCls}>Tồn kho</div>
-            <input inputMode="numeric" value={stock} onChange={(e) => setStock(e.target.value.replace(/[^\d]/g, ''))} className={inputCls} placeholder="10" />
-          </label>
-          <label className="block md:col-span-2">
-            <div className={labelCls}>Ảnh bìa (URL)</div>
-            <input value={coverUrl} onChange={(e) => setCoverUrl(e.target.value)} className={inputCls} placeholder="https://..." />
-          </label>
-          <label className="block md:col-span-2">
-            <div className={labelCls}>Mô tả</div>
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} className={`${inputCls} min-h-[80px] resize-none`} placeholder="Mô tả ngắn về sách..." />
-          </label>
-          <div className="md:col-span-2">
-            <button type="submit" disabled={!canSubmit}
-              className="w-full rounded-xl py-2.5 text-sm font-bold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' }}>
-              ✅ Thêm sách
-            </button>
-          </div>
-        </div>
-        <div className="h-fit rounded-2xl border border-amber-100 bg-amber-50 p-4">
-          <div className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2">Preview ảnh bìa</div>
-          <div className="overflow-hidden rounded-xl border border-amber-200 bg-white aspect-[4/5]">
-            <img src={previewUrl} alt="Preview" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
-          </div>
-          <p className="mt-2 text-xs text-stone-400">Dùng OpenLibrary hoặc Unsplash để có ảnh đẹp.</p>
-        </div>
-      </form>
+    <div className="rounded-xl border border-[#efedf5] bg-white p-4">
+      <div className="text-[10px] font-medium text-slate-500">{label}</div>
+      <div className="mt-1 text-xl font-bold text-slate-800">{value.toLocaleString('vi-VN')}</div>
     </div>
   )
 }
 
-function EditModal({ book, categories, onClose, onSave }: {
-  book: Book; categories: Category[]; onClose: () => void; onSave: (b: Book) => void
+function BookEditor({ book, onClose, onSave }: {
+  book: LibraryBook | null
+  onClose: () => void
+  onSave: (draft: BookDraft) => void
 }) {
-  const [title, setTitle] = useState(book.title)
-  const [author, setAuthor] = useState(book.author ?? '')
-  const [price, setPrice] = useState(String(book.price ?? 0))
-  const [categoryId, setCategoryId] = useState(book.category?.id ? String(book.category.id) : '')
-  const [stock, setStock] = useState(String(book.stock ?? 0))
-  const [coverUrl, setCoverUrl] = useState(book.coverUrl ?? '')
-  const [description, setDescription] = useState(book.description ?? '')
-  const canSubmit = title.trim() && Number(price) > 0
-  const inputCls = 'w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-amber-400'
+  const [title, setTitle] = useState(book?.title ?? '')
+  const [author, setAuthor] = useState(book?.author ?? '')
+  const [category, setCategory] = useState(book?.category ?? String(mockCategories[0]?.name ?? 'Chưa phân loại'))
+  const [year, setYear] = useState(book?.year ? String(book.year) : '')
+  const [totalCopies, setTotalCopies] = useState(String(book?.totalCopies ?? 1))
+  const [description, setDescription] = useState(book?.description ?? '')
+  const [coverUrl, setCoverUrl] = useState(book?.coverUrl ?? '')
+  const inputClass = 'mt-1 w-full rounded-lg border border-[#e6e3ec] bg-white px-3 py-2.5 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-50'
+  const canSave = title.trim().length > 0 && Number.isInteger(Number(totalCopies)) && Number(totalCopies) >= 0
 
-  function onSubmit(e: FormEvent) {
-    e.preventDefault()
-    if (!canSubmit) return
-    const cat = categories.find((c) => String(c.id) === String(categoryId))
-    onSave({ ...book, title: title.trim(), author: author.trim() || undefined, price: Number(price), category: cat, stock: Number(stock || '0') || 0, coverUrl: coverUrl.trim() || undefined, description: description.trim() || undefined })
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    if (!canSave) return
+    onSave({
+      title: title.trim(),
+      author: author.trim() || 'Chưa cập nhật',
+      category,
+      year: year ? Number(year) : undefined,
+      totalCopies: Number(totalCopies),
+      description: description.trim(),
+      coverUrl: coverUrl.trim() || undefined,
+    })
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-xl rounded-2xl border border-amber-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-amber-100 px-5 py-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-sm" onClick={onClose}>
+      <section role="dialog" aria-modal="true" aria-labelledby="book-editor-title" className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#efedf5] bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
+        <div className="flex items-center justify-between border-b border-[#f1eff6] px-5 py-4">
           <div>
-            <div className="font-bold text-stone-900">✏️ Sửa sách</div>
-            <div className="text-xs text-stone-500">ID: {String(book.id)}</div>
+            <h2 id="book-editor-title" className="text-sm font-bold text-slate-800">{book ? 'Chỉnh sửa đầu sách' : 'Thêm đầu sách'}</h2>
+            <p className="mt-1 text-[10px] text-slate-400">Thông tin giới thiệu và số bản phục vụ mượn đọc.</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-xl px-3 py-1.5 text-sm font-semibold text-stone-600 hover:bg-amber-50 transition">✕ Đóng</button>
+          <button type="button" onClick={onClose} aria-label="Đóng" className="rounded-lg px-2 py-1 text-slate-400 hover:bg-slate-50 hover:text-slate-700">✕</button>
         </div>
-        <form onSubmit={onSubmit} className="grid gap-3 p-5 md:grid-cols-2">
-          <label className="block md:col-span-2">
-            <div className="mb-1 text-xs font-bold uppercase tracking-wider text-stone-500">Tên sách</div>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} />
+        <form onSubmit={submit} className="grid gap-3 p-5 sm:grid-cols-2">
+          <label className="block text-[10px] font-semibold text-slate-600 sm:col-span-2">Tên sách *
+            <input autoFocus value={title} onChange={(event) => setTitle(event.target.value)} className={inputClass} required />
           </label>
-          <label className="block">
-            <div className="mb-1 text-xs font-bold uppercase tracking-wider text-stone-500">Tác giả</div>
-            <input value={author} onChange={(e) => setAuthor(e.target.value)} className={inputCls} />
+          <label className="text-[10px] font-semibold text-slate-600">Tác giả
+            <input value={author} onChange={(event) => setAuthor(event.target.value)} className={inputClass} />
           </label>
-          <label className="block">
-            <div className="mb-1 text-xs font-bold uppercase tracking-wider text-stone-500">Thể loại</div>
-            <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={inputCls}>
-              <option value="">—</option>
-              {categories.map((c) => <option key={String(c.id)} value={String(c.id)}>{c.name}</option>)}
+          <label className="text-[10px] font-semibold text-slate-600">Thể loại
+            <select value={category} onChange={(event) => setCategory(event.target.value)} className={inputClass}>
+              {[...new Set([...mockCategories.map((item) => item.name), category])].map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
           </label>
-          <label className="block">
-            <div className="mb-1 text-xs font-bold uppercase tracking-wider text-stone-500">Giá (VND)</div>
-            <input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ''))} className={inputCls} />
+          <label className="text-[10px] font-semibold text-slate-600">Năm xuất bản
+            <input inputMode="numeric" value={year} onChange={(event) => setYear(event.target.value.replace(/\D/g, '').slice(0, 4))} className={inputClass} placeholder="Ví dụ: 2020" />
           </label>
-          <label className="block">
-            <div className="mb-1 text-xs font-bold uppercase tracking-wider text-stone-500">Tồn kho</div>
-            <input inputMode="numeric" value={stock} onChange={(e) => setStock(e.target.value.replace(/[^\d]/g, ''))} className={inputCls} />
+          <label className="text-[10px] font-semibold text-slate-600">Tổng số bản
+            <input type="number" min="0" step="1" value={totalCopies} onChange={(event) => setTotalCopies(event.target.value)} className={inputClass} required />
           </label>
-          <label className="block md:col-span-2">
-            <div className="mb-1 text-xs font-bold uppercase tracking-wider text-stone-500">Ảnh bìa (URL)</div>
-            <input value={coverUrl} onChange={(e) => setCoverUrl(e.target.value)} className={inputCls} />
+          <label className="text-[10px] font-semibold text-slate-600 sm:col-span-2">Đường dẫn ảnh bìa
+            <input type="url" value={coverUrl} onChange={(event) => setCoverUrl(event.target.value)} className={inputClass} placeholder="https://..." />
           </label>
-          <label className="block md:col-span-2">
-            <div className="mb-1 text-xs font-bold uppercase tracking-wider text-stone-500">Mô tả</div>
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} className={`${inputCls} min-h-[80px] resize-none`} />
+          <label className="text-[10px] font-semibold text-slate-600 sm:col-span-2">Giới thiệu
+            <textarea rows={4} value={description} onChange={(event) => setDescription(event.target.value)} className={`${inputClass} resize-y`} placeholder="Mô tả ngắn về nội dung cuốn sách..." />
           </label>
-          <div className="md:col-span-2 flex justify-end gap-2">
-            <button type="button" onClick={onClose} className="rounded-xl border border-amber-200 bg-white px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-amber-50 transition">Huỷ</button>
-            <button type="submit" disabled={!canSubmit}
-              className="rounded-xl px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50"
-              style={{ background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' }}>
-              💾 Lưu thay đổi
-            </button>
+          <div className="flex justify-end gap-2 pt-2 sm:col-span-2">
+            <button type="button" onClick={onClose} className="rounded-lg border border-[#e9e6f0] px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Huỷ</button>
+            <button type="submit" disabled={!canSave} className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50">Lưu đầu sách</button>
           </div>
         </form>
-      </div>
+      </section>
     </div>
   )
 }

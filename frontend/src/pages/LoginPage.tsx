@@ -73,7 +73,7 @@ export function LoginPage() {
         const adminUser = { name: 'admin123', email: 'admin123@gmail.com', role: 'admin' as const }
         setAuthUser(adminUser)
         toast.success('Đăng nhập thành công với quyền Quản trị!')
-        navigate(next || '/', { replace: true })
+        navigate(next || '/admin', { replace: true })
         return
       }
 
@@ -84,7 +84,7 @@ export function LoginPage() {
 
       setAuthUser({ name: found.name, email: found.email, role: found.role })
       toast.success(found.role === 'admin' ? 'Đăng nhập thành công với quyền Quản trị!' : 'Đăng nhập thành công!')
-      navigate(next || '/', { replace: true })
+      navigate(next || (found.role === 'admin' ? '/admin' : '/'), { replace: true })
     } finally {
       setSubmitting(false)
     }

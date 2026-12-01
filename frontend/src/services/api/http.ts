@@ -6,7 +6,7 @@ export type ApiError = {
   details?: unknown
 }
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? ''
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '/api'
 
 function joinUrl(base: string, path: string) {
   if (!base) return path

@@ -134,7 +134,7 @@ export function RegisterPage() {
         {/* Form */}
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-505 dark:text-slate-400 mb-1">Tên hiển thị</label>
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Tên hiển thị</label>
             <input
               type="text"
               value={name}
@@ -142,7 +142,7 @@ export function RegisterPage() {
               onBlur={() => setTouched(prev => ({ ...prev, name: true }))}
               placeholder="Nguyễn Văn A"
               disabled={submitting}
-              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm outline-none transition focus:ring-1 focus:ring-amber-100 dark:bg-slate-950 dark:text-slate-100 ${
+              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-1 focus:ring-amber-100 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
                 fieldError('name')
                   ? 'border-rose-500 focus:border-rose-500'
                   : 'border-slate-200 focus:border-amber-400 dark:border-slate-700'
@@ -154,7 +154,7 @@ export function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-505 dark:text-slate-400 mb-1">Địa chỉ Email</label>
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Địa chỉ Email</label>
             <input
               type="email"
               value={email}
@@ -162,7 +162,7 @@ export function RegisterPage() {
               onBlur={() => setTouched(prev => ({ ...prev, email: true }))}
               placeholder="example@gmail.com"
               disabled={submitting}
-              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm outline-none transition focus:ring-1 focus:ring-amber-100 dark:bg-slate-955 dark:text-slate-100 ${
+              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-1 focus:ring-amber-100 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
                 fieldError('email')
                   ? 'border-rose-500 focus:border-rose-500'
                   : 'border-slate-200 focus:border-amber-400 dark:border-slate-700'
@@ -174,7 +174,7 @@ export function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-505 dark:text-slate-400 mb-1">Mật khẩu</label>
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Mật khẩu</label>
             <input
               type="password"
               value={password}
@@ -182,7 +182,7 @@ export function RegisterPage() {
               onBlur={() => setTouched(prev => ({ ...prev, password: true }))}
               placeholder="Tối thiểu 6 ký tự"
               disabled={submitting}
-              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm outline-none transition focus:ring-1 focus:ring-amber-100 dark:bg-slate-955 dark:text-slate-100 ${
+              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-1 focus:ring-amber-100 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
                 fieldError('password')
                   ? 'border-rose-500 focus:border-rose-500'
                   : 'border-slate-200 focus:border-amber-400 dark:border-slate-700'
@@ -194,7 +194,7 @@ export function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-505 dark:text-slate-400 mb-1">Xác nhận mật khẩu</label>
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Xác nhận mật khẩu</label>
             <input
               type="password"
               value={confirmPassword}
@@ -202,7 +202,7 @@ export function RegisterPage() {
               onBlur={() => setTouched(prev => ({ ...prev, confirmPassword: true }))}
               placeholder="Nhập lại mật khẩu"
               disabled={submitting}
-              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm outline-none transition focus:ring-1 focus:ring-amber-100 dark:bg-slate-955 dark:text-slate-100 ${
+              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-1 focus:ring-amber-100 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
                 fieldError('confirmPassword')
                   ? 'border-rose-500 focus:border-rose-500'
                   : 'border-slate-200 focus:border-amber-400 dark:border-slate-700'

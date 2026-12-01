@@ -71,3 +71,8 @@ app:
   rate-limit:
     capacity: ${RATE_LIMIT_CAPACITY:200}
     refill-per-minute: ${RATE_LIMIT_REFILL_PER_MINUTE:200}
+  ai:
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-2.5-flash}
+      requests-per-minute: ${GEMINI_REQUESTS_PER_MINUTE:10}

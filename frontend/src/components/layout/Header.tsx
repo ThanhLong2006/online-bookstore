@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, NavLink, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useCart } from '../../contexts/CartContext'
 import { useWishlist } from '../../contexts/WishlistContext'
 import { clearAuthUser, getAuthUser, onAuthChange } from '../../services/auth'
@@ -16,12 +16,14 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   ].join(' ')
 
 export function Header() {
+  const location = useLocation()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const initialQ = useMemo(() => searchParams.get('q') ?? '', [searchParams])
   const [q, setQ] = useState(initialQ)
   const [user, setUser] = useState(() => getAuthUser())
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false)
   const { totalQuantity } = useCart()
   const { count: favCount } = useWishlist()
   const [searchOpen, setSearchOpen] = useState(false)
@@ -86,6 +88,10 @@ export function Header() {
   useEffect(() => { setQ(initialQ) }, [initialQ])
 
   useEffect(() => {
+    setCategoryMenuOpen(false)
+  }, [location.pathname, location.search])
+
+  useEffect(() => {
     function onDocMouseDown(e: MouseEvent) {
       const el = searchWrapRef.current
       if (!el) return
@@ -141,8 +147,24 @@ export function Header() {
             <NavLink to="/" className={navLinkClass} end>Trang chủ</NavLink>
 
             {/* Danh mục dropdown */}
-            <div className="group relative">
-              <NavLink to="/books" className={navLinkClass}>
+            <div
+              className="group relative"
+              onMouseEnter={() => setCategoryMenuOpen(true)}
+              onMouseLeave={() => setCategoryMenuOpen(false)}
+              onFocus={() => setCategoryMenuOpen(true)}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                  setCategoryMenuOpen(false)
+                }
+              }}
+            >
+              <NavLink
+                to="/books"
+                className={navLinkClass}
+                aria-haspopup="true"
+                aria-expanded={categoryMenuOpen}
+                onClick={() => setCategoryMenuOpen(false)}
+              >
                 <span className="inline-flex items-center gap-1">
                   Danh mục sách
                   <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-slate-400 transition group-hover:rotate-180 duration-200">
@@ -150,7 +172,19 @@ export function Header() {
                   </svg>
                 </span>
               </NavLink>
-              <div className="pointer-events-none absolute left-0 top-full mt-2 w-[700px] opacity-0 transition-all duration-150 group-hover:pointer-events-auto group-hover:opacity-100" style={{ zIndex: 100 }}>
+              <div
+                aria-hidden="true"
+                className={`absolute left-0 top-full h-2 w-[700px] ${categoryMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
+              />
+              <div
+                aria-hidden={!categoryMenuOpen}
+                onClick={() => setCategoryMenuOpen(false)}
+                className={[
+                  'absolute left-0 top-full mt-2 w-[700px] transition-all duration-150',
+                  categoryMenuOpen ? 'visible pointer-events-auto opacity-100' : 'invisible pointer-events-none opacity-0',
+                ].join(' ')}
+                style={{ zIndex: 100 }}
+              >
                 <div className="rounded-2xl border border-[#E6E6E6] bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
                   <div className="grid gap-6 grid-cols-12">
                     <div className="col-span-8 grid grid-cols-3 gap-6">

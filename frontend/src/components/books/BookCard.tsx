@@ -8,10 +8,12 @@ export function BookCard({
   book,
   showTrendingBadge = false,
   showExclusiveBadge = false,
+  variant = 'store',
 }: {
   book: Book
   showTrendingBadge?: boolean
   showExclusiveBadge?: boolean
+  variant?: 'store' | 'library'
 }) {
   const { has: hasWish, toggle: toggleWish } = useWishlist()
   const { has: hasCompare, toggle: toggleCompare } = useCompare()
@@ -30,14 +32,15 @@ export function BookCard({
   const ratingCount = typeof book.ratingCount === 'number' ? book.ratingCount : undefined
   const sold = typeof book.sold === 'number' ? book.sold : undefined
   const views = typeof book.views === 'number' ? book.views : undefined
+  const isLibrary = variant === 'library'
 
   return (
     <Link
       to={`/books/${book.id}`}
-      className="group flex flex-col justify-between overflow-hidden rounded-lg border border-[#E6E6E6] bg-white shadow-[0_2px_4px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_16px_rgba(0,0,0,0.12)] dark:border-slate-800 dark:bg-slate-900"
+      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e7e9e1] bg-white shadow-[0_8px_24px_rgba(47,54,42,0.045)] transition-all duration-300 hover:-translate-y-1 hover:border-[#cbd8c8] hover:shadow-[0_16px_30px_rgba(47,54,42,0.11)] dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
     >
       <div className="p-3 pb-0 relative">
-        <div className="relative aspect-[3/4] w-full overflow-hidden rounded bg-[#F7F9FA] flex items-center justify-center p-4 border border-slate-100 dark:bg-slate-800 dark:border-slate-700">
+        <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl border border-[#edf0e9] bg-[#f5f6ef] p-4 flex items-center justify-center dark:border-slate-700 dark:bg-slate-800">
           <img
             src={book.coverUrl || 'https://covers.openlibrary.org/b/id/8225266-L.jpg'}
             alt={book.title}
@@ -49,16 +52,16 @@ export function BookCard({
           {/* Discount / New Badges (Top Left) */}
           <div className="absolute left-2 top-2 flex flex-col gap-1 z-10 pointer-events-none">
             {book.isNew && (
-              <span className="inline-flex items-center rounded bg-[#1A365D] px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm">
-                NEW
+              <span className="inline-flex items-center rounded-md bg-[#385643] px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm">
+                {isLibrary ? 'Mới nhập' : 'NEW'}
               </span>
             )}
-            {discountPercent ? (
-              <span className="inline-flex items-center rounded bg-[#C2410C] px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm">
+            {!isLibrary && discountPercent ? (
+              <span className="inline-flex items-center rounded-md bg-[#b86c45] px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm">
                 -{discountPercent}%
               </span>
             ) : null}
-            {showExclusiveBadge || (book.price && book.price > 250000) ? (
+            {!isLibrary && (showExclusiveBadge || (book.price && book.price > 250000)) ? (
               <span className="inline-flex items-center rounded bg-rose-600 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm">
                 Độc Quyền
               </span>
@@ -79,8 +82,8 @@ export function BookCard({
                   ? 'border-rose-200 bg-rose-50 text-rose-600'
                   : 'border-slate-200 bg-white/90 text-slate-600 hover:bg-white hover:text-rose-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
               ].join(' ')}
-              aria-label="Yêu thích"
-              title="Yêu thích"
+              aria-label={isLibrary ? 'Lưu vào danh sách đọc' : 'Yêu thích'}
+              title={isLibrary ? 'Lưu vào danh sách đọc' : 'Yêu thích'}
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
                 <path
@@ -89,37 +92,39 @@ export function BookCard({
                 />
               </svg>
             </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault()
-                toggleCompare(book)
-              }}
-              className={[
-                'inline-flex h-8 w-8 items-center justify-center rounded-lg border shadow-sm transition-all',
-                compared
-                  ? 'border-blue-200 bg-blue-50 text-blue-700'
-                  : 'border-slate-200 bg-white/90 text-slate-600 hover:bg-white hover:text-[#1A365D] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
-              ].join(' ')}
-              aria-label="So sánh"
-              title="So sánh"
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-                <path
-                  fill="currentColor"
-                  d="M5 9h2v10H5V9Zm6-4h2v14h-2V5Zm6 7h2v7h-2v-7Z"
-                />
-              </svg>
-            </button>
+            {!isLibrary && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault()
+                  toggleCompare(book)
+                }}
+                className={[
+                  'inline-flex h-8 w-8 items-center justify-center rounded-lg border shadow-sm transition-all',
+                  compared
+                    ? 'border-[#cbd8c8] bg-[#edf3ed] text-[#385643]'
+                    : 'border-slate-200 bg-white/90 text-slate-600 hover:bg-white hover:text-[#385643] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
+                ].join(' ')}
+                aria-label="So sánh"
+                title="So sánh"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M5 9h2v10H5V9Zm6-4h2v14h-2V5Zm6 7h2v7h-2v-7Z"
+                  />
+                </svg>
+              </button>
+            )}
           </div>
         </div>
       </div>
 
       <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
         <div className="space-y-1">
-          <div className="line-clamp-2 text-sm font-semibold leading-snug text-[#212121] dark:text-[#F8FAFC]">
+          <div className="line-clamp-2 text-sm font-semibold leading-snug text-[#29382f] dark:text-[#F8FAFC]">
             {showTrendingBadge && (
-              <span className="inline-flex items-center gap-0.5 rounded bg-[#C2410C] px-1 py-0.5 text-[9px] font-black uppercase text-white mr-1.5 shadow-sm select-none align-middle">
+              <span className="inline-flex items-center gap-0.5 rounded-md bg-[#b86c45] px-1 py-0.5 text-[9px] font-black uppercase text-white mr-1.5 shadow-sm select-none align-middle">
                 <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                 </svg>
@@ -131,8 +136,13 @@ export function BookCard({
           <div className="line-clamp-1 text-xs text-slate-550 dark:text-slate-450">{book.author ?? '—'}</div>
         </div>
 
+        {isLibrary && (
+          <p className="line-clamp-3 text-xs leading-5 text-slate-600 dark:text-slate-400">
+            {book.description || 'Chưa có phần giới thiệu cho cuốn sách này.'}
+          </p>
+        )}
+
         <div className="space-y-1.5 mt-auto">
-          {/* Rating and Sold */}
           <div className="flex items-center justify-between gap-2">
             {rating !== undefined ? (
               <div className="flex items-center gap-1 text-[11px]">
@@ -145,23 +155,37 @@ export function BookCard({
             ) : (
               <div className="text-[11px] text-slate-400">—</div>
             )}
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              {sold !== undefined ? `${formatCompact(sold)} đã bán` : '—'}
-            </div>
+            {isLibrary ? (
+              <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                {[book.category?.name, book.year].filter(Boolean).join(' · ') || 'Thông tin sách'}
+              </div>
+            ) : (
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                {sold !== undefined ? `${formatCompact(sold)} đã bán` : '—'}
+              </div>
+            )}
           </div>
 
-          {/* Price and original price */}
-          <div className="flex items-end justify-between gap-1.5 pt-0.5">
-            <div className="min-w-0">
-              <div className="text-sm font-bold text-[#1A365D] dark:text-blue-400">{formatVND(book.price)}</div>
-              {original && original > book.price ? (
-                <div className="text-[10px] text-slate-400 line-through leading-none">{formatVND(original)}</div>
-              ) : null}
+          {isLibrary ? (
+            <div className="flex items-center justify-between border-t border-[#edf0e9] pt-2 text-[11px] font-semibold text-[#47634e] dark:border-slate-700 dark:text-emerald-300">
+              <span>{book.pages ? `${book.pages} trang` : 'Giới thiệu sách'}</span>
+              <span className="inline-flex items-center gap-1 transition group-hover:gap-2">
+                Xem sách <span aria-hidden="true">→</span>
+              </span>
             </div>
-            <div className="text-[10px] text-slate-405 font-medium shrink-0">
-              {views !== undefined ? `${formatCompact(views)} xem` : '—'}
+          ) : (
+            <div className="flex items-end justify-between gap-1.5 pt-0.5">
+              <div className="min-w-0">
+                <div className="text-sm font-bold text-[#385643] dark:text-emerald-300">{formatVND(book.price)}</div>
+                {original && original > book.price ? (
+                  <div className="text-[10px] text-slate-400 line-through leading-none">{formatVND(original)}</div>
+                ) : null}
+              </div>
+              <div className="text-[10px] text-slate-405 font-medium shrink-0">
+                {views !== undefined ? `${formatCompact(views)} xem` : '—'}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
       </div>

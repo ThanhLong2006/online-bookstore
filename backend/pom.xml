@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.3.8</version>
+        <version>3.5.16</version>
         <relativePath/>
     </parent>
 
@@ -17,7 +17,7 @@
     <description>Production-ready secure full-stack backend</description>
 
     <properties>
-        <java.version>21</java.version>
+        <java.version>25</java.version>
         <mapstruct.version>1.5.5.Final</mapstruct.version>
         <jjwt.version>0.12.6</jjwt.version>
     </properties>
@@ -54,7 +54,7 @@
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>2.6.0</version>
+            <version>2.10.1</version>
         </dependency>
         <dependency>
             <groupId>com.bucket4j</groupId>
@@ -107,9 +107,9 @@
     <artifactId>maven-compiler-plugin</artifactId>
     <version>3.13.0</version>   <!-- bạn đang dùng cái này rồi -->
     <configuration>
-        <source>21</source>
-        <target>21</target>
-        <release>21</release>
+        <source>25</source>
+        <target>25</target>
+        <release>25</release>
         <proc>full</proc>                  <!-- quan trọng cho Lombok -->
         <annotationProcessorPaths>
             <path>

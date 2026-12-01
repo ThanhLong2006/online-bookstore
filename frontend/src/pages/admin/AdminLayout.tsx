@@ -1,156 +1,213 @@
+import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { clearAuthUser, getAuthUser } from '../../services/auth'
+import { useLibraryState } from '../../hooks/useLibraryState'
 
+const navigation = [
+  {
+    title: 'Không gian thư viện',
+    links: [
+      { label: 'Tổng quan', to: '/admin', icon: 'dashboard' },
+      { label: 'Kho sách', to: '/admin/books', icon: 'books' },
+      { label: 'Độc giả', to: '/admin/users', icon: 'users' },
+      { label: 'Mượn & trả', to: '/admin/orders', icon: 'loans' },
+      { label: 'Quá hạn & phạt', to: '/admin/overdue', icon: 'overdue' },
+    ],
+  },
+  {
+    title: 'Quản trị',
+    links: [{ label: 'Hồ sơ cá nhân', to: '/admin/profile', icon: 'profile' }],
+  },
+]
 
+const pageTitles: Record<string, string> = {
+  '/admin': 'Tổng quan',
+  '/admin/books': 'Kho sách',
+  '/admin/orders': 'Mượn & trả',
+  '/admin/overdue': 'Quá hạn & phạt',
+  '/admin/users': 'Độc giả',
+  '/admin/profile': 'Hồ sơ cá nhân',
+}
+
+function MenuIcon({ name }: { name: string }) {
+  const paths: Record<string, string> = {
+    dashboard: 'M3 3h8v8H3V3Zm10 0h8v5h-8V3Zm0 7h8v11h-8V10ZM3 13h8v8H3v-8Z',
+    books: 'M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17ZM4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 6h8m-8 4h8',
+    loans: 'M5 4h14v16H5zM8 8h8M8 12h5m5 5 2 2 4-5',
+    users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7a4 4 0 0 1 0 8m2 3a4 4 0 0 1 4 4v2',
+    overdue: 'M12 3 2.5 20h19L12 3Zm0 6v5m0 3h.01',
+    profile: 'M20 21a8 8 0 0 0-16 0m8-10a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z',
+  }
+
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={paths[name] ?? paths.dashboard} />
+    </svg>
+  )
+}
 
 export function AdminLayout() {
   const user = getAuthUser()
   const navigate = useNavigate()
   const location = useLocation()
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const { library } = useLibraryState()
+  const overdueCount = library.loans.filter((loan) => loan.status === 'borrowed' && Date.parse(loan.dueAt) < Date.now()).length
 
-  // Chưa đăng nhập
   if (!user) {
     return (
-      <div className="mx-auto max-w-lg space-y-4 rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-md">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl text-white text-2xl shadow-lg"
-          style={{ background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' }}>
-          🔒
-        </div>
-        <div className="text-xl font-bold text-stone-900">Cần đăng nhập để vào quản trị</div>
-        <p className="text-sm text-stone-500">Vui lòng đăng nhập để tiếp tục.</p>
-        <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-          <Link
-            to={`/login?next=${encodeURIComponent(location.pathname)}`}
-            className="rounded-xl px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:opacity-90"
-            style={{ background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' }}>
-            Đăng nhập
-          </Link>
-          <Link to="/"
-            className="rounded-xl border border-amber-200 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 transition hover:bg-amber-50">
-            Về trang chủ
+      <div className="flex min-h-dvh items-center justify-center bg-[#f7f7fb] p-5">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+            <MenuIcon name="books" />
+          </div>
+          <h1 className="text-xl font-bold text-slate-900">Đăng nhập để tiếp tục</h1>
+          <p className="mt-2 text-sm text-slate-500">Vui lòng đăng nhập bằng tài khoản quản trị để mở trang thư viện.</p>
+          <Link to={`/login?next=${encodeURIComponent(location.pathname)}`} className="mt-6 inline-flex rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700">
+            Đi đến đăng nhập
           </Link>
         </div>
       </div>
     )
   }
 
-  // Không đủ quyền
   if (user.role !== 'admin') {
     return (
-      <div className="mx-auto max-w-lg space-y-4 rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-md">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl text-2xl shadow-lg"
-          style={{ background: 'linear-gradient(135deg, #dc2626, #ef4444)' }}>
-          ⛔
-        </div>
-        <div className="text-xl font-bold text-stone-900">Không đủ quyền truy cập</div>
-        <p className="text-sm text-stone-500">
-          Tài khoản <strong className="text-stone-800">{user.name}</strong> không có quyền Admin.
-        </p>
-        <div className="rounded-xl border border-amber-100 bg-amber-50 p-3 text-xs text-stone-600">
-          💡 Để được quyền Admin, hãy <strong>đăng ký tài khoản mới với tên là "admin"</strong>.
-        </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-          <Link to="/"
-            className="rounded-xl px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:opacity-90"
-            style={{ background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' }}>
+      <div className="flex min-h-dvh items-center justify-center bg-[#f7f7fb] p-5">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+            <MenuIcon name="overdue" />
+          </div>
+          <h1 className="text-xl font-bold text-slate-900">Bạn không có quyền truy cập</h1>
+          <p className="mt-2 text-sm text-slate-500">Tài khoản {user.email} không có quyền quản trị thư viện.</p>
+          <Link to="/" className="mt-6 inline-flex rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700">
             Về trang chủ
-          </Link>
-          <Link to="/login"
-            className="rounded-xl border border-amber-200 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 transition hover:bg-amber-50">
-            Đăng nhập lại
           </Link>
         </div>
       </div>
     )
   }
 
-  // Admin hợp lệ
+  const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('') || 'A'
+  const pageTitle = pageTitles[location.pathname] ?? 'Thư viện'
+
+  function logout() {
+    clearAuthUser()
+    navigate('/', { replace: true })
+  }
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
-      {/* Sidebar Admin */}
-      <aside className="h-fit rounded-2xl border border-amber-200 bg-white shadow-sm lg:sticky lg:top-24 overflow-hidden">
-        {/* Header sidebar */}
-        <div className="p-4 text-white" style={{ background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' }}>
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-lg font-extrabold">
-              👑
-            </div>
-            <div>
-              <div className="text-sm font-bold">Quản trị viên</div>
-              <div className="text-xs text-amber-200 truncate max-w-[140px]">{user.email}</div>
-            </div>
-          </div>
+    <div className="flex h-dvh min-h-[540px] overflow-hidden bg-[#faf9fc] text-slate-800">
+      {sidebarOpen && (
+        <button type="button" aria-label="Đóng menu" onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-30 bg-slate-950/30 lg:hidden" />
+      )}
+
+      <aside className={`fixed inset-y-0 left-0 z-40 flex w-[250px] flex-col border-r border-[#eceaf2] bg-white transition-transform duration-200 lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <Link to="/admin" className="flex h-[84px] shrink-0 items-center gap-3 border-b border-[#f0eef5] px-6">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-600 text-white shadow-sm shadow-violet-200">
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22.5v-17Z" />
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M8 7h8m-8 4h8" />
+            </svg>
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[15px] font-extrabold tracking-tight text-slate-900">SachStore</span>
+            <span className="mt-0.5 block text-[9px] font-semibold tracking-[0.18em] text-slate-400">THƯ VIỆN SỐ</span>
+          </span>
+        </Link>
+
+        <div className="mx-4 mt-4 flex items-center gap-3 rounded-xl border border-[#eeecf4] bg-white px-3 py-3">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V10Z" />
+            </svg>
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[11px] font-bold text-slate-700">Thư viện trung tâm</span>
+            <span className="mt-0.5 block truncate text-[10px] text-slate-400">Chi nhánh Nguyễn Huệ</span>
+          </span>
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-label="Chi nhánh đang hoạt động" />
         </div>
 
-        {/* Nav links */}
-        <div className="p-3 space-y-0.5">
-          <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-widest text-stone-400">Menu</div>
-
-          <NavLink to="/admin" end
-            className={({ isActive }) =>
-              `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${isActive ? 'text-white shadow-sm' : 'text-stone-600 hover:bg-amber-50 hover:text-amber-900'}`
-            }
-            style={({ isActive }) => isActive ? { background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' } : {}}>
-            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" style={{ width: '20px', height: '20px' }}><path fill="currentColor" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" /></svg>
-            Dashboard
-          </NavLink>
-
-          <NavLink to="/admin/books"
-            className={({ isActive }) =>
-              `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${isActive ? 'text-white shadow-sm' : 'text-stone-600 hover:bg-amber-50 hover:text-amber-900'}`
-            }
-            style={({ isActive }) => isActive ? { background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' } : {}}>
-            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" style={{ width: '20px', height: '20px' }}><path fill="currentColor" d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-6 2 1 2H9l1-2h2zm6 16H6V4h2v4h8V4h2v16z" /></svg>
-            Quản lý sách
-          </NavLink>
-
-          <NavLink to="/admin/users"
-            className={({ isActive }) =>
-              `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${isActive ? 'text-white shadow-sm' : 'text-stone-600 hover:bg-amber-50 hover:text-amber-900'}`
-            }
-            style={({ isActive }) => isActive ? { background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' } : {}}>
-            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" style={{ width: '20px', height: '20px' }}><path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z" /></svg>
-            Người dùng
-          </NavLink>
-
-          <NavLink to="/admin/orders"
-            className={({ isActive }) =>
-              `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${isActive ? 'text-white shadow-sm' : 'text-stone-600 hover:bg-amber-50 hover:text-amber-900'}`
-            }
-            style={({ isActive }) => isActive ? { background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' } : {}}>
-            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" style={{ width: '20px', height: '20px' }}><path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" /></svg>
-            Đơn hàng
-          </NavLink>
-
-          <NavLink to="/admin/profile"
-            className={({ isActive }) =>
-              `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${isActive ? 'text-white shadow-sm' : 'text-stone-600 hover:bg-amber-50 hover:text-amber-900'}`
-            }
-            style={({ isActive }) => isActive ? { background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' } : {}}>
-            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" style={{ width: '20px', height: '20px' }}><path fill="currentColor" d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" /></svg>
-            Hồ sơ Admin
-          </NavLink>
-
-          <div className="h-px bg-amber-100 my-2" />
-
-          <Link to="/"
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-stone-500 hover:bg-amber-50 transition">
-            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" style={{ width: '20px', height: '20px' }}><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" /></svg>
-            Về trang chủ
+        <nav className="admin-scrollbar flex-1 space-y-6 overflow-y-auto px-4 py-6">
+          {navigation.map((group) => (
+            <section key={group.title}>
+              <h2 className="mb-2 px-2 text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">{group.title}</h2>
+              <div className="space-y-1">
+                {group.links.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.to === '/admin'}
+                    onClick={() => setSidebarOpen(false)}
+                    className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[12px] font-semibold transition ${isActive ? 'bg-[#f0edff] text-violet-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}
+                  >
+                    <MenuIcon name={item.icon} />
+                    <span className="flex-1">{item.label}</span>
+                    {item.to === '/admin/overdue' && overdueCount > 0 && (
+                      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-50 px-1 text-[10px] font-bold text-rose-500">{overdueCount}</span>
+                    )}
+                  </NavLink>
+                ))}
+              </div>
+            </section>
+          ))}
+          <Link to="/" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[12px] font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-violet-700">
+            <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V10Z" />
+            </svg>
+            Về trang giới thiệu sách
           </Link>
+        </nav>
 
-          <button type="button"
-            onClick={() => { clearAuthUser(); navigate('/', { replace: true }) }}
-            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 transition">
-            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" style={{ width: '20px', height: '20px' }}><path fill="currentColor" d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" /></svg>
-            Đăng xuất
-          </button>
+        <div className="m-4 rounded-xl border border-[#eeecf4] bg-[#faf9ff] p-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-700">Ngày hội đọc sách</span>
+            <span className="text-violet-400" aria-hidden="true">✦</span>
+          </div>
+          <p className="mt-1 text-[10px] leading-relaxed text-slate-400">Cùng lan toả niềm vui đọc mỗi ngày.</p>
+          <Link to="/" className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-violet-600 hover:text-violet-700">Khám phá <span aria-hidden="true">→</span></Link>
         </div>
       </aside>
 
-      {/* Nội dung chính */}
-      <div className="min-w-0">
-        <Outlet />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="z-20 flex h-[62px] shrink-0 items-center justify-between border-b border-[#eeecf4] bg-white px-4 sm:px-7">
+          <div className="flex min-w-0 items-center gap-3">
+            <button type="button" aria-label="Mở menu" onClick={() => setSidebarOpen(true)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 lg:hidden">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </button>
+            <div className="truncate text-xs text-slate-400">
+              <span>Thư viện</span>
+              <span className="mx-2">/</span>
+              <span className="font-semibold text-slate-700">{pageTitle}</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 sm:gap-4">
+            <span className="hidden rounded-md border border-[#efedf5] bg-[#faf9fc] px-2.5 py-1 text-[9px] font-bold tracking-wide text-slate-500 sm:inline-flex">DEMO · Lưu trên thiết bị</span>
+            <span className="hidden items-center gap-1.5 text-[10px] text-slate-500 md:inline-flex">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" />
+              </svg>
+              {new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date())}
+            </span>
+            <Link to="/admin/overdue" aria-label={`Quá hạn: ${overdueCount}`} title={`${overdueCount} phiếu quá hạn`} className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#efedf5] text-slate-500 transition hover:bg-violet-50 hover:text-violet-600">
+              <MenuIcon name="overdue" />
+              {overdueCount > 0 && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-rose-400 ring-2 ring-white" />}
+            </Link>
+            <div className="hidden h-6 w-px bg-slate-200 sm:block" />
+            <div className="flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-100 text-[11px] font-bold text-violet-700">{initials}</span>
+              <span className="hidden max-w-28 truncate text-xs font-semibold text-slate-700 sm:block">{user.name}</span>
+              <button type="button" onClick={logout} className="hidden text-[10px] font-semibold text-slate-500 transition hover:text-violet-700 sm:block">Đăng xuất</button>
+            </div>
+          </div>
+        </header>
+
+        <main className="admin-scrollbar min-h-0 flex-1 overflow-y-auto">
+          <div className="mx-auto w-full max-w-[1500px] p-4 sm:p-6 lg:p-8">
+            <Outlet />
+          </div>
+        </main>
       </div>
     </div>
   )

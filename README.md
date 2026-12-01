@@ -1,8 +1,8 @@
-# Secure Task Full-Stack (Java 21 + React 18)
+# Secure Task Full-Stack (Java 25 + React 18)
 
 ## 1) Project structure
 
-- `backend/`: Spring Boot 3.3 API (JWT, RBAC, PostgreSQL, Mail, Swagger, Cache, Rate Limiting)
+- `backend/`: Spring Boot 3.5 API (JWT, RBAC, PostgreSQL, Mail, Swagger, Cache, Rate Limiting)
 - `frontend/`: React 18 + TypeScript + Vite + Tailwind + Axios + Zustand + RHF + Zod
 - `Dockerfile.backend`: backend multi-stage image
 - `Dockerfile.frontend`: frontend multi-stage image
@@ -12,7 +12,7 @@
 
 ## 2) Backend features
 
-- Java 21, Spring Boot 3.3.x, Maven
+- Java 25 LTS, Spring Boot 3.5.x, Maven
 - Spring Security 6 + JWT HS512 (`jjwt-api`, `jjwt-impl`, `jjwt-jackson`)
 - Access token: 15 minutes, refresh token: 7 days
 - BCrypt password hashing
@@ -44,11 +44,14 @@
 - `PUT /api/tasks/{id}`
 - `DELETE /api/tasks/{id}`
 
+### Book assistant
+- `POST /api/assistant/books` — Gemini-powered book recommendations and summaries
+
 ## 4) Local run (without Docker)
 
 ### Backend
-1. Install Java 21 + Maven
-2. Copy `.env.example` to `.env` and set DB/SMTP/JWT values
+1. Install Java 25 LTS + Maven
+2. Copy `.env.example` to `.env` and set DB/SMTP/JWT values. Set `GEMINI_API_KEY` to enable AI recommendations and summaries; the key is used by the backend only.
 3. Export env vars to shell (or configure IDE run profile)
 4. Run:
    - `cd backend`
@@ -59,8 +62,11 @@
 1. `cd frontend`
 2. `npm install`
 3. Create `frontend/.env`:
-   - `VITE_API_URL=http://localhost:8080`
+   - `VITE_API_BASE_URL=/api` (Vite proxies API requests to the backend at `http://localhost:8080` during development)
+   - Google Books search on the home page uses the public Google Books API and does not require an API key.
 4. `npm run dev`
+
+The assistant endpoint is limited per client IP. Configure `GEMINI_REQUESTS_PER_MINUTE` to adjust the limit.
 
 ## 5) Docker deployment
 

@@ -633,7 +633,7 @@ export function mockGetBooks(params?: {
   maxPrice?: number
   page?: number
   pageSize?: number
-  sort?: 'newest' | 'price_asc' | 'price_desc'
+  sort?: 'newest' | 'title_asc' | 'rating_desc'
 }): PageResult<Book> {
   const q = params?.q?.trim() ?? ''
   const categoryId = params?.categoryId
@@ -666,8 +666,8 @@ export function mockGetBooks(params?: {
   }
 
   items.sort((a, b) => {
-    if (sort === 'price_asc') return a.price - b.price
-    if (sort === 'price_desc') return b.price - a.price
+    if (sort === 'title_asc') return a.title.localeCompare(b.title, 'vi', { sensitivity: 'base' })
+    if (sort === 'rating_desc') return (b.rating ?? 0) - (a.rating ?? 0)
     const da = a.createdAt ? new Date(a.createdAt).getTime() : 0
     const db = b.createdAt ? new Date(b.createdAt).getTime() : 0
     return db - da

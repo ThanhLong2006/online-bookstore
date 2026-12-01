@@ -34,6 +34,15 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
 
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<AdminDashboardPage />} />
+        <Route path="books" element={<AdminBooksPage />} />
+        <Route path="orders" element={<AdminOrdersPage />} />
+        <Route path="overdue" element={<AdminOrdersPage overdueOnly />} />
+        <Route path="users" element={<AdminUsersPage />} />
+        <Route path="profile" element={<AdminProfilePage />} />
+      </Route>
+
       <Route element={<RootLayout />}>
         <Route index element={<HomePage />} />
         <Route path="/books" element={<BooksPage />} />
@@ -56,13 +65,6 @@ export default function App() {
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/profile" element={<ProfilePage />} />
 
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<AdminDashboardPage />} />
-          <Route path="books" element={<AdminBooksPage />} />
-          <Route path="orders" element={<AdminOrdersPage />} />
-          <Route path="users" element={<AdminUsersPage />} />
-          <Route path="profile" element={<AdminProfilePage />} />
-        </Route>
         <Route path="/404" element={<NotFoundPage />} />
         <Route path="*" element={<Navigate to="/404" replace />} />
       </Route>

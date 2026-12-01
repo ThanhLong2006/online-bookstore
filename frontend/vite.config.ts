@@ -7,4 +7,14 @@ export default defineConfig({
     sourcemap: false,
     target: 'es2020',
   },
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        configure: (proxy) => {
+          proxy.on('proxyReq', (proxyRequest) => proxyRequest.removeHeader('origin'))
+        },
+      },
+    },
+  },
 })
