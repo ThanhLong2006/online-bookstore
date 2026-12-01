@@ -3,7 +3,7 @@ import { apiRequest } from './http'
 import { mockGetCategories } from './mockData'
 
 export function getCategories(signal?: AbortSignal) {
-  return apiRequest<Category[]>('/categories', { method: 'GET', signal }).catch((e) => {
+  return apiRequest<Category[]>('/api/categories', { method: 'GET', signal }).catch((e) => {
     if (signal?.aborted) throw e
     return mockGetCategories()
   })

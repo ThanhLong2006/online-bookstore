@@ -1,18 +1,48 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bookstore-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-quanlysach}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_NAME:-quanlysach}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - appnet
+
   backend:
     build:
       context: .
       dockerfile: Dockerfile.backend
+    container_name: bookstore-backend
+    restart: unless-stopped
     env_file:
       - .env
     environment:
       SERVER_PORT: 8080
-      FRONTEND_URL: ${FRONTEND_URL}
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-quanlysach}
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
     volumes:
       - ./backend/logs:/opt/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
-      interval: 30s
+      interval: 15s
       timeout: 5s
       retries: 3
       start_period: 30s
@@ -23,11 +53,15 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.frontend
+    container_name: bookstore-frontend
+    restart: unless-stopped
     networks:
       - appnet
 
   nginx:
     image: nginx:1.27-alpine
+    container_name: bookstore-nginx
+    restart: unless-stopped
     depends_on:
       backend:
         condition: service_healthy
@@ -35,12 +69,14 @@ services:
         condition: service_started
     ports:
       - "80:80"
-      - "443:443"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./nginx/certs:/etc/nginx/certs:ro
     networks:
       - appnet
+
+volumes:
+  pgdata:
+    driver: local
 
 networks:
   appnet:

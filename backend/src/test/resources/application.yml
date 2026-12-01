@@ -1,0 +1,35 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  mail:
+    host: localhost
+    port: 1025
+  cache:
+    type: simple
+
+app:
+  frontend-url: http://localhost:5173
+  jwt:
+    secret: test-secret-key-at-least-64-bytes-long-for-hs512-signature-verification-ok
+    access-token-minutes: 15
+    refresh-token-days: 7
+    issuer: online-bookstore-api
+  cookie:
+    secure: false
+  rate-limit:
+    capacity: 1000
+    refill-per-minute: 1000
+  library:
+    default-borrow-days: 14
+    overdue-fine-per-day: 5000
+    default-compensation-fee: 100000

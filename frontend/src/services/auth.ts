@@ -1,3 +1,7 @@
+/**
+ * @deprecated Replaced by `useAuthStore` (`src/stores/authStore.ts`) in BE-04B.
+ * Kept temporarily for reference; do not use for new code.
+ */
 export type UserRole = 'user' | 'admin'
 
 export type AuthUser = {

@@ -81,3 +81,7 @@ backend/logs/
 !**/application.yml.example
 !**/application.properties.example
 !**/.env.example
+# Database backups - never commit database dumps
+database/backups/
+*.dump
+*.backup

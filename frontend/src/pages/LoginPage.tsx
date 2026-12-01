@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { setAuthUser } from '../services/auth'
+import { useAuthStore } from '../stores/authStore'
+import { ApiHttpError } from '../services/api/http'
+import { isStaffRole } from '../types/auth'
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
@@ -17,74 +19,48 @@ function validateLogin(values: { email: string; password: string }) {
   return errors
 }
 
-type StoredUser = {
-  name: string
-  email: string
-  password: string
-  role: 'user' | 'admin'
-}
-
-const USERS_KEY = 'qls_users'
-
-function loadUsers(): StoredUser[] {
-  try {
-    const raw = localStorage.getItem(USERS_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw) as any
-    if (!Array.isArray(parsed)) return []
-    return parsed
-      .filter((u) => u && typeof u === 'object')
-      .filter((u) => typeof u.email === 'string' && typeof u.password === 'string' && typeof u.name === 'string')
-      .map((u) => ({ name: u.name, email: u.email, password: u.password, role: u.role === 'admin' ? 'admin' : 'user' }))
-  } catch {
-    return []
-  }
-}
-
 export function LoginPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const next = searchParams.get('next') ?? ''
+  const login = useAuthStore((s) => s.login)
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [submitting, setSubmitting] = useState(false)
+  const [serverError, setServerError] = useState<string | null>(null)
 
   const loginErrors = useMemo(() => validateLogin({ email, password }), [email, password])
 
   function fieldError(key: string) {
     if (!touched[key]) return null
-    return (loginErrors as any)[key] ?? null
+    return (loginErrors as Record<string, string | undefined>)[key] ?? null
   }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
+    setServerError(null)
     setTouched({ email: true, password: true })
     if (Object.keys(loginErrors).length) return
 
     try {
       setSubmitting(true)
-      const users = loadUsers()
-      const found = users.find((u) => u.email.trim().toLowerCase() === email.trim().toLowerCase())
-      
-      // Default admin mock user if database is empty
-      if (email.trim().toLowerCase() === 'admin123@gmail.com' && password === 'admin123') {
-        const adminUser = { name: 'admin123', email: 'admin123@gmail.com', role: 'admin' as const }
-        setAuthUser(adminUser)
-        toast.success('Đăng nhập thành công với quyền Quản trị!')
-        navigate(next || '/', { replace: true })
-        return
-      }
-
-      if (!found || found.password !== password) {
-        toast.error('Email hoặc mật khẩu không đúng')
-        return
-      }
-
-      setAuthUser({ name: found.name, email: found.email, role: found.role })
-      toast.success(found.role === 'admin' ? 'Đăng nhập thành công với quyền Quản trị!' : 'Đăng nhập thành công!')
-      navigate(next || '/', { replace: true })
+      const profile = await login(email, password)
+      toast.success(
+        isStaffRole(profile.role)
+          ? `Đăng nhập thành công (${profile.role})!`
+          : 'Đăng nhập thành công!',
+      )
+      const target = next || (isStaffRole(profile.role) ? '/admin' : '/')
+      navigate(target, { replace: true })
+    } catch (err) {
+      const msg =
+        err instanceof ApiHttpError
+          ? err.message
+          : 'Đăng nhập thất bại. Vui lòng kiểm tra kết nối và thử lại.'
+      setServerError(msg)
+      toast.error(msg)
     } finally {
       setSubmitting(false)
     }
@@ -108,6 +84,12 @@ export function LoginPage() {
           <h1 className="text-xl font-black text-slate-900 dark:text-white">Chào mừng trở lại</h1>
           <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">Đăng nhập vào tài khoản SachStore của bạn</p>
         </div>
+
+        {serverError && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">
+            {serverError}
+          </div>
+        )}
 
         {/* Form */}
         <form onSubmit={onSubmit} className="space-y-4">

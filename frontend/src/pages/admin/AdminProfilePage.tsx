@@ -1,12 +1,15 @@
 import { useState } from 'react'
-import { getAuthUser, setAuthUser } from '../../services/auth'
+import { useAuthStore } from '../../stores/authStore'
+import { apiFetch, ApiHttpError } from '../../services/api/http'
+import type { ProfileResponse } from '../../types/auth'
 import toast from 'react-hot-toast'
 
 export function AdminProfilePage() {
-  const [user, setUser] = useState(() => getAuthUser())
+  const user = useAuthStore((s) => s.user)
+  const setUser = useAuthStore((s) => s.setUser)
   const [isEditing, setIsEditing] = useState(false)
-  const [name, setName] = useState(user?.name || 'Admin')
-  const [phone, setPhone] = useState('0987654321')
+  const [name, setName] = useState(user?.fullName || 'Admin')
+  const [phone, setPhone] = useState(user?.phone || '')
   const [address, setAddress] = useState('123 Đường Sách, Quận 1, TP. Hồ Chí Minh')
   
   // Avatar upload states
@@ -47,7 +50,7 @@ export function AdminProfilePage() {
   }
 
   // Save changes to avatar
-  function saveAvatar() {
+  async function saveAvatar() {
     if (!user) return
     const finalUrl = localAvatarData || avatarInputUrl.trim()
     if (!finalUrl) {
@@ -55,18 +58,23 @@ export function AdminProfilePage() {
       return
     }
 
-    const updatedUser = {
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      avatarUrl: finalUrl,
+    try {
+      const updatedUser = await apiFetch<ProfileResponse>('/api/users/profile', {
+        method: 'PUT',
+        body: {
+          fullName: user.fullName,
+          phone: user.phone ?? undefined,
+          avatarUrl: finalUrl,
+        },
+      })
+      setUser(updatedUser)
+      setShowAvatarModal(false)
+      setLocalAvatarData(null)
+      setAvatarInputUrl('')
+      toast.success('Cập nhật ảnh đại diện Admin thành công!')
+    } catch (err) {
+      toast.error(err instanceof ApiHttpError ? err.message : 'Cập nhật ảnh đại diện thất bại')
     }
-    setAuthUser(updatedUser)
-    setUser(updatedUser)
-    setShowAvatarModal(false)
-    setLocalAvatarData(null)
-    setAvatarInputUrl('')
-    toast.success('Cập nhật ảnh đại diện Admin thành công!')
   }
 
   return (

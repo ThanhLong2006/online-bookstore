@@ -16,7 +16,7 @@ export type GetBooksParams = {
 // - GET /books?q=&categoryId=&page=&pageSize=&sort=
 // - GET /books/:id
 export function getBooks(params?: GetBooksParams, signal?: AbortSignal) {
-  return apiRequest<PageResult<Book>>('/books', { method: 'GET', query: params, signal }).catch(
+  return apiRequest<PageResult<Book>>('/api/books', { method: 'GET', query: params, signal }).catch(
     (e) => {
       // If user navigates away, keep the abort error behavior.
       if (signal?.aborted) throw e
@@ -27,7 +27,7 @@ export function getBooks(params?: GetBooksParams, signal?: AbortSignal) {
 }
 
 export function getBook(id: string | number, signal?: AbortSignal) {
-  return apiRequest<Book>(`/books/${id}`, { method: 'GET', signal }).catch((e) => {
+  return apiRequest<Book>(`/api/books/${id}`, { method: 'GET', signal }).catch((e) => {
     if (signal?.aborted) throw e
     const b = mockGetBook(id)
     if (!b) throw e

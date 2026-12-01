@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { setAuthUser } from '../services/auth'
+import { useAuthStore } from '../stores/authStore'
+import { ApiHttpError } from '../services/api/http'
+import { isStaffRole } from '../types/auth'
 
 type Mode = 'login' | 'register'
 type FieldErrors = Partial<Record<'name' | 'email' | 'password' | 'confirmPassword', string>>
@@ -23,7 +25,7 @@ function validateRegister(values: {
   const password = values.password
   const confirmPassword = values.confirmPassword
 
-  if (!name) errors.name = 'Vui lòng nhập tên.'
+  if (!name) errors.name = 'Vui lòng nhập họ và tên.'
   if (!email) errors.email = 'Vui lòng nhập email.'
   else if (!isValidEmail(email)) errors.email = 'Email không đúng định dạng.'
 
@@ -45,42 +47,17 @@ function validateLogin(values: { email: string; password: string }) {
   return errors
 }
 
-type StoredUser = {
-  name: string
-  email: string
-  password: string
-  role: 'user' | 'admin'
-}
-
-const USERS_KEY = 'qls_users'
-
-function loadUsers(): StoredUser[] {
-  try {
-    const raw = localStorage.getItem(USERS_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw) as any
-    if (!Array.isArray(parsed)) return []
-    return parsed
-      .filter((u) => u && typeof u === 'object')
-      .filter((u) => typeof u.email === 'string' && typeof u.password === 'string' && typeof u.name === 'string')
-      .map((u) => ({ name: u.name, email: u.email, password: u.password, role: u.role === 'admin' ? 'admin' : 'user' }))
-  } catch {
-    return []
-  }
-}
-
-function saveUsers(users: StoredUser[]) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(users))
-}
-
 export function AuthPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const next = searchParams.get('next') ?? ''
+  const login = useAuthStore((s) => s.login)
+  const register = useAuthStore((s) => s.register)
 
   const [mode, setMode] = useState<Mode>('login')
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const [serverError, setServerError] = useState<string | null>(null)
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -97,42 +74,30 @@ export function AuthPage() {
 
   function fieldError(key: string) {
     if (!touched[key]) return null
-    if (mode === 'register') return (registerErrors as any)[key] ?? null
-    return (loginErrors as any)[key] ?? null
+    if (mode === 'register') return (registerErrors as Record<string, string | undefined>)[key] ?? null
+    return (loginErrors as Record<string, string | undefined>)[key] ?? null
   }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setSuccessMessage(null)
+    setServerError(null)
     if (mode === 'register') {
       setTouched({ name: true, email: true, password: true, confirmPassword: true })
       if (Object.keys(registerErrors).length) return
 
       try {
         setSubmitting(true)
-        const users = loadUsers()
-        const exists = users.some((u) => u.email.trim().toLowerCase() === email.trim().toLowerCase())
-        if (exists) {
-          toast.error('Email đã tồn tại. Vui lòng dùng email khác.')
-          return
-        }
-        const isAdmin = name.trim().toLowerCase() === 'admin'
-        const user: StoredUser = {
-          name: name.trim(),
-          email: email.trim(),
-          password,
-          role: isAdmin ? 'admin' : 'user',
-        }
-        saveUsers([user, ...users])
-        toast.success(isAdmin ? 'Đăng ký thành công với quyền Quản trị!' : 'Đăng ký thành công!')
+        await register(email, name, password)
+        toast.success('Đăng ký thành công!')
         setMode('login')
-        setSuccessMessage(
-          isAdmin
-            ? 'Đăng ký thành công với quyền Quản trị. Vui lòng đăng nhập.'
-            : 'Đăng ký thành công. Vui lòng đăng nhập.',
-        )
+        setSuccessMessage('Đăng ký thành công. Vui lòng kiểm tra email để xác thực trước khi đăng nhập.')
         setPassword('')
         setConfirmPassword('')
+      } catch (err) {
+        const msg = err instanceof ApiHttpError ? err.message : 'Đăng ký thất bại.'
+        setServerError(msg)
+        toast.error(msg)
       } finally {
         setSubmitting(false)
       }
@@ -144,17 +109,15 @@ export function AuthPage() {
 
     try {
       setSubmitting(true)
-      const users = loadUsers()
-      const found = users.find((u) => u.email.trim().toLowerCase() === email.trim().toLowerCase())
-      if (!found || found.password !== password) {
-        toast.error('Email hoặc mật khẩu không đúng')
-        return
-      }
-      setAuthUser({ name: found.name, email: found.email, role: found.role })
+      const profile = await login(email, password)
       toast.success('Đăng nhập thành công')
 
-      const target = next || (found.role === 'admin' ? '/admin' : '/')
+      const target = next || (isStaffRole(profile.role) ? '/admin' : '/')
       navigate(target, { replace: true, state: { from: location.pathname } })
+    } catch (err) {
+      const msg = err instanceof ApiHttpError ? err.message : 'Đăng nhập thất bại.'
+      setServerError(msg)
+      toast.error(msg)
     } finally {
       setSubmitting(false)
     }
@@ -180,6 +143,7 @@ export function AuthPage() {
           onClick={() => {
             setMode('login')
             setSuccessMessage(null)
+            setServerError(null)
           }}
           className={[
             'flex-1 rounded-xl px-4 py-2.5 text-xs font-bold transition-all duration-200',
@@ -193,6 +157,7 @@ export function AuthPage() {
           onClick={() => {
             setMode('register')
             setSuccessMessage(null)
+            setServerError(null)
           }}
           className={[
             'flex-1 rounded-xl px-4 py-2.5 text-xs font-bold transition-all duration-200',
@@ -209,11 +174,17 @@ export function AuthPage() {
         </div>
       ) : null}
 
+      {serverError ? (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 mb-4">
+          {serverError}
+        </div>
+      ) : null}
+
       {/* Form fields */}
       <form onSubmit={onSubmit} className="space-y-4">
         {mode === 'register' ? (
           <label className="block">
-            <div className="mb-1.5 text-xs font-bold text-stone-700">Tên người dùng</div>
+            <div className="mb-1.5 text-xs font-bold text-stone-700">Họ và tên</div>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}

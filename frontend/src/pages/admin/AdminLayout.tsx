@@ -1,12 +1,28 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { clearAuthUser, getAuthUser } from '../../services/auth'
+import { useAuthStore } from '../../stores/authStore'
+import { isStaffRole } from '../../types/auth'
 
-
+const ROLE_LABELS: Record<string, string> = {
+  ADMIN: 'Quản trị viên',
+  LIBRARIAN: 'Thủ thư',
+  STAFF: 'Nhân viên',
+  USER: 'Độc giả',
+}
 
 export function AdminLayout() {
-  const user = getAuthUser()
+  const user = useAuthStore((s) => s.user)
+  const isInitialized = useAuthStore((s) => s.isInitialized)
+  const logout = useAuthStore((s) => s.logout)
   const navigate = useNavigate()
   const location = useLocation()
+
+  if (!isInitialized) {
+    return (
+      <div className="flex min-h-[40vh] items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#1A365D] border-t-transparent" />
+      </div>
+    )
+  }
 
   // Chưa đăng nhập
   if (!user) {
@@ -35,7 +51,7 @@ export function AdminLayout() {
   }
 
   // Không đủ quyền
-  if (user.role !== 'admin') {
+  if (!isStaffRole(user.role)) {
     return (
       <div className="mx-auto max-w-lg space-y-4 rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-md">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl text-2xl shadow-lg"
@@ -44,11 +60,8 @@ export function AdminLayout() {
         </div>
         <div className="text-xl font-bold text-stone-900">Không đủ quyền truy cập</div>
         <p className="text-sm text-stone-500">
-          Tài khoản <strong className="text-stone-800">{user.name}</strong> không có quyền Admin.
+          Tài khoản <strong className="text-stone-800">{user.fullName}</strong> ({user.role}) không có quyền truy cập khu vực quản trị.
         </p>
-        <div className="rounded-xl border border-amber-100 bg-amber-50 p-3 text-xs text-stone-600">
-          💡 Để được quyền Admin, hãy <strong>đăng ký tài khoản mới với tên là "admin"</strong>.
-        </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Link to="/"
             className="rounded-xl px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:opacity-90"
@@ -64,7 +77,7 @@ export function AdminLayout() {
     )
   }
 
-  // Admin hợp lệ
+  // Staff / Librarian / Admin hợp lệ
   return (
     <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
       {/* Sidebar Admin */}
@@ -76,7 +89,7 @@ export function AdminLayout() {
               👑
             </div>
             <div>
-              <div className="text-sm font-bold">Quản trị viên</div>
+              <div className="text-sm font-bold">{ROLE_LABELS[user.role] ?? user.role}</div>
               <div className="text-xs text-amber-200 truncate max-w-[140px]">{user.email}</div>
             </div>
           </div>
@@ -104,14 +117,16 @@ export function AdminLayout() {
             Quản lý sách
           </NavLink>
 
-          <NavLink to="/admin/users"
-            className={({ isActive }) =>
-              `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${isActive ? 'text-white shadow-sm' : 'text-stone-600 hover:bg-amber-50 hover:text-amber-900'}`
-            }
-            style={({ isActive }) => isActive ? { background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' } : {}}>
-            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" style={{ width: '20px', height: '20px' }}><path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z" /></svg>
-            Người dùng
-          </NavLink>
+          {user.role === 'ADMIN' && (
+            <NavLink to="/admin/users"
+              className={({ isActive }) =>
+                `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${isActive ? 'text-white shadow-sm' : 'text-stone-600 hover:bg-amber-50 hover:text-amber-900'}`
+              }
+              style={({ isActive }) => isActive ? { background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' } : {}}>
+              <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" style={{ width: '20px', height: '20px' }}><path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z" /></svg>
+              Người dùng
+            </NavLink>
+          )}
 
           <NavLink to="/admin/orders"
             className={({ isActive }) =>
@@ -140,7 +155,7 @@ export function AdminLayout() {
           </Link>
 
           <button type="button"
-            onClick={() => { clearAuthUser(); navigate('/', { replace: true }) }}
+            onClick={async () => { await logout(); navigate('/', { replace: true }) }}
             className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 transition">
             <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" style={{ width: '20px', height: '20px' }}><path fill="currentColor" d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" /></svg>
             Đăng xuất

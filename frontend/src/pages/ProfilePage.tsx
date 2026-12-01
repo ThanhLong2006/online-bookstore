@@ -1,12 +1,23 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { getAuthUser, clearAuthUser, setAuthUser } from '../services/auth'
+import { useAuthStore } from '../stores/authStore'
+import { apiFetch, ApiHttpError } from '../services/api/http'
+import { isStaffRole, type ProfileResponse } from '../types/auth'
 import { useTheme } from '../contexts/ThemeContext'
 import toast from 'react-hot-toast'
 
+const ROLE_LABELS: Record<string, string> = {
+  ADMIN: '👑 Quản trị viên',
+  LIBRARIAN: '📚 Thủ thư',
+  STAFF: '💼 Nhân viên',
+  USER: '👤 Thành viên',
+}
+
 export function ProfilePage() {
   const navigate = useNavigate()
-  const [user, setUser] = useState(() => getAuthUser())
+  const user = useAuthStore((s) => s.user)
+  const setUser = useAuthStore((s) => s.setUser)
+  const logout = useAuthStore((s) => s.logout)
   
   // Avatar states
   const [showAvatarModal, setShowAvatarModal] = useState(false)
@@ -16,7 +27,9 @@ export function ProfilePage() {
   // Profile editing states
   const [isEditing, setIsEditing] = useState(false)
   const [editName, setEditName] = useState('')
-  const [editEmail, setEditEmail] = useState('')
+  const [editPhone, setEditPhone] = useState('')
+  const [savingProfile, setSavingProfile] = useState(false)
+  const [savingPassword, setSavingPassword] = useState(false)
 
   // Settings states
   const [emailNotifications, setEmailNotifications] = useState(() => {
@@ -30,23 +43,18 @@ export function ProfilePage() {
   const [confirmPassword, setConfirmPassword] = useState('')
 
   useEffect(() => {
-    const u = getAuthUser()
-    if (!u) {
-      toast.error('Vui lòng đăng nhập để xem thông tin tài khoản')
-      navigate('/login', { replace: true })
-    } else {
-      setUser(u)
-      setEditName(u.name)
-      setEditEmail(u.email)
+    if (user) {
+      setEditName(user.fullName)
+      setEditPhone(user.phone ?? '')
     }
-  }, [navigate])
+  }, [user])
 
   useEffect(() => {
     localStorage.setItem('qls_email_notifications', String(emailNotifications))
   }, [emailNotifications])
 
-  function handleLogout() {
-    clearAuthUser()
+  async function handleLogout() {
+    await logout()
     toast.success('Đã đăng xuất thành công')
     navigate('/', { replace: true })
   }
@@ -77,7 +85,7 @@ export function ProfilePage() {
   }
 
   // Handle saving avatar changes
-  function saveAvatar() {
+  async function saveAvatar() {
     if (!user) return
     const finalUrl = localAvatarData || avatarInputUrl.trim()
     if (!finalUrl) {
@@ -85,43 +93,57 @@ export function ProfilePage() {
       return
     }
 
-    const updatedUser = { ...user, avatarUrl: finalUrl }
-    setAuthUser(updatedUser)
-    setUser(updatedUser)
-    setShowAvatarModal(false)
-    setLocalAvatarData(null)
-    setAvatarInputUrl('')
-    toast.success('Cập nhật ảnh đại diện thành công!')
+    try {
+      const updated = await apiFetch<ProfileResponse>('/api/users/profile', {
+        method: 'PUT',
+        body: {
+          fullName: user.fullName,
+          phone: user.phone ?? undefined,
+          avatarUrl: finalUrl,
+        },
+      })
+      setUser(updated)
+      setShowAvatarModal(false)
+      setLocalAvatarData(null)
+      setAvatarInputUrl('')
+      toast.success('Cập nhật ảnh đại diện thành công!')
+    } catch (err) {
+      toast.error(err instanceof ApiHttpError ? err.message : 'Cập nhật ảnh đại diện thất bại')
+    }
   }
 
   // Handle save profile details
-  function handleSaveProfile() {
+  async function handleSaveProfile() {
     if (!user) return
     const nameTrim = editName.trim()
-    const emailTrim = editEmail.trim()
 
     if (!nameTrim) {
       toast.error('Họ và tên không được để trống')
       return
     }
-    if (!emailTrim) {
-      toast.error('Email không được để trống')
-      return
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrim)) {
-      toast.error('Định dạng email không hợp lệ')
-      return
-    }
 
-    const updatedUser = { ...user, name: nameTrim, email: emailTrim }
-    setAuthUser(updatedUser)
-    setUser(updatedUser)
-    setIsEditing(false)
-    toast.success('Cập nhật thông tin cá nhân thành công!')
+    try {
+      setSavingProfile(true)
+      const updated = await apiFetch<ProfileResponse>('/api/users/profile', {
+        method: 'PUT',
+        body: {
+          fullName: nameTrim,
+          phone: editPhone.trim() || undefined,
+          avatarUrl: user.avatarUrl ?? undefined,
+        },
+      })
+      setUser(updated)
+      setIsEditing(false)
+      toast.success('Cập nhật thông tin cá nhân thành công!')
+    } catch (err) {
+      toast.error(err instanceof ApiHttpError ? err.message : 'Cập nhật thông tin thất bại')
+    } finally {
+      setSavingProfile(false)
+    }
   }
 
   // Handle change password
-  function handlePasswordChange(e: React.FormEvent) {
+  async function handlePasswordChange(e: React.FormEvent) {
     e.preventDefault()
     if (!oldPassword || !newPassword || !confirmPassword) {
       toast.error('Vui lòng điền đầy đủ các trường đổi mật khẩu')
@@ -136,15 +158,29 @@ export function ProfilePage() {
       return
     }
 
-    toast.success('Đổi mật khẩu thành công!')
-    setOldPassword('')
-    setNewPassword('')
-    setConfirmPassword('')
+    try {
+      setSavingPassword(true)
+      await apiFetch<void>('/api/users/change-password', {
+        method: 'PUT',
+        body: {
+          currentPassword: oldPassword,
+          newPassword,
+        },
+      })
+      toast.success('Đổi mật khẩu thành công!')
+      setOldPassword('')
+      setNewPassword('')
+      setConfirmPassword('')
+    } catch (err) {
+      toast.error(err instanceof ApiHttpError ? err.message : 'Đổi mật khẩu thất bại')
+    } finally {
+      setSavingPassword(false)
+    }
   }
 
   if (!user) return null
 
-  const initials = user.name
+  const initials = user.fullName
     .trim()
     .split(/\s+/)
     .slice(0, 2)
@@ -162,7 +198,7 @@ export function ProfilePage() {
           {/* Avatar Container */}
           <div className="relative mx-auto mb-4 h-24 w-24 group cursor-pointer" onClick={() => setShowAvatarModal(true)}>
             {user.avatarUrl ? (
-              <img src={user.avatarUrl} alt={user.name} className="h-full w-full rounded-full object-cover ring-4 ring-white/30 shadow-xl" />
+              <img src={user.avatarUrl} alt={user.fullName} className="h-full w-full rounded-full object-cover ring-4 ring-white/30 shadow-xl" />
             ) : (
               <div className="flex h-full w-full items-center justify-center rounded-full text-2xl font-extrabold text-white ring-4 ring-white/30 shadow-xl"
                 style={{ background: 'rgba(255,255,255,0.2)' }}>
@@ -175,10 +211,10 @@ export function ProfilePage() {
             </div>
           </div>
 
-          <h1 className="text-2xl font-extrabold text-white">{user.name}</h1>
+          <h1 className="text-2xl font-extrabold text-white">{user.fullName}</h1>
           <p className="text-amber-200 text-sm mt-1">{user.email}</p>
           <span className="mt-2 inline-flex items-center rounded-full bg-white/20 px-3 py-1 text-xs font-bold text-white">
-            {user.role === 'admin' ? '👑 Quản trị viên' : '👤 Thành viên'}
+            {ROLE_LABELS[user.role] ?? user.role}
           </span>
         </div>
       </div>
@@ -242,9 +278,10 @@ export function ProfilePage() {
               </button>
               <button
                 onClick={handleSaveProfile}
-                className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-bold transition shadow-sm"
+                disabled={savingProfile}
+                className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-3 py-1.5 text-xs font-bold transition shadow-sm"
               >
-                Lưu
+                {savingProfile ? 'Đang lưu...' : 'Lưu'}
               </button>
             </div>
           )}
@@ -262,22 +299,29 @@ export function ProfilePage() {
                 className="w-full sm:max-w-xs rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none transition focus:border-amber-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
               />
             ) : (
-              <span className="text-sm font-semibold text-stone-800 dark:text-slate-200">{user.name}</span>
+              <span className="text-sm font-semibold text-stone-800 dark:text-slate-200">{user.fullName}</span>
             )}
           </div>
 
           {/* Email */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between rounded-xl bg-amber-50 dark:bg-slate-950 px-4 py-3 border border-amber-100 dark:border-slate-800 gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-stone-450 dark:text-slate-500">Email</span>
+            <span className="text-sm font-semibold text-stone-800 dark:text-slate-200">{user.email}</span>
+          </div>
+
+          {/* Số điện thoại */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between rounded-xl bg-amber-50 dark:bg-slate-950 px-4 py-3 border border-amber-100 dark:border-slate-800 gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-stone-450 dark:text-slate-500">Số điện thoại</span>
             {isEditing ? (
               <input
-                type="email"
-                value={editEmail}
-                onChange={(e) => setEditEmail(e.target.value)}
+                type="text"
+                value={editPhone}
+                onChange={(e) => setEditPhone(e.target.value)}
+                placeholder="0901234567"
                 className="w-full sm:max-w-xs rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none transition focus:border-amber-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
               />
             ) : (
-              <span className="text-sm font-semibold text-stone-800 dark:text-slate-200">{user.email}</span>
+              <span className="text-sm font-semibold text-stone-800 dark:text-slate-200">{user.phone || '—'}</span>
             )}
           </div>
 
@@ -285,7 +329,7 @@ export function ProfilePage() {
           <div className="flex items-center justify-between rounded-xl bg-amber-50 dark:bg-slate-950 px-4 py-3 border border-amber-100 dark:border-slate-800">
             <span className="text-xs font-bold uppercase tracking-wider text-stone-455 dark:text-slate-500">Vai trò</span>
             <span className="text-sm font-semibold text-stone-800 dark:text-slate-200">
-              {user.role === 'admin' ? 'Quản trị viên' : 'Thành viên'}
+              {ROLE_LABELS[user.role] ?? user.role}
             </span>
           </div>
 
@@ -388,10 +432,11 @@ export function ProfilePage() {
           </div>
           <button
             type="submit"
-            className="rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:opacity-90 active:scale-95 mt-1"
+            disabled={savingPassword}
+            className="rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:opacity-90 active:scale-95 disabled:opacity-50 mt-1"
             style={{ background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' }}
           >
-            Cập nhật mật khẩu
+            {savingPassword ? 'Đang cập nhật...' : 'Cập nhật mật khẩu'}
           </button>
         </form>
       </div>
@@ -422,7 +467,7 @@ export function ProfilePage() {
       {/* Navigation Actions */}
       <div className="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-2">
         <h2 className="text-sm font-bold text-stone-500 uppercase tracking-wider mb-3">Tác vụ khác</h2>
-        {user.role === 'admin' && (
+        {isStaffRole(user.role) && (
           <Link to="/admin"
             className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition hover:bg-amber-50 dark:hover:bg-slate-850"
             style={{ color: '#1A365D' }}>

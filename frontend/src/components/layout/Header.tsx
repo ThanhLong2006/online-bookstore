@@ -3,7 +3,8 @@ import type { FormEvent } from 'react'
 import { Link, NavLink, useNavigate, useSearchParams } from 'react-router-dom'
 import { useCart } from '../../contexts/CartContext'
 import { useWishlist } from '../../contexts/WishlistContext'
-import { clearAuthUser, getAuthUser, onAuthChange } from '../../services/auth'
+import { useAuthStore } from '../../stores/authStore'
+import { isStaffRole } from '../../types/auth'
 import { mockBooks } from '../../services/api/mockData'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 
@@ -20,7 +21,8 @@ export function Header() {
   const [searchParams] = useSearchParams()
   const initialQ = useMemo(() => searchParams.get('q') ?? '', [searchParams])
   const [q, setQ] = useState(initialQ)
-  const [user, setUser] = useState(() => getAuthUser())
+  const user = useAuthStore((s) => s.user)
+  const logoutAction = useAuthStore((s) => s.logout)
   const [mobileOpen, setMobileOpen] = useState(false)
   const { totalQuantity } = useCart()
   const { count: favCount } = useWishlist()
@@ -77,12 +79,6 @@ export function Header() {
     setMobileOpen(false)
   }
 
-  useEffect(() => {
-    const sync = () => setUser(getAuthUser())
-    sync()
-    return onAuthChange(sync)
-  }, [])
-
   useEffect(() => { setQ(initialQ) }, [initialQ])
 
   useEffect(() => {
@@ -97,15 +93,14 @@ export function Header() {
     return () => document.removeEventListener('mousedown', onDocMouseDown)
   }, [])
 
-  function logout() {
-    clearAuthUser()
-    setUser(null)
+  async function logout() {
+    await logoutAction()
     navigate('/', { replace: true })
     setMobileOpen(false)
   }
 
-  const initials = user?.name
-    ? user.name.trim().split(/\s+/).slice(0, 2).map((s) => s[0]?.toUpperCase()).join('')
+  const initials = user?.fullName
+    ? user.fullName.trim().split(/\s+/).slice(0, 2).map((s) => s[0]?.toUpperCase()).join('')
     : 'U'
 
   return (
@@ -319,14 +314,14 @@ export function Header() {
               <button type="button"
                 className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#E6E6E6] bg-white px-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
                 {user.avatarUrl ? (
-                  <img src={user.avatarUrl} alt={user.name} className="h-6 w-6 rounded-full object-cover shrink-0 border border-slate-200" />
+                  <img src={user.avatarUrl} alt={user.fullName} className="h-6 w-6 rounded-full object-cover shrink-0 border border-slate-200" />
                 ) : (
                   <span className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-extrabold text-white shrink-0"
                     style={{ background: 'linear-gradient(135deg, var(--primary), var(--primary-light))' }}>
                     {initials}
                   </span>
                 )}
-                <span className="hidden max-w-[80px] truncate sm:block text-xs">{user.name}</span>
+                <span className="hidden max-w-[80px] truncate sm:block text-xs">{user.fullName}</span>
                 <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-slate-400"><path fill="currentColor" d="M7 10l5 5 5-5H7z" /></svg>
               </button>
 
@@ -334,11 +329,11 @@ export function Header() {
               <div className="pointer-events-none absolute right-0 top-full mt-2 w-56 opacity-0 transition-all duration-150 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100" style={{ zIndex: 100 }}>
                 <div className="rounded-2xl border border-[#E6E6E6] bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-800">
                   <div className="px-3 py-2.5 border-b border-slate-100 dark:border-slate-700 mb-1">
-                    <div className="text-sm font-bold text-stone-900 dark:text-white">{user.name}</div>
+                    <div className="text-sm font-bold text-stone-900 dark:text-white">{user.fullName}</div>
                     <div className="text-xs text-stone-500 dark:text-slate-400 truncate">{user.email}</div>
                   </div>
 
-                  {user.role === 'admin' ? (
+                  {isStaffRole(user.role) ? (
                     <>
                       <Link to="/admin/profile" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#1A365D]/5 dark:text-slate-300 dark:hover:bg-slate-700 transition">
                         <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#1A365D]"><path fill="currentColor" d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" /></svg>

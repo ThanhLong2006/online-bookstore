@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { useAuthStore } from '../stores/authStore'
+import { ApiHttpError } from '../services/api/http'
 
 type FieldErrors = Partial<Record<'name' | 'email' | 'password' | 'confirmPassword', string>>
 
@@ -21,7 +23,7 @@ function validateRegister(values: {
   const password = values.password
   const confirmPassword = values.confirmPassword
 
-  if (!name) errors.name = 'Vui lòng nhập tên.'
+  if (!name) errors.name = 'Vui lòng nhập họ và tên.'
   if (!email) errors.email = 'Vui lòng nhập email.'
   else if (!isValidEmail(email)) errors.email = 'Email không đúng định dạng.'
 
@@ -34,38 +36,11 @@ function validateRegister(values: {
   return errors
 }
 
-type StoredUser = {
-  name: string
-  email: string
-  password: string
-  role: 'user' | 'admin'
-}
-
-const USERS_KEY = 'qls_users'
-
-function loadUsers(): StoredUser[] {
-  try {
-    const raw = localStorage.getItem(USERS_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw) as any
-    if (!Array.isArray(parsed)) return []
-    return parsed
-      .filter((u) => u && typeof u === 'object')
-      .filter((u) => typeof u.email === 'string' && typeof u.password === 'string' && typeof u.name === 'string')
-      .map((u) => ({ name: u.name, email: u.email, password: u.password, role: u.role === 'admin' ? 'admin' : 'user' }))
-  } catch {
-    return []
-  }
-}
-
-function saveUsers(users: StoredUser[]) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(users))
-}
-
 export function RegisterPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const next = searchParams.get('next') ?? ''
+  const register = useAuthStore((s) => s.register)
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -73,6 +48,8 @@ export function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [submitting, setSubmitting] = useState(false)
+  const [serverError, setServerError] = useState<string | null>(null)
+  const [apiFieldErrors, setApiFieldErrors] = useState<Record<string, string>>({})
 
   const registerErrors = useMemo(
     () => validateRegister({ name, email, password, confirmPassword }),
@@ -80,33 +57,36 @@ export function RegisterPage() {
   )
 
   function fieldError(key: string) {
+    if (key === 'name' && apiFieldErrors.fullName) return apiFieldErrors.fullName
+    if (apiFieldErrors[key]) return apiFieldErrors[key]
     if (!touched[key]) return null
-    return (registerErrors as any)[key] ?? null
+    return (registerErrors as Record<string, string | undefined>)[key] ?? null
   }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
+    setServerError(null)
+    setApiFieldErrors({})
     setTouched({ name: true, email: true, password: true, confirmPassword: true })
     if (Object.keys(registerErrors).length) return
 
     try {
       setSubmitting(true)
-      const users = loadUsers()
-      const exists = users.some((u) => u.email.trim().toLowerCase() === email.trim().toLowerCase())
-      if (exists) {
-        toast.error('Email đã tồn tại. Vui lòng dùng email khác.')
-        return
-      }
-      const isAdmin = name.trim().toLowerCase() === 'admin'
-      const user: StoredUser = {
-        name: name.trim(),
-        email: email.trim(),
-        password,
-        role: isAdmin ? 'admin' : 'user',
-      }
-      saveUsers([user, ...users])
-      toast.success(isAdmin ? 'Đăng ký thành công với quyền Quản trị!' : 'Đăng ký tài khoản thành công!')
+      await register(email, name, password)
+      toast.success('Đăng ký thành công! Vui lòng kiểm tra email để xác thực tài khoản.')
       navigate(`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`)
+    } catch (err) {
+      if (err instanceof ApiHttpError) {
+        if (err.errors) {
+          setApiFieldErrors(err.errors)
+        }
+        setServerError(err.message)
+        toast.error(err.message)
+      } else {
+        const msg = 'Đăng ký thất bại. Vui lòng thử lại sau.'
+        setServerError(msg)
+        toast.error(msg)
+      }
     } finally {
       setSubmitting(false)
     }
@@ -131,10 +111,16 @@ export function RegisterPage() {
           <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">Tham gia SachStore để nhận ngàn ưu đãi hấp dẫn</p>
         </div>
 
+        {serverError && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">
+            {serverError}
+          </div>
+        )}
+
         {/* Form */}
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-505 dark:text-slate-400 mb-1">Tên hiển thị</label>
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-505 dark:text-slate-400 mb-1">Họ và tên</label>
             <input
               type="text"
               value={name}

@@ -6,9 +6,9 @@ server:
 
 spring:
   application:
-    name: secure-task-api
+    name: online-bookstore-api
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/secure_task}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/quanlysach}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:postgres}
     hikari:
@@ -41,7 +41,7 @@ spring:
           starttls:
             enable: ${SMTP_STARTTLS:false}
   cache:
-    type: concurrentmap
+    type: simple
 
 springdoc:
   swagger-ui:
@@ -65,9 +65,17 @@ app:
     secret: ${JWT_SECRET:change-me-please-change-me-please-change-me-please-change-me}
     access-token-minutes: ${JWT_ACCESS_TOKEN_MINUTES:15}
     refresh-token-days: ${JWT_REFRESH_TOKEN_DAYS:7}
-    issuer: secure-task-api
+    issuer: online-bookstore-api
   cookie:
     secure: ${COOKIE_SECURE:false}
   rate-limit:
     capacity: ${RATE_LIMIT_CAPACITY:200}
     refill-per-minute: ${RATE_LIMIT_REFILL_PER_MINUTE:200}
+  library:
+    default-borrow-days: ${LIBRARY_DEFAULT_BORROW_DAYS:14}
+    overdue-fine-per-day: ${LIBRARY_OVERDUE_FINE_PER_DAY:5000}
+    default-compensation-fee: ${LIBRARY_DEFAULT_COMPENSATION_FEE:100000}
+    overdue-job:
+      enabled: ${LIBRARY_OVERDUE_JOB_ENABLED:true}
+      cron: ${LIBRARY_OVERDUE_JOB_CRON:0 1 0 * * *}
+      zone: ${LIBRARY_OVERDUE_JOB_ZONE:Asia/Ho_Chi_Minh}

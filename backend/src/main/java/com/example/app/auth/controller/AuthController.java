@@ -65,9 +65,10 @@ public class AuthController {
     public ResponseEntity<Void> logout(
             @RequestBody(required = false) AuthDtos.RefreshTokenRequest req,
             HttpServletRequest request,
-            HttpServletResponse response) {
-        String token = req == null ? null : req.refreshToken();
-        if ((token == null || token.isBlank()) && request.getCookies() != null) {
+            HttpServletResponse response,
+            Authentication authentication) {
+        String token = null;
+        if (request.getCookies() != null) {
             for (Cookie cookie : request.getCookies()) {
                 if ("refresh_token".equals(cookie.getName())) {
                     token = cookie.getValue();
@@ -75,7 +76,10 @@ public class AuthController {
                 }
             }
         }
-        authService.logout(token);
+        if ((token == null || token.isBlank()) && authentication != null && req != null) {
+            token = req.refreshToken();
+        }
+        authService.logout(token, authentication != null ? authentication.getName() : null);
         clearRefreshCookie(response);
         return ResponseEntity.ok().build();
     }

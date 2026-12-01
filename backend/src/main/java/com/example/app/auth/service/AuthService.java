@@ -40,6 +40,8 @@ public class AuthService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final UserTokenRepository userTokenRepository;
     private final MailService mailService;
+    @Value("${app.frontend-url}")
+    private String frontendUrl;
     @Value("${app.jwt.refresh-token-days}")
     private long refreshDays;
 
@@ -58,8 +60,15 @@ public class AuthService {
                 .build();
         userRepository.save(user);
         String verifyToken = issueUserToken(user, TokenPurpose.EMAIL_VERIFICATION, 1);
-        mailService.send(user.getEmail(), "Verify your account", "Verification token: " + verifyToken);
-        mailService.send(user.getEmail(), "Welcome", "Welcome to Secure Task API, " + user.getFullName());
+        String verificationUrl = frontendUrl.replaceAll("/+$", "") + "/verify-email?token=" + verifyToken;
+        String verificationMessage = "Xin chào " + user.getFullName() + ",\n\n"
+                + "Vui lòng xác minh địa chỉ email để hoàn tất đăng ký tài khoản SachStore. "
+                + "Nhấn vào liên kết bên dưới để xác minh:\n\n"
+                + verificationUrl + "\n\n"
+                + "Liên kết xác minh sẽ hết hạn sau 1 giờ.\n\n"
+                + "Nếu bạn không đăng ký tài khoản này, vui lòng bỏ qua email.";
+        mailService.send(user.getEmail(), "Verify your account", verificationMessage);
+        mailService.send(user.getEmail(), "Welcome", "Welcome to SachStore, " + user.getFullName());
     }
 
     @Transactional
@@ -92,7 +101,7 @@ public class AuthService {
         return new AuthDtos.AuthResponse(access, refresh, "Bearer");
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = AppException.class)
     public AuthDtos.AuthResponse refresh(String refreshToken) {
         if (refreshToken == null || refreshToken.isBlank()) {
             throw new AppException(HttpStatus.UNAUTHORIZED, "Refresh token required");
@@ -103,26 +112,45 @@ public class AuthService {
             token.setRevoked(true);
             throw new AppException(HttpStatus.UNAUTHORIZED, "Refresh token expired");
         }
-        token.setRevoked(true);
         User user = token.getUser();
+        if (!user.isActive()) {
+            token.setRevoked(true);
+            throw new AppException(HttpStatus.UNAUTHORIZED, "Refresh token is no longer valid");
+        }
+        token.setRevoked(true);
         String access = jwtService.generateAccessToken(user.getEmail(), Map.of("role", user.getRole().name(), "uid", user.getId()));
         String newRefresh = issueRefreshToken(user);
         return new AuthDtos.AuthResponse(access, newRefresh, "Bearer");
     }
 
     @Transactional
-    public void logout(String refreshToken) {
+    public void logout(String refreshToken, String requesterEmail) {
         if (refreshToken == null || refreshToken.isBlank()) {
             return;
         }
-        refreshTokenRepository.findByTokenAndRevokedFalse(refreshToken).ifPresent(rt -> rt.setRevoked(true));
+        refreshTokenRepository.findByTokenAndRevokedFalse(refreshToken).ifPresent(rt -> {
+            if (requesterEmail != null && !rt.getUser().getEmail().equalsIgnoreCase(requesterEmail)) {
+                throw new AppException(HttpStatus.FORBIDDEN, "Refresh token does not belong to the authenticated user");
+            }
+            rt.setRevoked(true);
+        });
     }
 
     @Cacheable(cacheNames = "profile", key = "#email")
     public AuthDtos.ProfileResponse profile(String email) {
         User user = userRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "User not found"));
-        return new AuthDtos.ProfileResponse(user.getId(), user.getEmail(), user.getFullName(), user.getRole().name(), user.isEmailVerified());
+        return new AuthDtos.ProfileResponse(
+                user.getId(),
+                user.getEmail(),
+                user.getFullName(),
+                user.getRole().name(),
+                user.isEmailVerified(),
+                user.getPhone(),
+                user.getAvatarUrl(),
+                user.getGender(),
+                user.getBirthDate()
+        );
     }
 
     @Transactional

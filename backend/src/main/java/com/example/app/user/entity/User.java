@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.Instant;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -35,6 +36,19 @@ public class User {
 
     @Column(nullable = false)
     private boolean active;
+
+    @Column(length = 20)
+    private String phone;
+
+    @Column(length = 10)
+    private String gender;
+
+    private LocalDate birthDate;
+
+    @Column(length = 255)
+    private String avatarUrl;
+
+    private Instant lastLogin;
 
     @Column(nullable = false, updatable = false)
     private Instant createdAt;

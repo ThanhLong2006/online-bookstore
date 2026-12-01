@@ -19,5 +19,15 @@ public class AuthDtos {
     public record ResetPasswordRequest(@NotBlank String token, @NotBlank @Pattern(regexp = "^.{8,72}$") String newPassword) {}
 
     public record AuthResponse(String accessToken, String refreshToken, String tokenType) {}
-    public record ProfileResponse(Long id, String email, String fullName, String role, boolean emailVerified) {}
+    public record ProfileResponse(
+            Long id,
+            String email,
+            String fullName,
+            String role,
+            boolean emailVerified,
+            String phone,
+            String avatarUrl,
+            String gender,
+            java.time.LocalDate birthDate
+    ) {}
 }
