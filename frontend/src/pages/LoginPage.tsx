@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { setAuthUser } from '../services/auth'
+import { BrandWordmark } from '../components/layout/BrandWordmark'
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
@@ -91,21 +92,17 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-gradient-to-br from-[#1A365D] via-[#2D3F59] to-[#C2410C] p-4 relative overflow-hidden">
-      {/* Decorative Orbs */}
-      <div className="absolute -left-16 -top-16 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
-      <div className="absolute -right-16 -bottom-16 h-64 w-64 rounded-full bg-orange-500/10 blur-3xl pointer-events-none" />
-
+    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-[var(--page-bg)] p-4">
       {/* Form Card */}
       <div className="w-full max-w-md bg-white/95 dark:bg-slate-900/95 p-8 rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800 backdrop-blur-md relative z-10 space-y-6">
         
         {/* Brand Header */}
         <div className="text-center">
           <Link to="/" className="mb-3 inline-flex">
-            <img src="/library-ai-logo.png" alt="Logo AI Tri thức" className="h-16 w-16 object-contain" />
+            <BrandWordmark iconClassName="h-16 w-16" nameClassName="text-2xl" showTagline />
           </Link>
           <h1 className="text-xl font-black text-slate-900 dark:text-white">Chào mừng trở lại</h1>
-          <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">Đăng nhập vào tài khoản Tri thức của bạn</p>
+          <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">Đăng nhập vào tài khoản Tri Thức của bạn</p>
         </div>
 
         {/* Form */}
@@ -119,10 +116,10 @@ export function LoginPage() {
               onBlur={() => setTouched(prev => ({ ...prev, email: true }))}
               placeholder="example@gmail.com"
               disabled={submitting}
-              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm outline-none transition focus:ring-1 focus:ring-amber-100 dark:bg-slate-950 dark:text-slate-100 ${
+              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm outline-none transition focus:ring-1 focus:ring-sage-100 dark:bg-slate-950 dark:text-slate-100 ${
                 fieldError('email')
                   ? 'border-rose-500 focus:border-rose-500'
-                  : 'border-slate-200 focus:border-amber-400 dark:border-slate-700'
+                  : 'border-slate-200 focus:border-sage-500 dark:border-slate-700'
               }`}
             />
             {fieldError('email') && (
@@ -133,7 +130,7 @@ export function LoginPage() {
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mật khẩu</label>
-              <a href="#forgot" className="text-[10px] font-semibold text-slate-500 hover:text-[#1A365D] dark:hover:text-blue-400">Quên mật khẩu?</a>
+              <a href="#forgot" className="text-[10px] font-semibold text-slate-500 hover:text-[#5F7F60] dark:hover:text-sage-400">Quên mật khẩu?</a>
             </div>
             <input
               type="password"
@@ -142,10 +139,10 @@ export function LoginPage() {
               onBlur={() => setTouched(prev => ({ ...prev, password: true }))}
               placeholder="••••••••"
               disabled={submitting}
-              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm outline-none transition focus:ring-1 focus:ring-amber-100 dark:bg-slate-950 dark:text-slate-100 ${
+              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm outline-none transition focus:ring-1 focus:ring-sage-100 dark:bg-slate-950 dark:text-slate-100 ${
                 fieldError('password')
                   ? 'border-rose-500 focus:border-rose-500'
-                  : 'border-slate-200 focus:border-amber-400 dark:border-slate-700'
+                  : 'border-slate-200 focus:border-sage-500 dark:border-slate-700'
               }`}
             />
             {fieldError('password') && (
@@ -157,7 +154,7 @@ export function LoginPage() {
             type="submit"
             disabled={submitting}
             className="w-full rounded-xl py-3 text-sm font-bold text-white shadow-md transition hover:opacity-95 active:scale-98 disabled:opacity-50 flex items-center justify-center gap-2"
-            style={{ background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' }}
+            style={{ background: 'linear-gradient(135deg, #5F7F60, #4E694F)' }}
           >
             {submitting ? 'Đang xác thực...' : 'Đăng nhập'}
           </button>
@@ -167,7 +164,7 @@ export function LoginPage() {
         <div className="border-t border-slate-100 dark:border-slate-800 pt-4 text-center space-y-2">
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Chưa có tài khoản?{' '}
-            <Link to={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-bold text-[#1A365D] hover:underline dark:text-blue-400">
+            <Link to={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-bold text-[#5F7F60] hover:underline dark:text-sage-400">
               Đăng ký ngay
             </Link>
           </p>

@@ -47,23 +47,20 @@ export function TrendsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Pink Header Banner resembling the screenshot 1 */}
-      <div className="rounded-xl border border-pink-100 bg-[#FCDDEC]/30 p-5 dark:border-slate-800 dark:bg-slate-900/50">
+      <div className="rounded-xl border border-sage-200 bg-sage-50/70 p-5">
         <div className="flex items-center gap-3">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#E11D48] text-white shadow-sm text-lg font-bold">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-sage-600 text-white shadow-sm text-lg font-bold">
             📈
           </span>
           <div>
-            <h1 className="text-xl font-black text-[#212121] dark:text-[#F8FAFC] tracking-tight">Sách được quan tâm</h1>
-            <p className="text-xs text-slate-550 dark:text-slate-400">Những tựa sách đang được độc giả quan tâm gần đây</p>
+            <h1 className="text-xl font-black text-[#212121] tracking-tight">Sách được quan tâm</h1>
+            <p className="text-xs text-slate-550">Những tựa sách đang được độc giả quan tâm gần đây</p>
           </div>
         </div>
       </div>
 
-      {/* Tabs and Filters Container */}
-      <div className="rounded-xl border border-[#E6E6E6] bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
-        {/* Category Tabs inline with active orange border like screenshot */}
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-100 pb-3 dark:border-slate-800">
+      <div className="rounded-xl border border-[#E6E6E6] bg-white p-4 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-100 pb-3">
           {CATEGORY_TABS.map((tab) => {
             const isActive = selectedCat === tab.id
             return (
@@ -72,8 +69,8 @@ export function TrendsPage() {
                 onClick={() => setSelectedCat(tab.id)}
                 className={`h-9 px-4 rounded-lg text-xs font-bold transition-all duration-150 border ${
                   isActive
-                    ? 'border-[#C2410C] text-[#C2410C] bg-white dark:bg-slate-900 shadow-sm'
-                    : 'border-transparent text-slate-600 hover:text-[#C2410C] dark:text-slate-350'
+                    ? 'border-sage-600 text-sage-700 bg-white shadow-sm'
+                    : 'border-transparent text-slate-600 hover:text-sage-700'
                 }`}
               >
                 {tab.name}
@@ -84,11 +81,11 @@ export function TrendsPage() {
 
         {/* Sort select align right */}
         <div className="flex items-center justify-end gap-2.5">
-          <span className="text-xs font-bold text-slate-550 dark:text-slate-400">Sort by :</span>
+          <span className="text-xs font-bold text-slate-550">Sort by :</span>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as any)}
-            className="rounded-lg border border-[#E6E6E6] bg-white px-3 py-1.5 text-xs font-bold text-slate-700 outline-none transition focus:border-[#C2410C] focus:ring-1 focus:ring-[#C2410C] dark:border-slate-700 dark:bg-slate-955 dark:text-slate-100"
+            className="rounded-lg border border-[#E6E6E6] bg-white px-3 py-1.5 text-xs font-bold text-slate-700 outline-none transition focus:border-sage-600 focus:ring-1 focus:ring-sage-600"
           >
             <option value="trending">Được quan tâm</option>
             <option value="newest">Mới cập nhật</option>

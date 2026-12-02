@@ -23,4 +23,14 @@ public class MailService {
         msg.setText(body);
         mailSender.send(msg);
     }
+
+    public void sendContactEmail(String to, String replyTo, String subject, String body) {
+        SimpleMailMessage msg = new SimpleMailMessage();
+        msg.setFrom(from);
+        msg.setTo(to);
+        msg.setReplyTo(replyTo);
+        msg.setSubject(subject);
+        msg.setText(body);
+        mailSender.send(msg);
+    }
 }

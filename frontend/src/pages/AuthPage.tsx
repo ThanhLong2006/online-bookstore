@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { setAuthUser } from '../services/auth'
+import { BrandWordmark } from '../components/layout/BrandWordmark'
 
 type Mode = 'login' | 'register'
 type FieldErrors = Partial<Record<'name' | 'email' | 'password' | 'confirmPassword', string>>
@@ -161,17 +162,16 @@ export function AuthPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md rounded-3xl border border-amber-200 bg-white p-6 sm:p-8 shadow-xl">
+    <div className="mx-auto max-w-md rounded-3xl border border-sage-200 bg-white p-6 sm:p-8 shadow-xl">
       {/* Centered Brand Logo */}
       <div className="flex flex-col items-center justify-center space-y-2 mb-6">
         <Link to="/" className="flex flex-col items-center gap-2">
-          <img src="/library-ai-logo.png" alt="Logo AI Tri thức" className="h-20 w-20 object-contain" />
-          <span className="text-xl font-black tracking-tight text-stone-850">Tri thức</span>
+          <BrandWordmark iconClassName="h-20 w-20" nameClassName="text-2xl" showTagline />
         </Link>
       </div>
 
       {/* Tab Selection */}
-      <div className="flex items-center gap-2 rounded-2xl bg-amber-50/60 p-1 border border-amber-100 mb-6">
+      <div className="flex items-center gap-2 rounded-2xl bg-sage-50/60 p-1 border border-sage-100 mb-6">
         <button
           type="button"
           onClick={() => {
@@ -180,7 +180,7 @@ export function AuthPage() {
           }}
           className={[
             'flex-1 rounded-xl px-4 py-2.5 text-xs font-bold transition-all duration-200',
-            mode === 'login' ? 'bg-white text-amber-900 shadow-sm border border-amber-250/20' : 'text-stone-500 hover:text-stone-900',
+            mode === 'login' ? 'bg-white text-sage-800 shadow-sm border border-sage-300/20' : 'text-stone-500 hover:text-stone-900',
           ].join(' ')}
         >
           Đăng nhập
@@ -193,7 +193,7 @@ export function AuthPage() {
           }}
           className={[
             'flex-1 rounded-xl px-4 py-2.5 text-xs font-bold transition-all duration-200',
-            mode === 'register' ? 'bg-white text-amber-900 shadow-sm border border-amber-250/20' : 'text-stone-500 hover:text-stone-900',
+            mode === 'register' ? 'bg-white text-sage-800 shadow-sm border border-sage-300/20' : 'text-stone-500 hover:text-stone-900',
           ].join(' ')}
         >
           Đăng ký
@@ -216,8 +216,8 @@ export function AuthPage() {
               onChange={(e) => setName(e.target.value)}
               onBlur={() => setTouched((t) => ({ ...t, name: true }))}
               className={[
-                'w-full rounded-xl border bg-white px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:ring-1 focus:ring-amber-250/30',
-                fieldError('name') ? 'border-rose-300 focus:border-rose-450' : 'border-stone-200 focus:border-amber-500',
+                'w-full rounded-xl border bg-white px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:ring-1 focus:ring-sage-300/30',
+                fieldError('name') ? 'border-rose-300 focus:border-rose-450' : 'border-stone-200 focus:border-sage-500',
               ].join(' ')}
               placeholder="Nguyễn Văn A"
               autoComplete="name"
@@ -233,8 +233,8 @@ export function AuthPage() {
             onChange={(e) => setEmail(e.target.value)}
             onBlur={() => setTouched((t) => ({ ...t, email: true }))}
             className={[
-              'w-full rounded-xl border bg-white px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:ring-1 focus:ring-amber-250/30',
-              fieldError('email') ? 'border-rose-300 focus:border-rose-450' : 'border-stone-200 focus:border-amber-500',
+              'w-full rounded-xl border bg-white px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:ring-1 focus:ring-sage-300/30',
+              fieldError('email') ? 'border-rose-300 focus:border-rose-450' : 'border-stone-200 focus:border-sage-500',
             ].join(' ')}
             placeholder="you@example.com"
             autoComplete="email"
@@ -249,8 +249,8 @@ export function AuthPage() {
             onChange={(e) => setPassword(e.target.value)}
             onBlur={() => setTouched((t) => ({ ...t, password: true }))}
             className={[
-              'w-full rounded-xl border bg-white px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:ring-1 focus:ring-amber-250/30',
-              fieldError('password') ? 'border-rose-300 focus:border-rose-450' : 'border-stone-200 focus:border-amber-500',
+              'w-full rounded-xl border bg-white px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:ring-1 focus:ring-sage-300/30',
+              fieldError('password') ? 'border-rose-300 focus:border-rose-450' : 'border-stone-200 focus:border-sage-500',
             ].join(' ')}
             placeholder="••••••••"
             type="password"
@@ -267,10 +267,10 @@ export function AuthPage() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               onBlur={() => setTouched((t) => ({ ...t, confirmPassword: true }))}
               className={[
-                'w-full rounded-xl border bg-white px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:ring-1 focus:ring-amber-250/30',
+                'w-full rounded-xl border bg-white px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:ring-1 focus:ring-sage-300/30',
                 fieldError('confirmPassword')
                   ? 'border-rose-300 focus:border-rose-450'
-                  : 'border-stone-200 focus:border-amber-500',
+                  : 'border-stone-200 focus:border-sage-500',
               ].join(' ')}
               placeholder="••••••••"
               type="password"
@@ -286,14 +286,14 @@ export function AuthPage() {
           type="submit"
           disabled={submitting}
           className="w-full rounded-xl px-4 py-3 text-xs font-bold text-white shadow-sm transition hover:opacity-95 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 mt-4"
-          style={{ background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' }}
+          style={{ background: 'linear-gradient(135deg, #5F7F60, #4E694F)' }}
         >
           {submitting ? 'Đang xử lý…' : mode === 'login' ? 'Đăng nhập' : 'Đăng ký'}
         </button>
       </form>
 
       <div className="mt-6 text-center text-xs">
-        <Link to="/" className="font-semibold text-amber-800 hover:text-amber-900 hover:underline">
+        <Link to="/" className="font-semibold text-sage-700 hover:text-sage-800 hover:underline">
           ← Quay lại trang chủ
         </Link>
       </div>

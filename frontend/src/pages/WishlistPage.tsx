@@ -34,11 +34,11 @@ export function WishlistPage() {
               </svg>
             </div>
             {/* Floating book icons */}
-            <div className="absolute -right-3 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-indigo-50 shadow-sm dark:bg-indigo-950/40">
-              <svg viewBox="0 0 24 24" className="h-4 w-4 text-indigo-400"><path fill="currentColor" d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-6 2 1 2H9l1-2h2zm6 16H6V4h2v4h8V4h2v16z"/></svg>
+            <div className="absolute -right-3 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-sage-50 shadow-sm dark:bg-sage-950/40">
+              <svg viewBox="0 0 24 24" className="h-4 w-4 text-sage-500"><path fill="currentColor" d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-6 2 1 2H9l1-2h2zm6 16H6V4h2v4h8V4h2v16z"/></svg>
             </div>
-            <div className="absolute -left-3 bottom-0 flex h-7 w-7 items-center justify-center rounded-full bg-amber-50 shadow-sm dark:bg-amber-950/40">
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-amber-400"><path fill="currentColor" d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <div className="absolute -left-3 bottom-0 flex h-7 w-7 items-center justify-center rounded-full bg-sage-50 shadow-sm dark:bg-sage-950/40">
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-sage-500"><path fill="currentColor" d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
             </div>
           </div>
 
@@ -51,7 +51,7 @@ export function WishlistPage() {
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
               to="/books"
-              className="rounded-2xl bg-slate-900 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 active:scale-95 dark:bg-slate-800 dark:hover:bg-indigo-700"
+              className="rounded-2xl bg-sage-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-sage-700 active:scale-95"
             >
               Khám phá sách ngay
             </Link>

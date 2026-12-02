@@ -130,7 +130,7 @@ export function BooksPage() {
           type="button"
           disabled={page <= 1}
           onClick={() => setParam('page', String(page - 1))}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e4e9e0] bg-white text-sm font-semibold text-[#46584a] transition hover:border-[#9caf98] disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e4e9e0] bg-white text-sm font-semibold text-[#46584a] transition hover:border-[#9caf98] disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Trang trước"
         >
           ←
@@ -144,8 +144,8 @@ export function BooksPage() {
             className={[
               'h-10 min-w-10 rounded-xl px-3 text-sm font-semibold transition',
               pageNumber === page
-                ? 'bg-[#385643] text-white shadow-sm'
-                : 'border border-[#e4e9e0] bg-white text-[#46584a] hover:border-[#9caf98] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200',
+                ? 'bg-[#5F7F60] text-white shadow-sm'
+                : 'border border-[#e4e9e0] bg-white text-[#46584a] hover:border-[#9caf98]',
             ].join(' ')}
           >
             {pageNumber}
@@ -155,7 +155,7 @@ export function BooksPage() {
           type="button"
           disabled={page >= totalPages}
           onClick={() => setParam('page', String(page + 1))}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e4e9e0] bg-white text-sm font-semibold text-[#46584a] transition hover:border-[#9caf98] disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e4e9e0] bg-white text-sm font-semibold text-[#46584a] transition hover:border-[#9caf98] disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Trang sau"
         >
           →
@@ -166,18 +166,18 @@ export function BooksPage() {
 
   return (
     <div className="space-y-8 pb-8">
-      <section className="relative isolate overflow-hidden rounded-[28px] border border-[#dce5d8] bg-gradient-to-br from-[#eef3e9] via-[#f7f8f2] to-[#f7ecdc] px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-[#26382e]">
-        <div className="absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-[#d2dfd0]/60 blur-3xl dark:bg-emerald-900/20" />
-        <div className="absolute -bottom-28 right-1/4 -z-10 h-64 w-64 rounded-full bg-[#f3dfc1]/60 blur-3xl dark:bg-amber-900/10" />
+      <section className="relative isolate overflow-hidden rounded-[28px] border border-[#dce5d8] bg-gradient-to-br from-[#eef3e9] via-[#f7f8f2] to-[#f7ecdc] px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
+        <div className="absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-[#d2dfd0]/60 blur-3xl" />
+        <div className="absolute -bottom-28 right-1/4 -z-10 h-64 w-64 rounded-full bg-[#f3dfc1]/60 blur-3xl" />
         <div className="relative max-w-3xl">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#cad7c7] bg-white/70 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.17em] text-[#45634d] sm:text-xs dark:border-slate-700 dark:bg-slate-800/70 dark:text-emerald-200">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#cad7c7] bg-white/70 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.17em] text-[#45634d] sm:text-xs">
             <span className="h-1.5 w-1.5 rounded-full bg-[#608568]" />
             Thư viện sách Tri thức
           </div>
-          <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-[#29382f] sm:text-4xl lg:text-5xl dark:text-white">
+          <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-[#29382f] sm:text-4xl lg:text-5xl">
             Mỗi cuốn sách,<br className="hidden sm:block" /> một hành trình mới.
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-6 text-[#58675a] sm:text-base dark:text-slate-300">
+          <p className="mt-4 max-w-2xl text-sm leading-6 text-[#58675a] sm:text-base">
             Khám phá những cuốn sách hay, tìm hiểu nội dung, tác giả và chủ đề phù hợp với bạn.
           </p>
           <div className="mt-6 max-w-2xl">
@@ -200,10 +200,10 @@ export function BooksPage() {
       <section aria-labelledby="categories-heading" className="space-y-3">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#788878] dark:text-slate-400">Chọn theo sở thích</p>
-            <h2 id="categories-heading" className="mt-1 font-serif text-xl font-semibold text-[#29382f] dark:text-white">Danh mục nổi bật</h2>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#788878]">Chọn theo sở thích</p>
+            <h2 id="categories-heading" className="mt-1 font-serif text-xl font-semibold text-[#29382f]">Danh mục nổi bật</h2>
           </div>
-          <span className="hidden text-xs text-stone-500 sm:block dark:text-slate-400">Tìm cảm hứng đọc tiếp theo</span>
+          <span className="hidden text-xs text-stone-500 sm:block">Tìm cảm hứng đọc tiếp theo</span>
         </div>
         <div className="flex gap-2 overflow-x-auto pb-2">
           <CategoryChip label="Tất cả thể loại" selected={!categoryId} onClick={() => setParam('categoryId', '')} />
@@ -221,22 +221,22 @@ export function BooksPage() {
       <section aria-labelledby="catalog-heading" className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#788878] dark:text-slate-400">Danh mục thư viện</p>
-            <h2 id="catalog-heading" className="mt-1 font-serif text-2xl font-semibold text-[#29382f] sm:text-3xl dark:text-white">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#788878]">Danh mục thư viện</p>
+            <h2 id="catalog-heading" className="mt-1 font-serif text-2xl font-semibold text-[#29382f] sm:text-3xl">
               {q ? 'Kết quả tìm kiếm' : activeCategory?.name ?? 'Tất cả sách'}
             </h2>
-            <p className="mt-1 text-xs text-stone-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-stone-500">
               {total > 0 ? `Đang giới thiệu ${Math.min((page - 1) * pageSize + 1, total)}–${Math.min(page * pageSize, total)} trong ${total} cuốn sách` : 'Khám phá những cuốn sách dành riêng cho bạn'}
             </p>
           </div>
-          <span className="rounded-full bg-[#edf3ed] px-3 py-1.5 text-xs font-semibold text-[#49644f] dark:bg-slate-800 dark:text-emerald-200">
+          <span className="rounded-full bg-[#edf3ed] px-3 py-1.5 text-xs font-semibold text-[#49644f]">
             {total} cuốn sách
           </span>
         </div>
 
-        <div className="flex flex-col gap-4 rounded-2xl border border-[#e5e9e1] bg-white p-4 shadow-[0_6px_20px_rgba(47,54,42,0.04)] sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-col gap-4 rounded-2xl border border-[#e5e9e1] bg-white p-4 shadow-[0_6px_20px_rgba(47,54,42,0.04)] sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-xs font-medium text-stone-500 dark:text-slate-400">Sắp xếp:</span>
+            <span className="mr-1 text-xs font-medium text-stone-500">Sắp xếp:</span>
             {sortOptions.map((option) => (
               <button
                 key={option.id}
@@ -246,8 +246,8 @@ export function BooksPage() {
                 className={[
                   'rounded-full px-3 py-2 text-xs font-semibold transition',
                   sort === option.id
-                    ? 'bg-[#385643] text-white shadow-sm'
-                    : 'bg-[#f4f6f1] text-[#526653] hover:bg-[#e9eee5] dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700',
+                    ? 'bg-[#5F7F60] text-white shadow-sm'
+                    : 'bg-[#f4f6f1] text-[#526653] hover:bg-[#e9eee5]',
                 ].join(' ')}
               >
                 {option.label}
@@ -260,7 +260,7 @@ export function BooksPage() {
               id="page-size"
               value={String(pageSize)}
               onChange={(event) => setParam('pageSize', event.target.value)}
-              className="rounded-xl border border-[#e5e9e1] bg-white px-3 py-2 text-xs font-semibold text-[#526653] outline-none transition focus:border-[#9caf98] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+              className="rounded-xl border border-[#e5e9e1] bg-white px-3 py-2 text-xs font-semibold text-[#526653] outline-none transition focus:border-[#9caf98]"
             >
               <option value="12">12 sách</option>
               <option value="24">24 sách</option>
@@ -278,7 +278,7 @@ export function BooksPage() {
         {loading ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {Array.from({ length: Math.min(pageSize, 8) }).map((_, index) => (
-              <div key={index} className="aspect-[3/5] animate-pulse rounded-2xl border border-[#e5e9e1] bg-white dark:border-slate-800 dark:bg-slate-900" />
+              <div key={index} className="aspect-[3/5] animate-pulse rounded-2xl border border-[#e5e9e1] bg-white" />
             ))}
           </div>
         ) : items.length ? (
@@ -286,11 +286,11 @@ export function BooksPage() {
             {items.map((book) => <BookCard key={String(book.id)} book={book} variant="library" />)}
           </div>
         ) : (
-          <div className="rounded-3xl border border-dashed border-[#d7dfd2] bg-white px-6 py-14 text-center dark:border-slate-700 dark:bg-slate-900">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#edf3ed] text-2xl text-[#47634e] dark:bg-slate-800 dark:text-emerald-200" aria-hidden="true">⌕</span>
-            <h3 className="mt-4 font-serif text-xl font-semibold text-[#29382f] dark:text-white">Chưa tìm thấy sách phù hợp</h3>
-            <p className="mt-2 text-sm text-stone-500 dark:text-slate-400">Thử đổi từ khóa hoặc xóa bớt bộ lọc nhé.</p>
-            <button type="button" onClick={clearFilters} className="mt-5 rounded-xl bg-[#385643] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2f4b39]">
+          <div className="rounded-3xl border border-dashed border-[#d7dfd2] bg-white px-6 py-14 text-center">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#edf3ed] text-2xl text-[#47634e]" aria-hidden="true">⌕</span>
+            <h3 className="mt-4 font-serif text-xl font-semibold text-[#29382f]">Chưa tìm thấy sách phù hợp</h3>
+            <p className="mt-2 text-sm text-stone-500">Thử đổi từ khóa hoặc xóa bớt bộ lọc nhé.</p>
+            <button type="button" onClick={clearFilters} className="mt-5 rounded-xl bg-[#5F7F60] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#4E694F]">
               Xem toàn bộ thư viện
             </button>
           </div>
@@ -300,11 +300,11 @@ export function BooksPage() {
       </section>
 
       {recommendations.length > 0 && (
-        <section aria-labelledby="recommendations-heading" className="space-y-4 rounded-[26px] border border-[#dce5d8] bg-[#f3f6f0] p-5 sm:p-7 dark:border-slate-800 dark:bg-slate-900/70">
+        <section aria-labelledby="recommendations-heading" className="space-y-4 rounded-[26px] border border-[#dce5d8] bg-[#f3f6f0] p-5 sm:p-7">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#788878] dark:text-slate-400">Đọc thêm mỗi ngày</p>
-              <h2 id="recommendations-heading" className="mt-1 font-serif text-xl font-semibold text-[#29382f] sm:text-2xl dark:text-white">Có thể bạn sẽ thích</h2>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#788878]">Đọc thêm mỗi ngày</p>
+              <h2 id="recommendations-heading" className="mt-1 font-serif text-xl font-semibold text-[#29382f] sm:text-2xl">Có thể bạn sẽ thích</h2>
             </div>
             <span aria-hidden="true" className="text-xl text-[#608568]">✦</span>
           </div>
@@ -326,8 +326,8 @@ function CategoryChip({ label, selected, onClick }: { label: string; selected: b
       className={[
         'shrink-0 rounded-full border px-4 py-2.5 text-xs font-semibold transition',
         selected
-          ? 'border-[#385643] bg-[#385643] text-white shadow-sm'
-          : 'border-[#e5e9e1] bg-white text-[#526653] hover:border-[#9caf98] hover:bg-[#f4f7f2] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800',
+          ? 'border-[#5F7F60] bg-[#5F7F60] text-white shadow-sm'
+          : 'border-[#e5e9e1] bg-white text-[#526653] hover:border-[#9caf98] hover:bg-[#f4f7f2]',
       ].join(' ')}
     >
       {label}

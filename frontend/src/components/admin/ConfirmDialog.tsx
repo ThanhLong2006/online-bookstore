@@ -36,7 +36,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className={`rounded-lg px-4 py-2 text-xs font-semibold text-white ${tone === 'danger' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-blue-600 hover:bg-blue-700'}`}
+            className={`rounded-lg px-4 py-2 text-xs font-semibold text-white ${tone === 'danger' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-sage-600 hover:bg-sage-700'}`}
           >
             {confirmLabel}
           </button>

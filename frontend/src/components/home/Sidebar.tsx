@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom'
 import type { Book } from '../../types/book'
 
 const RANK_COLORS = [
-  'from-[#1A365D] to-[#2B6CB0]',
-  'from-[#2B6CB0] to-blue-500',
-  'from-blue-800 to-blue-600',
+  'from-[#5F7F60] to-[#4E694F]',
+  'from-[#4E694F] to-sage-500',
+  'from-sage-800 to-sage-600',
   'from-slate-500 to-slate-400',
   'from-slate-500 to-slate-400',
   'from-slate-500 to-slate-400',
@@ -28,7 +28,7 @@ export function HomeSidebar({
                 {idx + 1}
               </div>
               <div className="min-w-0 flex-1 pt-0.5">
-                <div className="line-clamp-2 text-xs font-bold text-slate-805 transition group-hover:text-[#1A365D] dark:text-slate-200 dark:group-hover:text-blue-400 leading-snug">
+                <div className="line-clamp-2 text-xs font-bold text-slate-805 transition group-hover:text-[#5F7F60] dark:text-slate-200 dark:group-hover:text-sage-400 leading-snug">
                   {b.title}
                 </div>
                 <div className="mt-0.5 flex items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
@@ -44,9 +44,9 @@ export function HomeSidebar({
       {/* Bảng tin hot / Sự kiện */}
       <div className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 overflow-hidden">
         {/* Prominent dark header */}
-        <div className="bg-gradient-to-r from-[#1A365D] to-[#2D3F59] dark:from-slate-950 dark:to-slate-850 px-4 py-3 flex items-center justify-between gap-3">
+        <div className="bg-gradient-to-r from-[#5F7F60] to-[#405940] dark:from-slate-950 dark:to-slate-850 px-4 py-3 flex items-center justify-between gap-3">
           <div className="text-xs font-black uppercase tracking-wider text-white">🔥 BẢNG TIN HOT / SỰ KIỆN</div>
-          <Link to="/news" className="text-[11px] font-black uppercase tracking-wider text-amber-300 hover:underline dark:text-amber-400">
+          <Link to="/news" className="text-[11px] font-black uppercase tracking-wider text-white/90 hover:underline">
             Xem thêm
           </Link>
         </div>
@@ -59,7 +59,7 @@ export function HomeSidebar({
               className="group block rounded-lg bg-slate-50/40 hover:bg-slate-50 dark:bg-slate-850/20 dark:hover:bg-slate-850/60 p-3 transition duration-300 border border-slate-100 dark:border-slate-800/50"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="rounded px-2 py-0.5 text-[9px] font-bold text-white bg-[#C2410C] dark:bg-orange-650">
+                <span className="rounded px-2 py-0.5 text-[9px] font-bold text-white bg-[#B98263] dark:bg-orange-650">
                   {n.tag}
                 </span>
                 <span className="text-[10px] text-slate-450 dark:text-slate-400">{n.date}</span>

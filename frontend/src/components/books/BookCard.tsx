@@ -24,10 +24,10 @@ export function BookCard({
   return (
     <Link
       to={`/books/${book.id}`}
-      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e7e9e1] bg-white shadow-[0_8px_24px_rgba(47,54,42,0.045)] transition-all duration-300 hover:-translate-y-1 hover:border-[#cbd8c8] hover:shadow-[0_16px_30px_rgba(47,54,42,0.11)] dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
+      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e7e9e1] bg-white shadow-[0_8px_24px_rgba(47,54,42,0.045)] transition-all duration-300 hover:-translate-y-1 hover:border-[#cbd8c8] hover:shadow-[0_16px_30px_rgba(47,54,42,0.11)]"
     >
       <div className="p-3 pb-0 relative">
-        <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl border border-[#edf0e9] bg-[#f5f6ef] p-4 flex items-center justify-center dark:border-slate-700 dark:bg-slate-800">
+        <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl border border-[#edf0e9] bg-[#f5f6ef] p-4 flex items-center justify-center">
           <img
             src={book.coverUrl || 'https://covers.openlibrary.org/b/id/8225266-L.jpg'}
             alt={book.title}
@@ -39,7 +39,7 @@ export function BookCard({
           {/* Discount / New Badges (Top Left) */}
           <div className="absolute left-2 top-2 flex flex-col gap-1 z-10 pointer-events-none">
             {book.isNew && (
-              <span className="inline-flex items-center rounded-md bg-[#385643] px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm">
+              <span className="inline-flex items-center rounded-md bg-[#5F7F60] px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm">
                 {isLibrary ? 'Mới nhập' : 'NEW'}
               </span>
             )}
@@ -57,7 +57,7 @@ export function BookCard({
                 'inline-flex h-8 w-8 items-center justify-center rounded-lg border shadow-sm transition-all',
                 wished
                   ? 'border-rose-200 bg-rose-50 text-rose-600'
-                  : 'border-slate-200 bg-white/90 text-slate-600 hover:bg-white hover:text-rose-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
+                  : 'border-slate-200 bg-white/90 text-slate-600 hover:bg-white hover:text-rose-500',
               ].join(' ')}
               aria-label={isLibrary ? 'Lưu vào danh sách đọc' : 'Yêu thích'}
               title={isLibrary ? 'Lưu vào danh sách đọc' : 'Yêu thích'}
@@ -78,8 +78,8 @@ export function BookCard({
               className={[
                 'inline-flex h-8 w-8 items-center justify-center rounded-lg border shadow-sm transition-all',
                 compared
-                  ? 'border-[#cbd8c8] bg-[#edf3ed] text-[#385643]'
-                  : 'border-slate-200 bg-white/90 text-slate-600 hover:bg-white hover:text-[#385643] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
+                  ? 'border-[#cbd8c8] bg-[#edf3ed] text-[#5F7F60]'
+                  : 'border-slate-200 bg-white/90 text-slate-600 hover:bg-white hover:text-[#5F7F60]',
               ].join(' ')}
               aria-label="So sánh"
               title="So sánh"
@@ -97,9 +97,9 @@ export function BookCard({
 
       <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
         <div className="space-y-1">
-          <div className="line-clamp-2 text-sm font-semibold leading-snug text-[#29382f] dark:text-[#F8FAFC]">
+          <div className="line-clamp-2 text-sm font-semibold leading-snug text-[#29382f]">
             {showTrendingBadge && (
-              <span className="inline-flex items-center gap-0.5 rounded-md bg-[#b86c45] px-1 py-0.5 text-[9px] font-black uppercase text-white mr-1.5 shadow-sm select-none align-middle">
+              <span className="inline-flex items-center gap-0.5 rounded-md bg-[#5F7F60] px-1 py-0.5 text-[9px] font-black uppercase text-white mr-1.5 shadow-sm select-none align-middle">
                 <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                 </svg>
@@ -108,11 +108,11 @@ export function BookCard({
             )}
             <span className="align-middle">{book.title}</span>
           </div>
-          <div className="line-clamp-1 text-xs text-slate-550 dark:text-slate-450">{book.author ?? '—'}</div>
+          <div className="line-clamp-1 text-xs text-slate-550">{book.author ?? '—'}</div>
         </div>
 
         {isLibrary && (
-          <p className="line-clamp-3 text-xs leading-5 text-slate-600 dark:text-slate-400">
+          <p className="line-clamp-3 text-xs leading-5 text-slate-600">
             {book.description || 'Chưa có phần giới thiệu cho cuốn sách này.'}
           </p>
         )}
@@ -122,7 +122,7 @@ export function BookCard({
             {rating !== undefined ? (
               <div className="flex items-center gap-1 text-[11px]">
                 <Stars value={rating} />
-                <span className="font-semibold text-slate-705 dark:text-slate-300">{rating.toFixed(1)}</span>
+                <span className="font-semibold text-slate-705">{rating.toFixed(1)}</span>
                 {ratingCount ? (
                   <span className="text-slate-400">({formatCompact(ratingCount)})</span>
                 ) : null}
@@ -131,14 +131,14 @@ export function BookCard({
               <div className="text-[11px] text-slate-400">—</div>
             )}
             {isLibrary ? (
-              <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="truncate text-[11px] text-slate-500">
                 {[book.category?.name, book.year].filter(Boolean).join(' · ') || 'Thông tin sách'}
               </div>
             ) : null}
           </div>
 
           {isLibrary ? (
-            <div className="flex items-center justify-between border-t border-[#edf0e9] pt-2 text-[11px] font-semibold text-[#47634e] dark:border-slate-700 dark:text-emerald-300">
+            <div className="flex items-center justify-between border-t border-[#edf0e9] pt-2 text-[11px] font-semibold text-sage-700">
               <span>{book.pages ? `${book.pages} trang` : 'Giới thiệu sách'}</span>
               <span className="inline-flex items-center gap-1 transition group-hover:gap-2">
                 Xem sách <span aria-hidden="true">→</span>

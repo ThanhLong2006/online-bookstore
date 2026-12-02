@@ -46,24 +46,13 @@ export function NotificationsPage() {
     toast.success('Đã xoá thông báo')
   }
 
-  // Get style class based on notification type and read state
-  const getCardStyle = (type: string, read: boolean) => {
+  const getCardStyle = (read: boolean) => {
     const base = 'flex items-start gap-4 rounded-2xl border p-4 transition-all duration-200 hover:shadow-md cursor-pointer relative group'
     if (read) {
       return `${base} bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 opacity-75 hover:opacity-100`
     }
-    
-    // Unread styles based on type
-    switch (type) {
-      case 'order':
-        return `${base} bg-green-50/60 dark:bg-green-950/10 border-green-200 dark:border-green-900/50 shadow-[0_2px_8px_-3px_rgba(34,197,94,0.2)]`
-      case 'promo':
-        return `${base} bg-amber-50/60 dark:bg-amber-950/10 border-amber-200 dark:border-amber-900/50 shadow-[0_2px_8px_-3px_rgba(245,158,11,0.2)]`
-      case 'news':
-        return `${base} bg-blue-50/60 dark:bg-blue-950/10 border-blue-200 dark:border-blue-900/50 shadow-[0_2px_8px_-3px_rgba(59,130,246,0.2)]`
-      default:
-        return `${base} bg-purple-50/60 dark:bg-purple-950/10 border-purple-200 dark:border-purple-900/50 shadow-[0_2px_8px_-3px_rgba(168,85,247,0.2)]`
-    }
+
+    return `${base} bg-sage-50/60 dark:bg-sage-950/10 border-sage-200 dark:border-sage-900/50 shadow-[0_2px_8px_-3px_rgba(95,127,96,0.18)]`
   }
 
   return (
@@ -76,7 +65,7 @@ export function NotificationsPage() {
           </h1>
           <p className="text-sm text-slate-500 mt-1">
             {unreadCount > 0 ? (
-              <span>Bạn có <span className="font-extrabold text-[#C2410C]">{unreadCount}</span> thông báo chưa đọc</span>
+              <span>Bạn có <span className="font-extrabold text-[#B98263]">{unreadCount}</span> thông báo chưa đọc</span>
             ) : (
               'Bạn đã đọc hết tất cả thông báo'
             )}
@@ -85,7 +74,7 @@ export function NotificationsPage() {
         {unreadCount > 0 && (
           <button
             onClick={markAllAsRead}
-            className="text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-55 dark:hover:bg-slate-700 text-[#1A365D] dark:text-blue-400 transition shadow-sm"
+            className="text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-55 dark:hover:bg-slate-700 text-[#5F7F60] dark:text-sage-400 transition shadow-sm"
           >
             Đánh dấu tất cả đã đọc
           </button>
@@ -102,7 +91,7 @@ export function NotificationsPage() {
               onClick={() => setActiveTab(tab)}
               className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition-all duration-200 whitespace-nowrap border ${
                 isActive
-                  ? 'bg-[#1A365D] text-white border-[#1A365D] shadow-sm'
+                  ? 'bg-[#5F7F60] text-white border-[#5F7F60] shadow-sm'
                   : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-55 dark:bg-slate-900 dark:text-slate-350 dark:border-slate-800 dark:hover:bg-slate-850'
               }`}
             >
@@ -118,7 +107,7 @@ export function NotificationsPage() {
           <div
             key={n.id}
             onClick={() => markAsRead(n.id)}
-            className={getCardStyle(n.type, n.read)}
+            className={getCardStyle(n.read)}
           >
             {/* Icon */}
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-slate-850 shadow-sm border border-slate-100 dark:border-slate-800 text-xl">
@@ -146,7 +135,7 @@ export function NotificationsPage() {
             {/* Actions: delete button + unread dot */}
             <div className="flex items-center gap-2 shrink-0 self-center">
               {!n.read && (
-                <span className="h-2.5 w-2.5 rounded-full bg-[#1A365D] dark:bg-blue-500 shrink-0 shadow-sm animate-pulse" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#5F7F60] dark:bg-sage-500 shrink-0 shadow-sm animate-pulse" />
               )}
               <button
                 type="button"
@@ -171,7 +160,7 @@ export function NotificationsPage() {
           {activeTab !== 'Tất cả' && (
             <button
               onClick={() => setActiveTab('Tất cả')}
-              className="mt-4 rounded-xl bg-[#1A365D] text-white px-4 py-2 text-xs font-bold shadow-sm hover:bg-[#2B6CB0] transition"
+              className="mt-4 rounded-xl bg-[#5F7F60] text-white px-4 py-2 text-xs font-bold shadow-sm hover:bg-[#4E694F] transition"
             >
               Xem tất cả thông báo
             </button>

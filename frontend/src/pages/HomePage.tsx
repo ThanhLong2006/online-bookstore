@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { askBookAssistant } from '../services/api/bookAssistant'
 import { mockGetBooks } from '../services/api/mockData'
+import { ContactSection } from '../components/home/ContactSection'
 import type { Book } from '../types/book'
 
 const categories = [
@@ -150,7 +151,7 @@ export function HomePage() {
 
   return (
     <div className="space-y-12 pb-8">
-      <section aria-label="Banner Tri thức" className="overflow-hidden rounded-[24px] border border-[#d7e8e1] bg-[#effaf6] shadow-sm">
+      <section aria-label="Banner Tri thức" className="overflow-hidden rounded-[24px] border border-[#e5e3dd] bg-[#faf9f6] shadow-sm">
         <Link to="/books" aria-label="Khám phá danh mục sách Tri thức">
           <img
             src="/tri-thuc-banner.png"
@@ -166,7 +167,7 @@ export function HomePage() {
         <form onSubmit={submitSearch} className="mx-auto flex max-w-3xl items-center gap-2 rounded-xl border border-[#d5e6e1] bg-[#fafcfb] p-1.5">
           <svg viewBox="0 0 24 24" className="ml-2 h-5 w-5 shrink-0 text-[#63817b]" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="7" /><path d="m16 16 4 4" /></svg>
           <input ref={searchInputRef} value={searchText} onChange={(event) => { setSearchText(event.target.value); setActiveCategory('') }} aria-label="Tìm trong danh mục sách" placeholder="Tìm tên sách, tác giả hoặc chủ đề..." className="min-w-0 flex-1 bg-transparent px-1 py-2 text-xs text-stone-800 outline-none placeholder:text-stone-400 sm:text-sm" />
-          <button type="submit" className="shrink-0 rounded-lg bg-[#087f78] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#066a65] sm:px-5 sm:text-sm">Tìm sách</button>
+          <button type="submit" className="shrink-0 rounded-lg bg-[#5F7F60] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#405940] sm:px-5 sm:text-sm">Tìm sách</button>
         </form>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <span className="mr-1 text-[11px] text-[#718680]">Tìm nhanh:</span>
@@ -186,7 +187,7 @@ export function HomePage() {
         ].map((feature) => (
           feature.href ? (
             <Link key={feature.title} to={feature.href} className="group flex items-center gap-3 rounded-2xl border border-[#dfe8e3] bg-white px-4 py-4 text-left shadow-[0_4px_16px_rgba(47,54,42,0.035)] transition hover:-translate-y-0.5 hover:border-[#a9cec1] hover:shadow-md">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf5f0] text-lg font-bold text-[#17877c]">{feature.icon}</span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f0f0ec] text-lg font-bold text-[#54705d]">{feature.icon}</span>
               <span>
                 <span className="block text-sm font-bold text-[#34473a]">{feature.title}</span>
                 <span className="mt-1 block text-[11px] text-stone-500">{feature.text}</span>
@@ -194,7 +195,7 @@ export function HomePage() {
             </Link>
           ) : (
             <button key={feature.title} type="button" onClick={feature.action} className="group flex items-center gap-3 rounded-2xl border border-[#dfe8e3] bg-white px-4 py-4 text-left shadow-[0_4px_16px_rgba(47,54,42,0.035)] transition hover:-translate-y-0.5 hover:border-[#a9cec1] hover:shadow-md">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf5f0] text-lg font-bold text-[#17877c]">{feature.icon}</span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f0f0ec] text-lg font-bold text-[#54705d]">{feature.icon}</span>
               <span>
                 <span className="block text-sm font-bold text-[#34473a]">{feature.title}</span>
                 <span className="mt-1 block text-[11px] text-stone-500">{feature.text}</span>
@@ -243,9 +244,9 @@ export function HomePage() {
         )}
       </section>
 
-      <section id="book-assistant" ref={assistantRef} aria-labelledby="assistant-heading" className="scroll-mt-24 overflow-hidden rounded-[26px] border border-[#dce5d8] bg-[#f4f7f1] shadow-[0_12px_36px_rgba(54,73,55,0.06)]">
+      <section id="book-assistant" ref={assistantRef} aria-labelledby="assistant-heading" className="scroll-mt-24 overflow-hidden rounded-[26px] border border-[#e5e3dd] bg-[#f8f7f4] shadow-[0_12px_36px_rgba(54,73,55,0.06)]">
         <div className="grid lg:grid-cols-[0.8fr_1.2fr]">
-          <div className="relative overflow-hidden bg-[#385643] p-6 text-white sm:p-8 lg:p-10">
+          <div className="relative overflow-hidden bg-[#46504a] p-6 text-white sm:p-8 lg:p-10">
             <div className="absolute -bottom-16 -right-10 h-48 w-48 rounded-full border-[28px] border-white/5" />
             <div className="relative">
               <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 text-2xl">✦</div>
@@ -280,11 +281,11 @@ export function HomePage() {
                 </div>
               )}
               {messages.map((message) => (
-                <div key={message.id} className={`max-w-[90%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-xs leading-5 ${message.role === 'user' ? 'ml-auto rounded-tr-sm bg-[#385643] text-white' : 'rounded-tl-sm bg-[#f2f5ef] text-stone-700'}`}>
+                <div key={message.id} className={`max-w-[90%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-xs leading-5 ${message.role === 'user' ? 'ml-auto rounded-tr-sm bg-[#46504a] text-white' : 'rounded-tl-sm bg-[#f2f1ed] text-stone-700'}`}>
                   {message.text}
                 </div>
               ))}
-              {assistantLoading && <div className="max-w-[90%] rounded-2xl rounded-tl-sm bg-[#f2f5ef] px-4 py-3 text-xs text-stone-500">Đang xem qua kệ sách…</div>}
+              {assistantLoading && <div className="max-w-[90%] rounded-2xl rounded-tl-sm bg-[#f2f1ed] px-4 py-3 text-xs text-stone-500">Đang xem qua kệ sách…</div>}
               {assistantError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-700">{assistantError}</p>}
             </div>
 
@@ -297,6 +298,8 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <ContactSection />
     </div>
   )
 }

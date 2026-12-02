@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { clearAuthUser, getAuthUser } from '../../services/auth'
 import { useLibraryState } from '../../hooks/useLibraryState'
+import { BrandWordmark } from '../../components/layout/BrandWordmark'
 
 const navigation = [
   {
@@ -58,14 +59,14 @@ export function AdminLayout() {
 
   if (!user) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#f7f7fb] p-5">
+      <div className="flex min-h-dvh items-center justify-center bg-[var(--page-bg)] p-5">
         <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-sage-50 text-sage-600">
             <MenuIcon name="books" />
           </div>
           <h1 className="text-xl font-bold text-slate-900">Đăng nhập để tiếp tục</h1>
           <p className="mt-2 text-sm text-slate-500">Vui lòng đăng nhập bằng tài khoản quản trị để mở trang thư viện.</p>
-          <Link to={`/login?next=${encodeURIComponent(location.pathname)}`} className="mt-6 inline-flex rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
+          <Link to={`/login?next=${encodeURIComponent(location.pathname)}`} className="mt-6 inline-flex rounded-lg bg-sage-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sage-700">
             Đi đến đăng nhập
           </Link>
         </div>
@@ -75,14 +76,14 @@ export function AdminLayout() {
 
   if (user.role !== 'admin') {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#f7f7fb] p-5">
+      <div className="flex min-h-dvh items-center justify-center bg-[var(--page-bg)] p-5">
         <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
             <MenuIcon name="overdue" />
           </div>
           <h1 className="text-xl font-bold text-slate-900">Bạn không có quyền truy cập</h1>
           <p className="mt-2 text-sm text-slate-500">Tài khoản {user.email} không có quyền quản trị thư viện.</p>
-          <Link to="/" className="mt-6 inline-flex rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
+          <Link to="/" className="mt-6 inline-flex rounded-lg bg-sage-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sage-700">
             Về trang chủ
           </Link>
         </div>
@@ -106,22 +107,23 @@ export function AdminLayout() {
   }
 
   return (
-    <div className="flex h-dvh min-h-[540px] overflow-hidden bg-[#faf9fc] text-slate-800">
+    <div className="flex h-dvh min-h-[540px] overflow-hidden bg-[var(--page-bg)] text-slate-800">
       {sidebarOpen && (
         <button type="button" aria-label="Đóng menu" onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-30 bg-slate-950/30 lg:hidden" />
       )}
 
       <aside className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-slate-200 bg-white transition-all duration-200 lg:static lg:translate-x-0 ${sidebarCollapsed ? 'lg:w-[82px]' : 'lg:w-[250px]'} w-[250px] ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <Link to="/admin" className={`flex h-[72px] shrink-0 items-center gap-3 border-b border-slate-100 ${sidebarCollapsed ? 'lg:justify-center lg:px-0' : 'px-5'}`}>
-          <img src="/library-ai-logo.png" alt="" className="h-12 w-12 shrink-0 object-contain" />
-          <span className={`min-w-0 ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
-            <span className="block text-[15px] font-extrabold tracking-tight text-slate-900">Tri thức</span>
-            <span className="mt-0.5 block text-[9px] font-semibold tracking-[0.18em] text-slate-400">THƯ VIỆN SỐ</span>
-          </span>
+          <BrandWordmark
+            iconClassName="h-12 w-12"
+            nameClassName="text-[15px]"
+            textClassName={`min-w-0 ${sidebarCollapsed ? 'lg:hidden' : ''}`}
+            showTagline
+          />
         </Link>
 
         <div className={`mx-4 mt-4 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 ${sidebarCollapsed ? 'lg:mx-auto lg:h-12 lg:w-12 lg:px-0 lg:justify-center' : ''}`}>
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sage-50 text-sage-600">
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V10Z" />
             </svg>
@@ -145,7 +147,7 @@ export function AdminLayout() {
                     end={item.to === '/admin'}
                     onClick={() => setSidebarOpen(false)}
                     title={sidebarCollapsed ? item.label : undefined}
-                    className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[12px] font-semibold transition ${sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''} ${isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}
+                    className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[12px] font-semibold transition ${sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''} ${isActive ? 'bg-sage-50 text-sage-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}
                   >
                     <MenuIcon name={item.icon} />
                     <span className={`flex-1 ${sidebarCollapsed ? 'lg:hidden' : ''}`}>{item.label}</span>
@@ -157,7 +159,7 @@ export function AdminLayout() {
               </div>
             </section>
           ))}
-          <Link to="/" title={sidebarCollapsed ? 'Về trang giới thiệu sách' : undefined} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[12px] font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-blue-700 ${sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''}`}>
+          <Link to="/" title={sidebarCollapsed ? 'Về trang giới thiệu sách' : undefined} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[12px] font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-sage-700 ${sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''}`}>
             <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V10Z" />
             </svg>
@@ -168,10 +170,10 @@ export function AdminLayout() {
         <div className={`m-4 rounded-xl border border-slate-200 bg-slate-50 p-3 ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-700">Ngày hội đọc sách</span>
-            <span className="text-blue-400" aria-hidden="true">✦</span>
+            <span className="text-sage-400" aria-hidden="true">✦</span>
           </div>
           <p className="mt-1 text-[10px] leading-relaxed text-slate-400">Cùng lan toả niềm vui đọc mỗi ngày.</p>
-          <Link to="/" className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 hover:text-blue-700">Khám phá <span aria-hidden="true">→</span></Link>
+          <Link to="/" className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-sage-600 hover:text-sage-700">Khám phá <span aria-hidden="true">→</span></Link>
         </div>
       </aside>
 
@@ -202,15 +204,15 @@ export function AdminLayout() {
               </svg>
               {new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date())}
             </span>
-            <Link to="/admin/overdue" aria-label={`Quá hạn: ${overdueCount}`} title={`${overdueCount} phiếu quá hạn`} className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#efedf5] text-slate-500 transition hover:bg-blue-50 hover:text-blue-600">
+            <Link to="/admin/overdue" aria-label={`Quá hạn: ${overdueCount}`} title={`${overdueCount} phiếu quá hạn`} className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#efedf5] text-slate-500 transition hover:bg-sage-50 hover:text-sage-600">
               <MenuIcon name="overdue" />
               {overdueCount > 0 && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-rose-400 ring-2 ring-white" />}
             </Link>
             <div className="hidden h-6 w-px bg-slate-200 sm:block" />
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-[11px] font-bold text-blue-700">{initials}</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sage-100 text-[11px] font-bold text-sage-700">{initials}</span>
               <span className="hidden max-w-28 truncate text-xs font-semibold text-slate-700 sm:block">{user.name}</span>
-              <button type="button" onClick={logout} className="hidden text-[10px] font-semibold text-slate-500 transition hover:text-blue-700 sm:block">Đăng xuất</button>
+              <button type="button" onClick={logout} className="hidden text-[10px] font-semibold text-slate-500 transition hover:text-sage-700 sm:block">Đăng xuất</button>
             </div>
           </div>
         </header>

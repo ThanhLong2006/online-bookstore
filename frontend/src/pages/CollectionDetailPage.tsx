@@ -8,22 +8,22 @@ const SHELVES_CONFIG: Record<string, { title: string; desc: string; icon: string
     title: 'Tinh Hoa Quản Trị',
     desc: 'Bí quyết vận hành doanh nghiệp, khởi nghiệp thành công và rèn luyện kỹ năng lãnh đạo xuất sắc từ những bộ óc kinh doanh vĩ đại.',
     icon: '💼',
-    bg: 'bg-[#1A365D]', // Solid Navy
-    border: 'border-slate-800'
+    bg: 'bg-[#5F7F60]',
+    border: 'border-sage-900/50'
   },
   tech: {
     title: 'Lập Trình Viên Tinh Nhuệ',
     desc: 'Tuyển tập sách hướng dẫn lập trình, tư duy viết code sạch, kiến trúc phần mềm đến các công nghệ tương lai như AI và Blockchain.',
     icon: '💻',
-    bg: 'bg-[#5B21B6]', // Solid Purple
-    border: 'border-purple-900/50'
+    bg: 'bg-[#5F7F60]',
+    border: 'border-sage-900/50'
   },
   fiction: {
     title: 'Văn Học Cực Phẩm',
     desc: 'Những tác phẩm văn học, tiểu thuyết, truyện trinh thám kinh điển vượt thời gian đem lại giá trị chiều sâu tinh thần quý báu.',
     icon: '✍️',
-    bg: 'bg-[#9D174D]', // Solid Deep Pink
-    border: 'border-pink-900/50'
+    bg: 'bg-[#5F7F60]',
+    border: 'border-sage-900/50'
   }
 }
 
@@ -189,8 +189,8 @@ export function CollectionDetailPage() {
                 }}
                 className={`h-9 px-4 rounded-lg text-xs font-bold transition-all duration-150 border ${
                   isActive
-                    ? 'border-[#C2410C] text-[#C2410C] bg-white dark:bg-slate-900 shadow-sm'
-                    : 'border-transparent text-slate-650 hover:text-[#C2410C] dark:text-slate-350'
+                    ? 'border-[#B98263] text-[#B98263] bg-white dark:bg-slate-900 shadow-sm'
+                    : 'border-transparent text-slate-650 hover:text-[#B98263] dark:text-slate-350'
                 }`}
               >
                 {tab.name}
@@ -218,7 +218,7 @@ export function CollectionDetailPage() {
             <button
               onClick={handleLoadMore}
               disabled={isLoadingMore}
-              className="h-10 px-8 rounded-lg border border-[#C2410C] text-[#C2410C] font-black text-xs hover:bg-[#C2410C] hover:text-white disabled:bg-slate-100 disabled:text-slate-400 transition-all duration-200"
+              className="h-10 px-8 rounded-lg border border-[#B98263] text-[#B98263] font-black text-xs hover:bg-[#B98263] hover:text-white disabled:bg-slate-100 disabled:text-slate-400 transition-all duration-200"
             >
               {isLoadingMore ? 'Đang tải...' : 'Xem Thêm'}
             </button>

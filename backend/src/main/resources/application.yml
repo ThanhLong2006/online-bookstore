@@ -61,6 +61,8 @@ management:
 
 app:
   frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  contact:
+    email: ${CONTACT_EMAIL:support@sachstore.vn}
   jwt:
     secret: ${JWT_SECRET:change-me-please-change-me-please-change-me-please-change-me}
     access-token-minutes: ${JWT_ACCESS_TOKEN_MINUTES:15}

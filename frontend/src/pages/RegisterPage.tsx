@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { BrandWordmark } from '../components/layout/BrandWordmark'
 
 type FieldErrors = Partial<Record<'name' | 'email' | 'password' | 'confirmPassword', string>>
 
@@ -113,21 +114,17 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-gradient-to-br from-[#1A365D] via-[#2D3F59] to-[#C2410C] p-4 relative overflow-hidden">
-      {/* Decorative Orbs */}
-      <div className="absolute -left-16 -top-16 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
-      <div className="absolute -right-16 -bottom-16 h-64 w-64 rounded-full bg-orange-500/10 blur-3xl pointer-events-none" />
-
+    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-[var(--page-bg)] p-4">
       {/* Form Card */}
       <div className="w-full max-w-md bg-white/95 dark:bg-slate-900/95 p-8 rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800 backdrop-blur-md relative z-10 space-y-6">
         
         {/* Brand Header */}
         <div className="text-center">
           <Link to="/" className="mb-3 inline-flex">
-            <img src="/library-ai-logo.png" alt="Logo AI Tri thức" className="h-16 w-16 object-contain" />
+            <BrandWordmark iconClassName="h-16 w-16" nameClassName="text-2xl" showTagline />
           </Link>
           <h1 className="text-xl font-black text-slate-900 dark:text-white">Tạo tài khoản mới</h1>
-          <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">Tham gia Tri thức để khám phá thêm nhiều cuốn sách hay</p>
+          <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">Tham gia Tri Thức để khám phá thêm nhiều cuốn sách hay</p>
         </div>
 
         {/* Form */}
@@ -141,10 +138,10 @@ export function RegisterPage() {
               onBlur={() => setTouched(prev => ({ ...prev, name: true }))}
               placeholder="Nguyễn Văn A"
               disabled={submitting}
-              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-1 focus:ring-amber-100 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
+              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-1 focus:ring-sage-100 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
                 fieldError('name')
                   ? 'border-rose-500 focus:border-rose-500'
-                  : 'border-slate-200 focus:border-amber-400 dark:border-slate-700'
+                  : 'border-slate-200 focus:border-sage-500 dark:border-slate-700'
               }`}
             />
             {fieldError('name') && (
@@ -161,10 +158,10 @@ export function RegisterPage() {
               onBlur={() => setTouched(prev => ({ ...prev, email: true }))}
               placeholder="example@gmail.com"
               disabled={submitting}
-              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-1 focus:ring-amber-100 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
+              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-1 focus:ring-sage-100 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
                 fieldError('email')
                   ? 'border-rose-500 focus:border-rose-500'
-                  : 'border-slate-200 focus:border-amber-400 dark:border-slate-700'
+                  : 'border-slate-200 focus:border-sage-500 dark:border-slate-700'
               }`}
             />
             {fieldError('email') && (
@@ -181,10 +178,10 @@ export function RegisterPage() {
               onBlur={() => setTouched(prev => ({ ...prev, password: true }))}
               placeholder="Tối thiểu 6 ký tự"
               disabled={submitting}
-              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-1 focus:ring-amber-100 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
+              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-1 focus:ring-sage-100 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
                 fieldError('password')
                   ? 'border-rose-500 focus:border-rose-500'
-                  : 'border-slate-200 focus:border-amber-400 dark:border-slate-700'
+                  : 'border-slate-200 focus:border-sage-500 dark:border-slate-700'
               }`}
             />
             {fieldError('password') && (
@@ -201,10 +198,10 @@ export function RegisterPage() {
               onBlur={() => setTouched(prev => ({ ...prev, confirmPassword: true }))}
               placeholder="Nhập lại mật khẩu"
               disabled={submitting}
-              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-1 focus:ring-amber-100 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
+              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-1 focus:ring-sage-100 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
                 fieldError('confirmPassword')
                   ? 'border-rose-500 focus:border-rose-500'
-                  : 'border-slate-200 focus:border-amber-400 dark:border-slate-700'
+                  : 'border-slate-200 focus:border-sage-500 dark:border-slate-700'
               }`}
             />
             {fieldError('confirmPassword') && (
@@ -216,7 +213,7 @@ export function RegisterPage() {
             type="submit"
             disabled={submitting}
             className="w-full rounded-xl py-3 text-sm font-bold text-white shadow-md transition hover:opacity-95 active:scale-98 disabled:opacity-50 flex items-center justify-center gap-2"
-            style={{ background: 'linear-gradient(135deg, #C2410C, #E05A16)' }}
+            style={{ background: 'linear-gradient(135deg, #B98263, #E05A16)' }}
           >
             {submitting ? 'Đang đăng ký...' : 'Đăng ký tài khoản'}
           </button>
@@ -226,7 +223,7 @@ export function RegisterPage() {
         <div className="border-t border-slate-100 dark:border-slate-800 pt-4 text-center space-y-2">
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Đã có tài khoản?{' '}
-            <Link to={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-bold text-[#C2410C] hover:underline dark:text-amber-500">
+            <Link to={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-bold text-sage-600 hover:underline dark:text-sage-600">
               Đăng nhập ngay
             </Link>
           </p>

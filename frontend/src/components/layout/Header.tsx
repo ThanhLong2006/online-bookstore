@@ -5,13 +5,14 @@ import { useWishlist } from '../../contexts/WishlistContext'
 import { clearAuthUser, getAuthUser, onAuthChange } from '../../services/auth'
 import { mockBooks } from '../../services/api/mockData'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
+import { BrandWordmark } from './BrandWordmark'
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   [
-    'inline-flex items-center justify-center h-10 px-4 rounded-lg text-sm font-semibold transition-all duration-150',
+    'inline-flex items-center justify-center h-10 px-4 rounded-lg text-sm font-bold transition-all duration-150',
     isActive
-      ? 'bg-[#1A365D]/10 text-[#1A365D] dark:bg-blue-500/20 dark:text-blue-450'
-      : 'text-slate-650 hover:bg-slate-100 hover:text-slate-905 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white',
+      ? 'bg-sage-100 text-sage-800'
+      : 'text-slate-650 hover:bg-slate-100 hover:text-slate-905',
   ].join(' ')
 
 export function Header() {
@@ -113,7 +114,7 @@ export function Header() {
     : 'U'
 
   return (
-    <header className="sticky top-0 z-50 h-16 border-b border-[#E6E6E6] bg-white/95 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+    <header className="sticky top-0 z-50 h-16 border-b border-[#E6E6E6] bg-white/95 shadow-sm backdrop-blur-md">
       <div className="mx-auto flex h-full w-full max-w-[1230px] items-center justify-between gap-4 px-4">
         
         {/* Left: Logo and Hamburg/Menu */}
@@ -122,7 +123,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E6E6E6] bg-white text-slate-700 transition hover:bg-slate-50 md:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-350"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E6E6E6] bg-white text-slate-700 transition hover:bg-slate-50 md:hidden"
           >
             {mobileOpen ? (
               <svg viewBox="0 0 24 24" className="h-5 w-5"><path fill="currentColor" d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.71 2.88 18.3 9.17 12 2.88 5.71 4.29 4.29l6.3 6.3 6.29-6.3 1.42 1.42Z" /></svg>
@@ -132,9 +133,8 @@ export function Header() {
           </button>
 
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 font-bold text-slate-800 dark:text-white shrink-0">
-            <img src="/library-ai-logo.png" alt="" className="h-11 w-11 shrink-0 object-contain" />
-            <span className="text-lg font-black tracking-tight hidden sm:block text-[#212121] dark:text-white">Tri thức</span>
+          <Link to="/" aria-label="Tri Thức - Trang chủ" className="shrink-0">
+            <BrandWordmark iconClassName="h-11 w-11" nameClassName="hidden text-lg sm:block" />
           </Link>
 
           {/* Desktop Nav links (Touch Target 40px) */}
@@ -181,7 +181,7 @@ export function Header() {
                 ].join(' ')}
                 style={{ zIndex: 100 }}
               >
-                <div className="rounded-2xl border border-[#E6E6E6] bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+                <div className="rounded-2xl border border-[#E6E6E6] bg-white p-6 shadow-2xl">
                   <div className="grid gap-6 grid-cols-12">
                     <div className="col-span-8 grid grid-cols-3 gap-6">
                       <MenuGroup title="Văn học" items={[
@@ -233,11 +233,11 @@ export function Header() {
                         },
                       ]} />
                     </div>
-                    <div className="col-span-4 rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden border border-slate-100 dark:border-slate-800 shadow-sm"
-                      style={{ background: 'linear-gradient(135deg, #F0F4F8, #FFFFFF)' }}>
-                      <div className="absolute right-0 top-0 -mr-8 -mt-8 h-24 w-24 rounded-full bg-blue-100/30 blur-xl pointer-events-none" />
+                    <div className="col-span-4 rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden border border-slate-100 shadow-sm"
+                      style={{ background: 'linear-gradient(135deg, #F8FAF7, #FFFFFF)' }}>
+                      <div className="absolute right-0 top-0 -mr-8 -mt-8 h-24 w-24 rounded-full bg-sage-100/30 blur-xl pointer-events-none" />
                       <div className="space-y-2 relative z-10">
-                        <span className="inline-block rounded-full bg-[#1A365D]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#1A365D] border border-[#1A365D]/20 uppercase tracking-wide">
+                        <span className="inline-block rounded-full bg-[#5F7F60]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#5F7F60] border border-[#5F7F60]/20 uppercase tracking-wide">
                           Gợi ý hôm nay
                         </span>
                         <h3 className="text-sm font-bold text-stone-900 leading-snug">
@@ -265,7 +265,7 @@ export function Header() {
         <div className="flex-1 max-w-lg hidden md:block">
           <form onSubmit={onSubmit}>
             <div className="relative" ref={searchWrapRef}>
-              <div className="flex h-10 items-center gap-2 rounded-lg border border-[#E6E6E6] bg-[#F7F9FA] px-3 focus-within:border-[#1A365D] focus-within:bg-white transition-all dark:border-slate-700 dark:bg-slate-800 dark:focus-within:border-blue-500">
+              <div className="flex h-10 items-center gap-2 rounded-lg border border-[#E6E6E6] bg-[#F7F9FA] px-3 focus-within:border-[#5F7F60] focus-within:bg-white transition-all">
                 <span className="text-slate-450">
                   <svg viewBox="0 0 24 24" className="h-4 w-4">
                     <path fill="currentColor" d="M10 18a8 8 0 1 1 5.293-14.293A8 8 0 0 1 10 18Zm0-2a6 6 0 1 0-4.243-1.757A5.98 5.98 0 0 0 10 16Zm9.707 5.293-4.256-4.256 1.414-1.414 4.256 4.256-1.414 1.414Z" />
@@ -280,7 +280,7 @@ export function Header() {
                     blurTimeoutRef.current = window.setTimeout(() => setSearchOpen(false), 120)
                   }}
                   placeholder="Tìm kiếm tựa sách, tác giả, thể loại..."
-                  className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400 text-slate-800 dark:text-slate-100"
+                  className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400 text-slate-800"
                 />
                 <button type="submit"
                   className="rounded-md px-3.5 h-7.5 text-xs font-bold text-white transition hover:opacity-90 flex items-center justify-center shrink-0"
@@ -306,7 +306,7 @@ export function Header() {
               {/* Notifications icon */}
               <button type="button" onClick={() => navigate('/notifications')}
                 aria-label="Thông báo" title="Thông báo"
-                className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-[#E6E6E6] bg-white text-slate-655 transition hover:bg-slate-50 hover:text-[#1A365D] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-350 dark:hover:bg-slate-700">
+                className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-[#E6E6E6] bg-white text-slate-655 transition hover:bg-slate-50 hover:text-[#5F7F60]">
                 <svg viewBox="0 0 24 24" className="h-5 w-5">
                   <path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
                 </svg>
@@ -320,7 +320,7 @@ export function Header() {
               {/* Wishlist icon */}
               <button type="button" onClick={() => navigate('/wishlist')}
                 aria-label="Yêu thích" title="Yêu thích"
-                className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-[#E6E6E6] bg-white text-slate-655 transition hover:bg-slate-50 hover:text-rose-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-350 dark:hover:bg-slate-700">
+                className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-[#E6E6E6] bg-white text-slate-655 transition hover:bg-slate-50 hover:text-rose-500">
                 <svg viewBox="0 0 24 24" className="h-5 w-5">
                   <path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                 </svg>
@@ -337,7 +337,7 @@ export function Header() {
           {user ? (
             <div className="group relative">
               <button type="button"
-                className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#E6E6E6] bg-white px-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#E6E6E6] bg-white px-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50">
                 {user.avatarUrl ? (
                   <img src={user.avatarUrl} alt={user.name} className="h-6 w-6 rounded-full object-cover shrink-0 border border-slate-200" />
                 ) : (
@@ -352,43 +352,43 @@ export function Header() {
 
               {/* Dropdown menu */}
               <div className="pointer-events-none absolute right-0 top-full mt-2 w-56 opacity-0 transition-all duration-150 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100" style={{ zIndex: 100 }}>
-                <div className="rounded-2xl border border-[#E6E6E6] bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-800">
-                  <div className="px-3 py-2.5 border-b border-slate-100 dark:border-slate-700 mb-1">
-                    <div className="text-sm font-bold text-stone-900 dark:text-white">{user.name}</div>
-                    <div className="text-xs text-stone-500 dark:text-slate-400 truncate">{user.email}</div>
+                <div className="rounded-2xl border border-[#E6E6E6] bg-white p-2 shadow-xl">
+                  <div className="px-3 py-2.5 border-b border-slate-100 mb-1">
+                    <div className="text-sm font-bold text-stone-900">{user.name}</div>
+                    <div className="text-xs text-stone-500 truncate">{user.email}</div>
                   </div>
 
                   {user.role === 'admin' ? (
                     <>
-                      <Link to="/admin/profile" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#1A365D]/5 dark:text-slate-300 dark:hover:bg-slate-700 transition">
-                        <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#1A365D]"><path fill="currentColor" d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" /></svg>
+                      <Link to="/admin/profile" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#5F7F60]/5 transition">
+                        <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#5F7F60]"><path fill="currentColor" d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" /></svg>
                         Thông tin Admin
                       </Link>
-                      <Link to="/admin" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-bold text-[#1A365D] hover:bg-[#1A365D]/5 dark:text-blue-400 dark:hover:bg-slate-700 transition">
-                        <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#1A365D]"><path fill="currentColor" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" /></svg>
+                      <Link to="/admin" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-bold text-[#5F7F60] hover:bg-[#5F7F60]/5 transition">
+                        <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#5F7F60]"><path fill="currentColor" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" /></svg>
                         Bảng điều khiển
                       </Link>
                     </>
                   ) : (
                     <>
-                      <Link to="/profile" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#1A365D]/5 dark:text-slate-300 dark:hover:bg-slate-700 transition">
-                        <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#1A365D]"><path fill="currentColor" d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" /></svg>
+                      <Link to="/profile" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#5F7F60]/5 transition">
+                        <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#5F7F60]"><path fill="currentColor" d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" /></svg>
                         Thông tin cá nhân
                       </Link>
-                      <Link to="/wishlist" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#1A365D]/5 dark:text-slate-300 dark:hover:bg-slate-700 transition">
+                      <Link to="/wishlist" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#5F7F60]/5 transition">
                         <svg viewBox="0 0 24 24" className="h-4 w-4 text-rose-500"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" /></svg>
                         Sách yêu thích
                       </Link>
-                      <Link to="/notifications" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#1A365D]/5 dark:text-slate-300 dark:hover:bg-slate-700 transition">
-                        <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#1A365D]"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" /></svg>
+                      <Link to="/notifications" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#5F7F60]/5 transition">
+                        <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#5F7F60]"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" /></svg>
                         Thông báo
                       </Link>
                     </>
                   )}
 
-                  <div className="my-1 h-px bg-slate-100 dark:bg-slate-750" />
+                  <div className="my-1 h-px bg-slate-100" />
                   <button type="button" onClick={logout}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition">
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 transition">
                     <svg viewBox="0 0 24 24" className="h-4 w-4"><path fill="currentColor" d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" /></svg>
                     Đăng xuất
                   </button>
@@ -398,7 +398,7 @@ export function Header() {
           ) : (
             <div className="flex items-center gap-1.5">
               <NavLink to="/login"
-                className="inline-flex h-10 items-center justify-center rounded-lg border border-[#E6E6E6] bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                className="inline-flex h-10 items-center justify-center rounded-lg border border-[#E6E6E6] bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
                 Đăng nhập
               </NavLink>
               <NavLink to="/register"
@@ -413,11 +413,11 @@ export function Header() {
 
       {/* Mobile search / menu overlay */}
       {mobileOpen && (
-        <div className="border-t border-[#E6E6E6] bg-white dark:border-slate-800 dark:bg-slate-900 md:hidden">
+        <div className="border-t border-[#E6E6E6] bg-white md:hidden">
           <div className="mx-auto w-full max-w-[1230px] space-y-4 px-4 py-4">
             <form onSubmit={onSubmit}>
-              <div className="flex h-10 items-center gap-2 rounded-lg border border-[#E6E6E6] bg-[#F7F9FA] px-3 dark:border-slate-700 dark:bg-slate-850">
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm kiếm tựa sách, tác giả, thể loại..." className="w-full bg-transparent text-sm outline-none text-slate-800 dark:text-slate-100" />
+              <div className="flex h-10 items-center gap-2 rounded-lg border border-[#E6E6E6] bg-[#F7F9FA] px-3">
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm kiếm tựa sách, tác giả, thể loại..." className="w-full bg-transparent text-sm outline-none text-slate-800" />
                 <button type="submit"
                   className="rounded-md px-3.5 h-7.5 text-xs font-bold text-white shrink-0"
                   style={{ background: 'linear-gradient(135deg, var(--primary), var(--primary-light))' }}>
@@ -445,7 +445,7 @@ export function Header() {
 function MobileLink({ to, onClick, children }: { to: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <Link to={to} onClick={onClick}
-      className="inline-flex items-center justify-center h-10 rounded-lg border border-[#E6E6E6] bg-[#F7F9FA] px-3 text-xs font-semibold text-slate-805 hover:bg-slate-100 transition text-center dark:border-slate-700 dark:bg-slate-850 dark:text-slate-200">
+      className="inline-flex items-center justify-center h-10 rounded-lg border border-[#E6E6E6] bg-[#F7F9FA] px-3 text-xs font-semibold text-slate-805 hover:bg-slate-100 transition text-center">
       {children}
     </Link>
   )
@@ -454,12 +454,12 @@ function MobileLink({ to, onClick, children }: { to: string; onClick: () => void
 function MenuGroup({ title, items }: { title: string; items: { label: string; to: string; icon: React.ReactNode }[] }) {
   return (
     <div className="space-y-2.5">
-      <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#1A365D] border-b border-[#E6E6E6] pb-1.5 mb-1 dark:text-blue-400 dark:border-slate-700">{title}</div>
+      <div className="text-xs font-black uppercase tracking-wider text-sage-800 border-b border-sage-200 pb-1.5 mb-1">{title}</div>
       <div className="grid gap-0.5">
         {items.map((it) => (
           <Link key={it.to} to={it.to}
-            className="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-xs font-medium text-stone-705 hover:bg-[#1A365D]/5 hover:text-[#1A365D] dark:text-slate-350 dark:hover:bg-slate-750 dark:hover:text-blue-400 transition-all duration-200 hover:translate-x-1">
-            <span className="shrink-0 text-[#1A365D]/60 dark:text-blue-400/60">{it.icon}</span>
+            className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-semibold text-slate-800 hover:bg-sage-50 hover:text-sage-700 transition-all duration-200 hover:translate-x-1">
+            <span className="shrink-0 text-sage-600">{it.icon}</span>
             <span>{it.label}</span>
           </Link>
         ))}
@@ -473,7 +473,7 @@ function SearchSuggestions({ open, items, activeIndex, onActiveIndexChange, onPi
 }) {
   if (!open || !items.length) return null
   return (
-    <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-[#E6E6E6] bg-white shadow-2xl dark:border-slate-705 dark:bg-slate-800">
+    <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-[#E6E6E6] bg-white shadow-2xl">
       <div className="p-2 space-y-0.5">
         {items.map((b: any, idx: number) => (
           <button key={String(b.id)} type="button"
@@ -481,12 +481,12 @@ function SearchSuggestions({ open, items, activeIndex, onActiveIndexChange, onPi
             onMouseEnter={() => onActiveIndexChange(idx)}
             onClick={() => onPick(b.id)}
             className={['flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition',
-              idx === activeIndex ? 'bg-slate-100 dark:bg-slate-750' : 'hover:bg-slate-50 dark:hover:bg-slate-750/50'].join(' ')}>
+              idx === activeIndex ? 'bg-slate-100' : 'hover:bg-slate-50'].join(' ')}>
             <img src={b.coverUrl || 'https://covers.openlibrary.org/b/id/8225266-S.jpg'}
               alt={b.title} className="h-10 w-8 flex-none rounded-lg object-cover shadow-sm" />
             <div className="min-w-0 flex-1">
-              <div className="line-clamp-1 text-sm font-semibold text-slate-900 dark:text-white">{b.title}</div>
-              <div className="line-clamp-1 text-xs text-slate-500 dark:text-slate-400">{b.author ?? '—'}</div>
+              <div className="line-clamp-1 text-sm font-semibold text-slate-900">{b.title}</div>
+              <div className="line-clamp-1 text-xs text-slate-500">{b.author ?? '—'}</div>
             </div>
           </button>
         ))}

@@ -10,7 +10,7 @@ export function NewsDetailPage() {
       <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-700 shadow-sm">
         Không tìm thấy bài viết.
         <div className="mt-2">
-          <Link to="/news" className="font-semibold text-indigo-700 hover:underline">
+          <Link to="/news" className="font-semibold text-sage-700 hover:underline">
             ← Quay lại danh sách tin
           </Link>
         </div>
@@ -23,7 +23,7 @@ export function NewsDetailPage() {
   return (
     <div className="space-y-6">
       <div className="text-sm">
-        <Link to="/news" className="font-semibold text-indigo-700 hover:underline">
+        <Link to="/news" className="font-semibold text-sage-700 hover:underline">
           ← Quay lại danh sách tin
         </Link>
       </div>

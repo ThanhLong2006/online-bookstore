@@ -13,9 +13,9 @@ export function PolicyPage() {
         const timer = setTimeout(() => {
           element.scrollIntoView({ behavior: 'smooth', block: 'center' })
           // Add a premium highlighting outline
-          element.classList.add('ring-4', 'ring-blue-500/30', 'border-blue-400')
+          element.classList.add('ring-4', 'ring-sage-500/30', 'border-sage-400')
           setTimeout(() => {
-            element.classList.remove('ring-4', 'ring-blue-500/30', 'border-blue-400')
+            element.classList.remove('ring-4', 'ring-sage-500/30', 'border-sage-400')
           }, 2500)
         }, 150)
         return () => clearTimeout(timer)
@@ -27,11 +27,11 @@ export function PolicyPage() {
     <div className="max-w-4xl mx-auto space-y-8 text-left pb-12">
       {/* Header */}
       <div className="rounded-3xl p-8 text-white relative overflow-hidden"
-        style={{ background: 'linear-gradient(135deg, #1A365D 0%, #2B6CB0 100%)' }}>
+        style={{ background: 'linear-gradient(135deg, #5F7F60 0%, #4E694F 100%)' }}>
         <div className="absolute right-0 top-0 -mr-16 -mt-16 h-48 w-48 rounded-full bg-white/10 blur-3xl pointer-events-none" />
         <div className="text-4xl mb-3">🛡️</div>
         <h1 className="text-3xl font-black uppercase tracking-tight mb-2">Chính sách & Bảo mật Tri thức</h1>
-        <p className="text-amber-350 text-xs sm:text-sm font-semibold">Cập nhật lần cuối: 12/06/2026 • Đảm bảo quyền lợi khách hàng 100%</p>
+        <p className="text-white/90 text-xs sm:text-sm font-semibold">Cập nhật lần cuối: 12/06/2026 • Đảm bảo quyền lợi khách hàng 100%</p>
       </div>
 
       {/* 1. CAM KẾT CHÍNH HÃNG 100% */}
@@ -43,9 +43,9 @@ export function PolicyPage() {
           <p>
             Tất cả các sản phẩm sách được bán tại <strong>Tri thức</strong> đều là sách in chính hãng 100%, có bản quyền đầy đủ từ các Nhà xuất bản uy tín trong và ngoài nước (NXB Trẻ, Kim Đồng, Nhã Nam, Đông A, Alphabooks, HarperCollins, Oxford,...).
           </p>
-          <div className="p-4 rounded-xl bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/20 space-y-2">
-            <h4 className="font-extrabold text-blue-900 dark:text-blue-300 text-sm">Chính sách đền bù 1000% (Gấp 10 lần giá trị):</h4>
-            <p className="text-xs sm:text-sm text-blue-800 dark:text-blue-400">
+          <div className="p-4 rounded-xl bg-sage-50/50 dark:bg-sage-900/10 border border-sage-100 dark:border-sage-900/20 space-y-2">
+            <h4 className="font-extrabold text-sage-900 dark:text-sage-300 text-sm">Chính sách đền bù 1000% (Gấp 10 lần giá trị):</h4>
+            <p className="text-xs sm:text-sm text-sage-800 dark:text-sage-400">
               Nếu quý khách phát hiện bất kỳ cuốn sách nào mua tại Tri thức là sách lậu, sách nhái hoặc sách không có bản quyền hợp pháp, chúng tôi cam kết hoàn tiền gấp 10 lần giá trị đơn hàng ngay lập tức mà không cần thủ tục rườm rà.
             </p>
           </div>
@@ -65,15 +65,15 @@ export function PolicyPage() {
             Tri thức hợp tác với các đơn vị vận chuyển hàng đầu để mang sách đến tay bạn trong tình trạng hoàn hảo nhất và tốc độ nhanh nhất có thể.
           </p>
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="p-4 rounded-xl bg-orange-50/50 dark:bg-orange-900/10 border border-orange-100 dark:border-orange-900/20">
-              <h4 className="font-extrabold text-orange-950 dark:text-orange-300 text-sm mb-1">⚡ Giao Hỏa Tốc 2H:</h4>
-              <p className="text-xs sm:text-sm text-orange-900 dark:text-orange-400">
+            <div className="p-4 rounded-xl bg-sage-50/50 dark:bg-sage-900/10 border border-sage-100 dark:border-sage-900/20">
+              <h4 className="font-extrabold text-sage-900 dark:text-sage-300 text-sm mb-1">⚡ Giao Hỏa Tốc 2H:</h4>
+              <p className="text-xs sm:text-sm text-sage-800 dark:text-sage-400">
                 Áp dụng cho đơn hàng nội thành Hà Nội & TP. Hồ Chí Minh. Đặt trước 19h00 hàng ngày để nhận sách ngay trong vòng 2 tiếng.
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/20">
-              <h4 className="font-extrabold text-emerald-950 dark:text-emerald-300 text-sm mb-1">📦 Đóng Gói Chống Va Đập:</h4>
-              <p className="text-xs sm:text-sm text-emerald-900 dark:text-emerald-450">
+            <div className="p-4 rounded-xl bg-sage-50/50 dark:bg-sage-900/10 border border-sage-100 dark:border-sage-900/20">
+              <h4 className="font-extrabold text-sage-900 dark:text-sage-300 text-sm mb-1">📦 Đóng Gói Chống Va Đập:</h4>
+              <p className="text-xs sm:text-sm text-sage-800 dark:text-sage-400">
                 Mọi cuốn sách đều được bọc màng co nilon chống ẩm, chèn bóng khí chống sốc và đóng hộp carton cứng cáp để bảo vệ nguyên vẹn các góc mép sách.
               </p>
             </div>
@@ -93,9 +93,9 @@ export function PolicyPage() {
           <p>
             Tri thức cam kết mang lại trải nghiệm thanh toán tiện lợi và an toàn tuyệt đối. Chúng tôi không bao giờ lưu trữ thông tin thẻ tín dụng của bạn trên máy chủ của mình.
           </p>
-          <div className="p-4 rounded-xl bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/20 space-y-2.5">
-            <h4 className="font-extrabold text-blue-950 dark:text-blue-300 text-sm">Cổng thanh toán tích hợp chuẩn PCI-DSS:</h4>
-            <p className="text-xs sm:text-sm text-blue-900 dark:text-blue-400">
+          <div className="p-4 rounded-xl bg-sage-50/50 dark:bg-sage-900/10 border border-sage-100 dark:border-sage-900/20 space-y-2.5">
+            <h4 className="font-extrabold text-sage-950 dark:text-sage-300 text-sm">Cổng thanh toán tích hợp chuẩn PCI-DSS:</h4>
+            <p className="text-xs sm:text-sm text-sage-900 dark:text-sage-400">
               Tất cả các giao dịch qua ví MoMo, ZaloPay, cổng thẻ ATM nội địa hoặc thẻ Visa/Mastercard đều được mã hóa SSL/TLS 256-bit cao cấp nhất và được xử lý trực tiếp bởi các đối tác cổng thanh toán được cấp phép chính thức từ Ngân hàng Nhà nước.
             </p>
           </div>
@@ -117,8 +117,8 @@ export function PolicyPage() {
             { title: 'Quy trình xử lý', desc: 'Quý khách vui lòng liên hệ hotline 1800 1234 hoặc email support@sachstore.vn kèm ảnh chụp/video mở hộp để được hỗ trợ đổi trả miễn phí tận nơi.' },
             { title: 'Chính sách hoàn tiền', desc: 'Hoàn lại 100% tiền qua tài khoản ban đầu nếu sản phẩm thay thế đã hết hàng trong kho.' },
           ].map((item) => (
-            <div key={item.title} className="flex gap-3 p-3.5 rounded-xl bg-amber-50/50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/20">
-              <span className="text-amber-600 font-bold text-lg">✓</span>
+            <div key={item.title} className="flex gap-3 p-3.5 rounded-xl bg-sage-50/50 dark:bg-sage-900/10 border border-sage-100 dark:border-sage-900/20">
+              <span className="text-sage-600 font-bold text-lg">✓</span>
               <div>
                 <div className="font-extrabold text-slate-900 dark:text-slate-200 text-xs sm:text-sm">{item.title}</div>
                 <div className="text-slate-500 dark:text-slate-400 mt-0.5 text-xs sm:text-sm">{item.desc}</div>

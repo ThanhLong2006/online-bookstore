@@ -7,40 +7,39 @@
   color-scheme: light;
 
   /* Nền và chữ */
-  --page-bg: #F7F9FA;
-  --page-text: #333333;
-  --text-heading: #212121;
+  --page-bg: #FCFCFB;
+  --page-text: #343432;
+  --text-heading: #252523;
 
-  /* Primary – Xanh Dương Đậm */
-  --primary: #1A365D;
-  --primary-light: #2B6CB0;
-  --primary-dark: #0F2A4A;
+  /* Primary – Xanh sage dịu */
+  --primary: #5F7F60;
+  --primary-light: #6F8F72;
+  --primary-dark: #405940;
 
-  /* Accent – Cam Đất */
-  --accent: #C2410C;
-  --accent-light: #EA580C;
+  /* Accent – Đất nung dịu */
+  --accent: #B98263;
+  --accent-light: #CEA080;
 
   /* Surface */
   --surface: #ffffff;
-  --surface-warm: #ffffff;
-  --border: #E6E6E6;
-  --border-light: #F2F4F5;
+  --surface-warm: #FFFFFF;
+  --border: #E8E8E5;
+  --border-light: #F5F5F2;
 }
 
 .dark {
   color-scheme: dark;
-  --page-bg: #0F172A;
-  --page-text: #E2E8F0;
-  --text-heading: #F8FAFC;
-  --primary: #3B82F6;
-  --primary-light: #60A5FA;
-  --primary-dark: #1D4ED8;
-  --accent: #F97316;
-  --accent-light: #FB923C;
-  --surface: #1E293B;
-  --surface-warm: #1E293B;
-  --border: #334155;
-  --border-light: #1E293B;
+  --page-text: #E4E4E2;
+  --text-heading: #F5F5F3;
+  --primary: #5F7F60;
+  --primary-light: #6F8F72;
+  --primary-dark: #405940;
+  --accent: #D1A184;
+  --accent-light: #E1B99C;
+  --surface: #202020;
+  --surface-warm: #202020;
+  --border: #383838;
+  --border-light: #292929;
 }
 
 html,
@@ -64,7 +63,7 @@ body {
 ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 
 /* Selection */
-::selection { background: rgba(43, 108, 176, 0.2); color: var(--primary-dark); }
+::selection { background: rgba(95, 127, 96, 0.2); color: var(--primary-dark); }
 
 button,
 input,
@@ -86,13 +85,9 @@ select {
   box-shadow: rgba(0, 0, 0, 0.12) 0px 8px 16px;
 }
 
-/* Gray/Blue gradient background for sections */
+/* Soft sage gradient background for sections */
 .section-warm {
-  background: linear-gradient(135deg, #F0F4F8 0%, #F7F9FA 100%);
-}
-
-.dark .section-warm {
-  background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+  background: linear-gradient(135deg, #F6F5F2 0%, #FDFDFC 100%);
 }
 
 /* Badge styles */

@@ -26,7 +26,7 @@ export function CompareDrawer() {
       <div className="fixed bottom-4 left-1/2 z-40 w-full max-w-2xl -translate-x-1/2 px-4 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-2xl backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
           <div className="flex items-center gap-3">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-sage-600 text-sm font-bold text-white">
               {count}
             </span>
             <div>
@@ -67,7 +67,7 @@ export function CompareDrawer() {
             <button
               type="button"
               onClick={() => setIsOpen(true)}
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-500 active:scale-95"
+              className="rounded-xl bg-sage-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-sage-700 active:scale-95"
             >
               So sánh ngay
             </button>
@@ -164,7 +164,7 @@ export function CompareDrawer() {
                     {items.map((b) => (
                       <td key={String(b.id)} className="px-4 py-3">
                         {b.category?.name ? (
-                          <span className="inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-400">
+                          <span className="inline-flex rounded-full bg-sage-50 px-2 py-0.5 text-xs font-semibold text-sage-700 dark:bg-sage-950/40 dark:text-sage-300">
                             {b.category.name}
                           </span>
                         ) : (

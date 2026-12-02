@@ -155,7 +155,7 @@ export function ProfilePage() {
     <div className="max-w-2xl mx-auto space-y-6">
       {/* Profile Header Card */}
       <div className="rounded-3xl p-6 text-center relative overflow-hidden"
-        style={{ background: 'linear-gradient(135deg, #1A365D 0%, #2B6CB0 100%)' }}>
+        style={{ background: 'linear-gradient(135deg, #5F7F60 0%, #4E694F 100%)' }}>
         <div className="absolute inset-0 opacity-10"
           style={{ backgroundImage: 'radial-gradient(circle at 20% 50%, white 0%, transparent 50%)' }} />
         <div className="relative">
@@ -176,7 +176,7 @@ export function ProfilePage() {
           </div>
 
           <h1 className="text-2xl font-extrabold text-white">{user.name}</h1>
-          <p className="text-amber-200 text-sm mt-1">{user.email}</p>
+          <p className="text-white/80 text-sm mt-1">{user.email}</p>
           <span className="mt-2 inline-flex items-center rounded-full bg-white/20 px-3 py-1 text-xs font-bold text-white">
             {user.role === 'admin' ? '👑 Quản trị viên' : '👤 Thành viên'}
           </span>
@@ -204,7 +204,7 @@ export function ProfilePage() {
           if (item.action) {
             return (
               <a key={item.label} href={item.to} onClick={item.action}
-                className="flex flex-col items-center rounded-2xl border border-amber-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-center shadow-sm transition hover:bg-amber-50 dark:hover:bg-slate-800 hover:shadow-md cursor-pointer">
+                className="flex flex-col items-center rounded-2xl border border-sage-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-center shadow-sm transition hover:bg-sage-50 dark:hover:bg-slate-800 hover:shadow-md cursor-pointer">
                 <QuickLinkIcon id={item.id} emoji={item.icon} label={item.label} />
                 <span className="text-xs font-semibold text-stone-700 dark:text-slate-300">{item.label}</span>
               </a>
@@ -212,7 +212,7 @@ export function ProfilePage() {
           }
           return (
             <Link key={item.label} to={item.to}
-              className="flex flex-col items-center rounded-2xl border border-amber-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-center shadow-sm transition hover:bg-amber-50 dark:hover:bg-slate-800 hover:shadow-md">
+              className="flex flex-col items-center rounded-2xl border border-sage-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-center shadow-sm transition hover:bg-sage-50 dark:hover:bg-slate-800 hover:shadow-md">
               <QuickLinkIcon id={item.id} emoji={item.icon} label={item.label} />
               <span className="text-xs font-semibold text-stone-700 dark:text-slate-300">{item.label}</span>
             </Link>
@@ -221,13 +221,13 @@ export function ProfilePage() {
       </div>
 
       {/* Account Info */}
-      <div className="rounded-2xl border border-amber-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
+      <div className="rounded-2xl border border-sage-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-stone-900 dark:text-white">📋 Thông tin cá nhân</h2>
           {!isEditing ? (
             <button
               onClick={() => setIsEditing(true)}
-              className="flex items-center gap-1.5 rounded-lg bg-[#1A365D] hover:bg-[#2B6CB0] text-white px-3 py-1.5 text-xs font-bold transition shadow-sm"
+              className="flex items-center gap-1.5 rounded-lg bg-[#5F7F60] hover:bg-[#4E694F] text-white px-3 py-1.5 text-xs font-bold transition shadow-sm"
             >
               <img src="/icons/pencil.png" alt="Sửa" className="h-3.5 w-3.5 object-contain" />
               Chỉnh sửa
@@ -242,7 +242,7 @@ export function ProfilePage() {
               </button>
               <button
                 onClick={handleSaveProfile}
-                className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-bold transition shadow-sm"
+                className="rounded-lg bg-sage-600 hover:bg-sage-700 text-white px-3 py-1.5 text-xs font-bold transition shadow-sm"
               >
                 Lưu
               </button>
@@ -252,14 +252,14 @@ export function ProfilePage() {
 
         <div className="space-y-3">
           {/* Họ và tên */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between rounded-xl bg-amber-50 dark:bg-slate-950 px-4 py-3 border border-amber-100 dark:border-slate-800 gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between rounded-xl bg-sage-50 dark:bg-slate-950 px-4 py-3 border border-sage-100 dark:border-slate-800 gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-stone-450 dark:text-slate-500">Họ và tên</span>
             {isEditing ? (
               <input
                 type="text"
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="w-full sm:max-w-xs rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none transition focus:border-amber-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+                className="w-full sm:max-w-xs rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none transition focus:border-sage-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
               />
             ) : (
               <span className="text-sm font-semibold text-stone-800 dark:text-slate-200">{user.name}</span>
@@ -267,14 +267,14 @@ export function ProfilePage() {
           </div>
 
           {/* Email */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between rounded-xl bg-amber-50 dark:bg-slate-950 px-4 py-3 border border-amber-100 dark:border-slate-800 gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between rounded-xl bg-sage-50 dark:bg-slate-950 px-4 py-3 border border-sage-100 dark:border-slate-800 gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-stone-450 dark:text-slate-500">Email</span>
             {isEditing ? (
               <input
                 type="email"
                 value={editEmail}
                 onChange={(e) => setEditEmail(e.target.value)}
-                className="w-full sm:max-w-xs rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none transition focus:border-amber-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+                className="w-full sm:max-w-xs rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none transition focus:border-sage-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
               />
             ) : (
               <span className="text-sm font-semibold text-stone-800 dark:text-slate-200">{user.email}</span>
@@ -282,7 +282,7 @@ export function ProfilePage() {
           </div>
 
           {/* Vai trò */}
-          <div className="flex items-center justify-between rounded-xl bg-amber-50 dark:bg-slate-950 px-4 py-3 border border-amber-100 dark:border-slate-800">
+          <div className="flex items-center justify-between rounded-xl bg-sage-50 dark:bg-slate-950 px-4 py-3 border border-sage-100 dark:border-slate-800">
             <span className="text-xs font-bold uppercase tracking-wider text-stone-455 dark:text-slate-500">Vai trò</span>
             <span className="text-sm font-semibold text-stone-800 dark:text-slate-200">
               {user.role === 'admin' ? 'Quản trị viên' : 'Thành viên'}
@@ -290,7 +290,7 @@ export function ProfilePage() {
           </div>
 
           {/* Ngày tham gia */}
-          <div className="flex items-center justify-between rounded-xl bg-amber-50 dark:bg-slate-950 px-4 py-3 border border-amber-100 dark:border-slate-800">
+          <div className="flex items-center justify-between rounded-xl bg-sage-50 dark:bg-slate-950 px-4 py-3 border border-sage-100 dark:border-slate-800">
             <span className="text-xs font-bold uppercase tracking-wider text-stone-455 dark:text-slate-500">Ngày tham gia</span>
             <span className="text-sm font-semibold text-stone-800 dark:text-slate-200">Tháng 6, 2026</span>
           </div>
@@ -298,11 +298,11 @@ export function ProfilePage() {
       </div>
 
       {/* Settings Panel */}
-      <div className="rounded-2xl border border-amber-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
+      <div className="rounded-2xl border border-sage-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
         <h2 className="text-sm font-bold text-stone-500 dark:text-slate-400 uppercase tracking-wider mb-2">⚙️ Cài đặt tài khoản</h2>
         <div className="space-y-3">
           {/* Toggle email notifications */}
-          <div className="flex items-center justify-between rounded-xl bg-amber-50/50 dark:bg-slate-955 px-4 py-3 border border-amber-100 dark:border-slate-800 transition">
+          <div className="flex items-center justify-between rounded-xl bg-sage-50/50 dark:bg-slate-955 px-4 py-3 border border-sage-100 dark:border-slate-800 transition">
             <div className="space-y-0.5 pr-2">
               <div className="text-sm font-bold text-slate-800 dark:text-slate-200">Thông báo qua Email</div>
               <div className="text-[10px] text-slate-500">Nhận cập nhật về đơn hàng và khuyến mãi mới nhất.</div>
@@ -318,7 +318,7 @@ export function ProfilePage() {
                 )
               }}
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                emailNotifications ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'
+                emailNotifications ? 'bg-sage-600' : 'bg-slate-200 dark:bg-slate-700'
               }`}
             >
               <span
@@ -330,7 +330,7 @@ export function ProfilePage() {
           </div>
 
           {/* Toggle Dark/Light Mode */}
-          <div className="flex items-center justify-between rounded-xl bg-amber-50/50 dark:bg-slate-955 px-4 py-3 border border-amber-100 dark:border-slate-800 transition">
+          <div className="flex items-center justify-between rounded-xl bg-sage-50/50 dark:bg-slate-955 px-4 py-3 border border-sage-100 dark:border-slate-800 transition">
             <div className="space-y-0.5 pr-2">
               <div className="text-sm font-bold text-slate-800 dark:text-slate-200">Giao diện Sáng / Tối</div>
               <div className="text-[10px] text-slate-500">Chuyển đổi giao diện hệ thống cho phù hợp với môi trường.</div>
@@ -339,7 +339,7 @@ export function ProfilePage() {
               type="button"
               onClick={toggleTheme}
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                theme === 'dark' ? 'bg-[#1A365D]' : 'bg-slate-200 dark:bg-slate-700'
+                theme === 'dark' ? 'bg-[#5F7F60]' : 'bg-slate-200 dark:bg-slate-700'
               }`}
             >
               <span
@@ -353,7 +353,7 @@ export function ProfilePage() {
       </div>
 
       {/* Change Password Form */}
-      <div className="rounded-2xl border border-amber-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
+      <div className="rounded-2xl border border-sage-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
         <h2 className="text-sm font-bold text-stone-500 dark:text-slate-400 uppercase tracking-wider">🔑 Đổi mật khẩu</h2>
         <form onSubmit={handlePasswordChange} className="space-y-3">
           <div>
@@ -363,7 +363,7 @@ export function ProfilePage() {
               value={oldPassword}
               onChange={(e) => setOldPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-amber-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="w-full rounded-xl border border-sage-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-sage-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
           </div>
           <div>
@@ -373,7 +373,7 @@ export function ProfilePage() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Nhập tối thiểu 6 ký tự"
-              className="w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-amber-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="w-full rounded-xl border border-sage-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-sage-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
           </div>
           <div>
@@ -383,13 +383,13 @@ export function ProfilePage() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Nhập lại mật khẩu mới"
-              className="w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-amber-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="w-full rounded-xl border border-sage-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-sage-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
           </div>
           <button
             type="submit"
             className="rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:opacity-90 active:scale-95 mt-1"
-            style={{ background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' }}
+            style={{ background: 'linear-gradient(135deg, #5F7F60, #4E694F)' }}
           >
             Cập nhật mật khẩu
           </button>
@@ -397,12 +397,12 @@ export function ProfilePage() {
       </div>
 
       {/* Website Info */}
-      <div className="rounded-2xl border border-amber-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-3">
+      <div className="rounded-2xl border border-sage-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-3">
         <h2 className="text-sm font-bold text-stone-500 uppercase tracking-wider">ℹ️ Thông tin Website</h2>
         <div className="text-xs text-stone-600 dark:text-slate-400 space-y-2.5 leading-relaxed pt-1">
           <div className="flex justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
             <span>Hệ thống bán sách:</span>
-            <span className="font-bold text-[#1A365D] dark:text-blue-400">Tri thức Online</span>
+            <span className="font-bold text-[#5F7F60] dark:text-sage-400">Tri thức Online</span>
           </div>
           <div className="flex justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
             <span>Phiên bản:</span>
@@ -414,25 +414,25 @@ export function ProfilePage() {
           </div>
           <div className="flex justify-between">
             <span>Nhà phát triển:</span>
-            <span className="font-semibold text-amber-800 dark:text-amber-500">Đội ngũ Tri thức</span>
+            <span className="font-semibold text-sage-600">Đội ngũ Tri thức</span>
           </div>
         </div>
       </div>
 
       {/* Navigation Actions */}
-      <div className="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-2">
+      <div className="rounded-2xl border border-sage-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-2">
         <h2 className="text-sm font-bold text-stone-500 uppercase tracking-wider mb-3">Tác vụ khác</h2>
         {user.role === 'admin' && (
           <Link to="/admin"
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition hover:bg-amber-50 dark:hover:bg-slate-850"
-            style={{ color: '#1A365D' }}>
+            className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition hover:bg-sage-50 dark:hover:bg-slate-850"
+            style={{ color: '#5F7F60' }}>
             <svg viewBox="0 0 24 24" className="h-5 w-5"><path fill="currentColor" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" /></svg>
             Vào bảng quản trị
           </Link>
         )}
         <Link to="/support"
-          className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-stone-700 dark:text-slate-300 transition hover:bg-amber-50 dark:hover:bg-slate-850">
-          <svg viewBox="0 0 24 24" className="h-5 w-5 text-amber-600"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z" /></svg>
+          className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-stone-700 dark:text-slate-300 transition hover:bg-sage-50 dark:hover:bg-slate-850">
+          <svg viewBox="0 0 24 24" className="h-5 w-5 text-sage-600"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z" /></svg>
           Hỗ trợ khách hàng
         </Link>
         <button onClick={handleLogout}
@@ -445,19 +445,19 @@ export function ProfilePage() {
       {/* Avatar Edit Modal */}
       {showAvatarModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-6 shadow-2xl space-y-4 dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-amber-100 dark:border-slate-800 pb-3">
+          <div className="w-full max-w-md rounded-2xl border border-sage-200 bg-white p-6 shadow-2xl space-y-4 dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-sage-100 dark:border-slate-800 pb-3">
               <h3 className="text-base font-bold text-stone-900 dark:text-white">📷 Thay đổi ảnh đại diện</h3>
               <button type="button" onClick={() => { setShowAvatarModal(false); setLocalAvatarData(null); }} className="text-stone-400 hover:text-stone-600 text-sm font-bold">✕</button>
             </div>
 
             {/* Avatar Preview */}
             <div className="flex justify-center py-2">
-              <div className="h-24 w-24 rounded-full overflow-hidden border-2 border-amber-300">
+              <div className="h-24 w-24 rounded-full overflow-hidden border-2 border-sage-300">
                 {(localAvatarData || avatarInputUrl) ? (
                   <img src={localAvatarData || avatarInputUrl} alt="Preview" className="h-full w-full object-cover" />
                 ) : (
-                  <div className="h-full w-full bg-amber-50 dark:bg-slate-800 flex items-center justify-center text-xs font-bold text-amber-800 dark:text-amber-300">Không có ảnh</div>
+                  <div className="h-full w-full bg-sage-50 dark:bg-slate-800 flex items-center justify-center text-xs font-bold text-sage-700 dark:text-sage-300">Không có ảnh</div>
                 )}
               </div>
             </div>
@@ -471,7 +471,7 @@ export function ProfilePage() {
                   type="file"
                   accept="image/*"
                   onChange={handleFileChange}
-                  className="w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-100 dark:file:bg-slate-850 file:text-amber-900 dark:file:text-amber-300 hover:file:bg-amber-150 cursor-pointer"
+                  className="w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sage-100 dark:file:bg-slate-850 file:text-sage-800 dark:file:text-sage-300 hover:file:bg-sage-200 cursor-pointer"
                 />
               </div>
 
@@ -492,16 +492,16 @@ export function ProfilePage() {
                     setAvatarInputUrl(e.target.value)
                     setLocalAvatarData(null) // Clear file if URL is typed
                   }}
-                  className="w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-amber-400 text-stone-800 dark:border-slate-700 dark:bg-slate-955 dark:text-slate-100"
+                  className="w-full rounded-xl border border-sage-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-sage-500 text-stone-800 dark:border-slate-700 dark:bg-slate-955 dark:text-slate-100"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-amber-100 dark:border-slate-800">
+            <div className="flex justify-end gap-2 pt-2 border-t border-sage-100 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => { setShowAvatarModal(false); setLocalAvatarData(null); }}
-                className="rounded-xl border border-amber-200 bg-white px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-amber-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 transition"
+                className="rounded-xl border border-sage-200 bg-white px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-sage-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 transition"
               >
                 Huỷ
               </button>
@@ -509,7 +509,7 @@ export function ProfilePage() {
                 type="button"
                 onClick={saveAvatar}
                 className="rounded-xl px-4 py-2 text-xs font-bold text-white shadow-sm transition"
-                style={{ background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' }}
+                style={{ background: 'linear-gradient(135deg, #5F7F60, #4E694F)' }}
               >
                 Cập nhật
               </button>

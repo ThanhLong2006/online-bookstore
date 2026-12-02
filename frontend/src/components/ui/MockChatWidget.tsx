@@ -73,7 +73,7 @@ export function MockChatWidget() {
   const brandName = chatType === 'zalo' ? 'Zalo Tri thức' : 'Messenger Tri thức'
 
   return (
-    <div className="fixed bottom-5 right-5 z-[100] flex w-80 sm:w-96 flex-col overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-2xl animate-fade-in animate-slide-up duration-300 dark:border-stone-800 dark:bg-stone-900">
+    <div className="fixed bottom-5 right-5 z-[100] flex w-80 sm:w-96 flex-col overflow-hidden rounded-2xl border border-sage-200 bg-white shadow-2xl animate-fade-in animate-slide-up duration-300 dark:border-stone-800 dark:bg-stone-900">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 text-white shadow" style={{ background: themeColor }}>
         <div className="flex items-center gap-2.5">
@@ -98,7 +98,7 @@ export function MockChatWidget() {
       </div>
 
       {/* Messages list */}
-      <div ref={listRef} className="flex-1 max-h-[300px] min-h-[240px] overflow-y-auto bg-amber-50/15 p-4 space-y-3 dark:bg-stone-950/20">
+      <div ref={listRef} className="flex-1 max-h-[300px] min-h-[240px] overflow-y-auto bg-sage-50/30 p-4 space-y-3 dark:bg-stone-950/20">
         {messages.map((m, idx) => {
           if (m.sender === 'system') {
             return (
@@ -121,7 +121,7 @@ export function MockChatWidget() {
                 <div className={[
                   'rounded-2xl px-3.5 py-2 text-xs leading-relaxed shadow-sm break-words',
                   isUser 
-                    ? 'bg-amber-800 text-white rounded-tr-none' 
+                    ? 'bg-sage-700 text-white rounded-tr-none' 
                     : 'bg-white text-stone-800 border border-stone-100 rounded-tl-none dark:bg-stone-800 dark:text-stone-100 dark:border-stone-750'
                 ].join(' ')}>
                   {m.text}
@@ -150,12 +150,12 @@ export function MockChatWidget() {
       </div>
 
       {/* Input Form */}
-      <form onSubmit={handleSend} className="flex items-center gap-2 border-t border-amber-100 bg-white p-3 dark:border-stone-800 dark:bg-stone-900">
+      <form onSubmit={handleSend} className="flex items-center gap-2 border-t border-sage-100 bg-white p-3 dark:border-stone-800 dark:bg-stone-900">
         <input
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           placeholder="Nhập tin nhắn..."
-          className="flex-1 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-xs outline-none focus:border-amber-400 focus:bg-white transition-all dark:border-stone-850 dark:bg-stone-950 dark:text-stone-100"
+          className="flex-1 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-xs outline-none focus:border-sage-500 focus:bg-white transition-all dark:border-stone-850 dark:bg-stone-950 dark:text-stone-100"
         />
         <button
           type="submit"
