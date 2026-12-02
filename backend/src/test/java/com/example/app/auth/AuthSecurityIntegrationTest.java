@@ -49,7 +49,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.datasource.driver-class-name=org.h2.Driver",
         "spring.datasource.username=sa",
         "spring.datasource.password=",
-        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.jpa.hibernate.ddl-auto=update",
         "app.jwt.secret=test-secret-key-at-least-64-bytes-long-for-hs512-signature-verification-ok",
         "app.jwt.access-token-minutes=15",
         "app.jwt.refresh-token-days=7",

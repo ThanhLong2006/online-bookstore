@@ -19,6 +19,7 @@ import java.time.Instant;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -40,7 +41,7 @@ class BookControllerSecurityTest {
     @Test
     @DisplayName("GET /api/books - Public API truy cập thành công không cần token")
     void testPublicGetBooks() throws Exception {
-        when(bookService.list(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
+        when(bookService.list(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), anyBoolean()))
                 .thenReturn(new PageImpl<>(List.of()));
 
         mockMvc.perform(get("/api/books"))
@@ -58,7 +59,7 @@ class BookControllerSecurityTest {
                 List.of(), List.of(), Instant.now(), Instant.now()
         );
 
-        when(bookService.getById(1L)).thenReturn(detail);
+        when(bookService.getById(1L, false)).thenReturn(detail);
 
         mockMvc.perform(get("/api/books/1"))
                 .andExpect(status().isOk())

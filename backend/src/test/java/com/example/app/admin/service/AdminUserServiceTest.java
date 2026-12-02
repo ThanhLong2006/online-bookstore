@@ -16,6 +16,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.PreparedStatementCallback;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.Instant;
@@ -28,6 +30,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -35,6 +38,7 @@ class AdminUserServiceTest {
 
     @Mock private UserRepository userRepository;
     @Mock private PasswordEncoder passwordEncoder;
+    @Mock private JdbcTemplate jdbcTemplate;
 
     @InjectMocks private AdminUserService service;
 
@@ -150,12 +154,85 @@ class AdminUserServiceTest {
     @DisplayName("updateRole: thay đổi USER → LIBRARIAN thành công")
     void testUpdateRoleSuccess() {
         User user = buildUser(3L, "user@lib.vn", Role.USER, true);
-        when(userRepository.findById(3L)).thenReturn(Optional.of(user));
+        when(userRepository.findByIdForUpdate(3L)).thenReturn(Optional.of(user));
         when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         AdminUserDtos.UpdateRoleRequest req = new AdminUserDtos.UpdateRoleRequest("LIBRARIAN");
         AdminUserDtos.UserResponse resp = service.updateRole(3L, req);
         assertThat(resp.role()).isEqualTo("LIBRARIAN");
+        verify(jdbcTemplate).execute(eq("SELECT pg_advisory_xact_lock(?)"), any(PreparedStatementCallback.class));
+    }
+
+    @Test
+    @DisplayName("updateRole: không hạ quyền ADMIN hoạt động cuối cùng")
+    void testCannotDemoteLastActiveAdmin() {
+        User admin = buildUser(1L, "admin@lib.vn", Role.ADMIN, true);
+        when(userRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(admin));
+        when(userRepository.countByRoleAndActiveTrue(Role.ADMIN)).thenReturn(1L);
+
+        assertThatThrownBy(() -> service.updateRole(1L, new AdminUserDtos.UpdateRoleRequest("STAFF")))
+                .isInstanceOf(AppException.class)
+                .satisfies(ex -> assertThat(((AppException) ex).getStatus()).isEqualTo(HttpStatus.CONFLICT));
+
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("updateRole: có thể hạ quyền ADMIN đã inactive")
+    void testCanDemoteInactiveAdmin() {
+        User inactiveAdmin = buildUser(2L, "inactive-admin@lib.vn", Role.ADMIN, false);
+        when(userRepository.findByIdForUpdate(2L)).thenReturn(Optional.of(inactiveAdmin));
+        when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        AdminUserDtos.UserResponse response =
+                service.updateRole(2L, new AdminUserDtos.UpdateRoleRequest("STAFF"));
+
+        assertThat(response.role()).isEqualTo("STAFF");
+        verify(userRepository, never()).countByRoleAndActiveTrue(Role.ADMIN);
+    }
+
+    @Test
+    @DisplayName("updateRole: có ADMIN hoạt động khác thì cho phép hạ quyền")
+    void testCanDemoteAdminWhenAnotherActiveAdminRemains() {
+        User admin = buildUser(1L, "admin@lib.vn", Role.ADMIN, true);
+        when(userRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(admin));
+        when(userRepository.countByRoleAndActiveTrue(Role.ADMIN)).thenReturn(2L);
+        when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        AdminUserDtos.UserResponse response =
+                service.updateRole(1L, new AdminUserDtos.UpdateRoleRequest("STAFF"));
+
+        assertThat(response.role()).isEqualTo("STAFF");
+        verify(userRepository).save(admin);
+    }
+
+    @Test
+    @DisplayName("updateRole: có thể thăng cấp người dùng lên ADMIN")
+    void testCanPromoteUserToAdmin() {
+        User user = buildUser(3L, "user@lib.vn", Role.USER, true);
+        when(userRepository.findByIdForUpdate(3L)).thenReturn(Optional.of(user));
+        when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        AdminUserDtos.UserResponse response =
+                service.updateRole(3L, new AdminUserDtos.UpdateRoleRequest("ADMIN"));
+
+        assertThat(response.role()).isEqualTo("ADMIN");
+        verify(userRepository, never()).countByRoleAndActiveTrue(Role.ADMIN);
+        verify(jdbcTemplate).execute(eq("SELECT pg_advisory_xact_lock(?)"), any(PreparedStatementCallback.class));
+    }
+
+    @Test
+    @DisplayName("updateRole: có thể thăng cấp STAFF lên ADMIN")
+    void testCanPromoteStaffToAdmin() {
+        User staff = buildUser(4L, "staff@lib.vn", Role.STAFF, true);
+        when(userRepository.findByIdForUpdate(4L)).thenReturn(Optional.of(staff));
+        when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        AdminUserDtos.UserResponse response =
+                service.updateRole(4L, new AdminUserDtos.UpdateRoleRequest("ADMIN"));
+
+        assertThat(response.role()).isEqualTo("ADMIN");
+        verify(jdbcTemplate).execute(eq("SELECT pg_advisory_xact_lock(?)"), any(PreparedStatementCallback.class));
     }
 
     @Test
@@ -174,7 +251,7 @@ class AdminUserServiceTest {
     @DisplayName("setActive: khoá tài khoản USER thành công")
     void testSetActiveLocksUser() {
         User user = buildUser(4L, "user@lib.vn", Role.USER, true);
-        when(userRepository.findById(4L)).thenReturn(Optional.of(user));
+        when(userRepository.findByIdForUpdate(4L)).thenReturn(Optional.of(user));
         when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         AdminUserDtos.SetActiveRequest req = new AdminUserDtos.SetActiveRequest(false);
@@ -186,12 +263,55 @@ class AdminUserServiceTest {
     @DisplayName("setActive: mở khoá tài khoản thành công")
     void testSetActiveUnlocksUser() {
         User user = buildUser(4L, "user@lib.vn", Role.USER, false);
-        when(userRepository.findById(4L)).thenReturn(Optional.of(user));
+        when(userRepository.findByIdForUpdate(4L)).thenReturn(Optional.of(user));
         when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         AdminUserDtos.SetActiveRequest req = new AdminUserDtos.SetActiveRequest(true);
         AdminUserDtos.UserResponse resp = service.setActive(4L, req);
         assertThat(resp.active()).isTrue();
+    }
+
+    @Test
+    @DisplayName("setActive: không khóa ADMIN hoạt động cuối cùng")
+    void testCannotLockLastActiveAdmin() {
+        User admin = buildUser(1L, "admin@lib.vn", Role.ADMIN, true);
+        when(userRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(admin));
+        when(userRepository.countByRoleAndActiveTrue(Role.ADMIN)).thenReturn(1L);
+
+        assertThatThrownBy(() -> service.setActive(1L, new AdminUserDtos.SetActiveRequest(false)))
+                .isInstanceOf(AppException.class)
+                .satisfies(ex -> assertThat(((AppException) ex).getStatus()).isEqualTo(HttpStatus.CONFLICT));
+
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("setActive: có ADMIN hoạt động khác thì cho phép khóa")
+    void testCanLockAdminWhenAnotherActiveAdminRemains() {
+        User admin = buildUser(1L, "admin@lib.vn", Role.ADMIN, true);
+        when(userRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(admin));
+        when(userRepository.countByRoleAndActiveTrue(Role.ADMIN)).thenReturn(2L);
+        when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        AdminUserDtos.UserResponse response =
+                service.setActive(1L, new AdminUserDtos.SetActiveRequest(false));
+
+        assertThat(response.active()).isFalse();
+        verify(userRepository).save(admin);
+    }
+
+    @Test
+    @DisplayName("setActive: ADMIN inactive không bị xem là ADMIN đang hoạt động")
+    void testSetInactiveAdminDoesNotCountAsActiveAdmin() {
+        User inactiveAdmin = buildUser(2L, "inactive-admin@lib.vn", Role.ADMIN, false);
+        when(userRepository.findByIdForUpdate(2L)).thenReturn(Optional.of(inactiveAdmin));
+        when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        AdminUserDtos.UserResponse response =
+                service.setActive(2L, new AdminUserDtos.SetActiveRequest(false));
+
+        assertThat(response.active()).isFalse();
+        verify(userRepository, never()).countByRoleAndActiveTrue(Role.ADMIN);
     }
 
     // ─────────────── resetPassword ───────────────

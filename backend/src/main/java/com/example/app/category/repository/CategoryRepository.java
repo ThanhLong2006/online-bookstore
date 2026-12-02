@@ -21,6 +21,9 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
     List<Category> findByParentIdAndActiveTrueOrderByDisplayOrderAscIdAsc(Long parentId);
 
     @EntityGraph(attributePaths = "parent")
+    List<Category> findByParentIdOrderByDisplayOrderAscIdAsc(Long parentId);
+
+    @EntityGraph(attributePaths = "parent")
     Optional<Category> findBySlug(String slug);
 
     boolean existsBySlugIgnoreCase(String slug);

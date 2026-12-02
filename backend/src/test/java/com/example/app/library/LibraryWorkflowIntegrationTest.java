@@ -112,6 +112,13 @@ class LibraryWorkflowIntegrationTest {
 
         Long readerId = objectMapper.readTree(createRes.getResponse().getContentAsString()).get("id").asLong();
 
+        mockMvc.perform(get("/api/readers/" + readerId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.userId").value(readerUser1.getId()));
+        mockMvc.perform(get("/api/readers/card/TV-2026-1001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(readerId));
+
         // Trùng mã thẻ cho user2 -> 409 CONFLICT
         LibraryMemberDtos.CreateMemberRequest dupCardReq = new LibraryMemberDtos.CreateMemberRequest(
                 readerUser2.getId(), "TV-2026-1001", LocalDate.now().plusYears(1), (short) 5, null
@@ -228,6 +235,9 @@ class LibraryWorkflowIntegrationTest {
                 .andExpect(jsonPath("$.items.length()").value(1));
 
         assertThat(bookCopyRepository.findById(copy1.getId()).orElseThrow().getStatus()).isEqualTo("BORROWED");
+        mockMvc.perform(get("/api/borrowings/reader/" + activeMember.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1));
 
         // 2. Mượn sách đã được mượn (copy1) -> 409
         LoanDtos.CreateLoanRequest borrowedReq = new LoanDtos.CreateLoanRequest(

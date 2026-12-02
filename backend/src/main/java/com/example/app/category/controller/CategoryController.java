@@ -7,7 +7,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import com.example.app.security.CatalogAccess;
 
 import java.util.List;
 
@@ -19,8 +21,10 @@ public class CategoryController {
 
     @GetMapping
     public ResponseEntity<List<CategoryDtos.CategoryResponse>> getAll(
-            @RequestParam(required = false, defaultValue = "true") Boolean activeOnly) {
-        return ResponseEntity.ok(categoryService.getAllCategories(activeOnly));
+            @RequestParam(required = false, defaultValue = "true") Boolean activeOnly,
+            Authentication authentication) {
+        return ResponseEntity.ok(categoryService.getAllCategories(
+                activeOnly, CatalogAccess.canManageCatalog(authentication)));
     }
 
     @GetMapping("/tree")
@@ -29,13 +33,17 @@ public class CategoryController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CategoryDtos.CategoryResponse> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(categoryService.getById(id));
+    public ResponseEntity<CategoryDtos.CategoryResponse> getById(
+            @PathVariable Long id,
+            Authentication authentication) {
+        return ResponseEntity.ok(categoryService.getById(id, CatalogAccess.canManageCatalog(authentication)));
     }
 
     @GetMapping("/{id}/children")
-    public ResponseEntity<List<CategoryDtos.CategoryResponse>> getChildren(@PathVariable Long id) {
-        return ResponseEntity.ok(categoryService.getChildren(id));
+    public ResponseEntity<List<CategoryDtos.CategoryResponse>> getChildren(
+            @PathVariable Long id,
+            Authentication authentication) {
+        return ResponseEntity.ok(categoryService.getChildren(id, CatalogAccess.canManageCatalog(authentication)));
     }
 
     @PostMapping

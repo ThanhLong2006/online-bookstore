@@ -85,7 +85,7 @@ class BookServiceTest {
 
         Page<BookDtos.BookSummaryResponse> result = bookService.list(
                 "Mat Biec", null, null, null, null, null, "published",
-                null, null, null, PageRequest.of(0, 10)
+                null, null, null, PageRequest.of(0, 10), false
         );
 
         assertThat(result).isNotNull();
@@ -99,7 +99,7 @@ class BookServiceTest {
     void testGetByIdFound() {
         when(bookRepository.findById(100L)).thenReturn(Optional.of(sampleBook));
 
-        BookDtos.BookDetailResponse detail = bookService.getById(100L);
+        BookDtos.BookDetailResponse detail = bookService.getById(100L, false);
 
         assertThat(detail).isNotNull();
         assertThat(detail.id()).isEqualTo(100L);
@@ -112,9 +112,22 @@ class BookServiceTest {
     void testGetByIdNotFound() {
         when(bookRepository.findById(999L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> bookService.getById(999L))
+        assertThatThrownBy(() -> bookService.getById(999L, false))
                 .isInstanceOf(AppException.class)
                 .hasFieldOrPropertyWithValue("status", HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    @DisplayName("getById() - Public caller không xem được sách chưa công bố")
+    void testGetByIdHidesUnpublishedBook() {
+        sampleBook.setStatus("draft");
+        when(bookRepository.findById(100L)).thenReturn(Optional.of(sampleBook));
+
+        assertThatThrownBy(() -> bookService.getById(100L, false))
+                .isInstanceOf(AppException.class)
+                .hasFieldOrPropertyWithValue("status", HttpStatus.NOT_FOUND);
+        assertThat(sampleBook.getViewCount()).isEqualTo(10);
+        verifyNoInteractions(bookCopyRepository);
     }
 
     @Test

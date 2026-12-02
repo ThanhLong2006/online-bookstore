@@ -21,16 +21,22 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
 
     @Transactional(readOnly = true)
-    public List<CategoryDtos.CategoryResponse> getAllCategories(Boolean activeOnly) {
-        List<Category> categories = Boolean.TRUE.equals(activeOnly)
+    public List<CategoryDtos.CategoryResponse> getAllCategories(Boolean activeOnly, boolean includeInactive) {
+        List<Category> categories = !includeInactive || Boolean.TRUE.equals(activeOnly)
                 ? categoryRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc()
                 : categoryRepository.findAllByOrderByDisplayOrderAscIdAsc();
-        return categories.stream().map(this::toResponse).toList();
+        return categories.stream()
+                .filter(category -> includeInactive || CategoryVisibility.isPubliclyVisible(category))
+                .map(category -> toResponse(category, includeInactive))
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public List<CategoryDtos.CategoryTreeResponse> getCategoryTree() {
-        List<Category> all = categoryRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc();
+        List<Category> all = categoryRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc()
+                .stream()
+                .filter(CategoryVisibility::isPubliclyVisible)
+                .toList();
         Map<Long, List<Category>> childrenMap = all.stream()
                 .filter(c -> c.getParent() != null)
                 .collect(Collectors.groupingBy(c -> c.getParent().getId()));
@@ -42,20 +48,29 @@ public class CategoryService {
     }
 
     @Transactional(readOnly = true)
-    public CategoryDtos.CategoryResponse getById(Long id) {
+    public CategoryDtos.CategoryResponse getById(Long id, boolean includeInactive) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy danh mục với id: " + id));
-        return toResponse(category);
+        if (!includeInactive && !CategoryVisibility.isPubliclyVisible(category)) {
+            throw new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy danh mục với id: " + id);
+        }
+        return toResponse(category, includeInactive);
     }
 
     @Transactional(readOnly = true)
-    public List<CategoryDtos.CategoryResponse> getChildren(Long parentId) {
-        if (!categoryRepository.existsById(parentId)) {
+    public List<CategoryDtos.CategoryResponse> getChildren(Long parentId, boolean includeInactive) {
+        Category parent = categoryRepository.findById(parentId)
+                .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy danh mục cha với id: " + parentId));
+        if (!includeInactive && !CategoryVisibility.isPubliclyVisible(parent)) {
             throw new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy danh mục cha với id: " + parentId);
         }
-        return categoryRepository.findByParentIdAndActiveTrueOrderByDisplayOrderAscIdAsc(parentId)
+        List<Category> children = includeInactive
+                ? categoryRepository.findByParentIdOrderByDisplayOrderAscIdAsc(parentId)
+                : categoryRepository.findByParentIdAndActiveTrueOrderByDisplayOrderAscIdAsc(parentId);
+        return children
                 .stream()
-                .map(this::toResponse)
+                .filter(child -> includeInactive || CategoryVisibility.isPubliclyVisible(child))
+                .map(child -> toResponse(child, includeInactive))
                 .toList();
     }
 
@@ -156,12 +171,19 @@ public class CategoryService {
     }
 
     public CategoryDtos.CategoryResponse toResponse(Category c) {
+        return toResponse(c, true);
+    }
+
+    private CategoryDtos.CategoryResponse toResponse(Category c, boolean includeInactive) {
+        Category parent = c.getParent();
+        boolean includeParent = parent != null
+                && (includeInactive || CategoryVisibility.isPubliclyVisible(parent));
         return new CategoryDtos.CategoryResponse(
                 c.getId(),
                 c.getName(),
                 c.getSlug(),
-                c.getParent() != null ? c.getParent().getId() : null,
-                c.getParent() != null ? c.getParent().getName() : null,
+                includeParent ? parent.getId() : null,
+                includeParent ? parent.getName() : null,
                 c.getDescription(),
                 c.getImageUrl(),
                 c.getDisplayOrder(),

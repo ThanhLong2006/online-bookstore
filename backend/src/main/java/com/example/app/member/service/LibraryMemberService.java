@@ -8,6 +8,7 @@ import com.example.app.member.repository.LibraryMemberRepository;
 import com.example.app.user.entity.User;
 import com.example.app.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -77,12 +78,19 @@ public class LibraryMemberService {
                 .notes(req.notes())
                 .build();
 
-        return toResponse(memberRepository.save(member));
+        try {
+            return toResponse(memberRepository.saveAndFlush(member));
+        } catch (DataIntegrityViolationException ex) {
+            throw new AppException(
+                    HttpStatus.CONFLICT,
+                    "Mã thẻ hoặc tài khoản đã được gán cho hồ sơ độc giả"
+            );
+        }
     }
 
     @Transactional
     public LibraryMemberDtos.MemberResponse update(Long id, LibraryMemberDtos.UpdateMemberRequest req) {
-        LibraryMember member = findOrThrow(id);
+        LibraryMember member = findForUpdateOrThrow(id);
 
         if (req.cardExpiryDate() != null) member.setCardExpiryDate(req.cardExpiryDate());
         if (req.maxBorrowLimit() != null) member.setMaxBorrowLimit(req.maxBorrowLimit());
@@ -94,7 +102,7 @@ public class LibraryMemberService {
 
     @Transactional
     public void delete(Long id) {
-        LibraryMember member = findOrThrow(id);
+        LibraryMember member = findForUpdateOrThrow(id);
         if (loanRepository.existsByMemberId(id)) {
             throw new AppException(
                     HttpStatus.CONFLICT,
@@ -110,6 +118,11 @@ public class LibraryMemberService {
 
     private LibraryMember findOrThrow(Long id) {
         return memberRepository.findById(id)
+                .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy độc giả với id: " + id));
+    }
+
+    private LibraryMember findForUpdateOrThrow(Long id) {
+        return memberRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy độc giả với id: " + id));
     }
 

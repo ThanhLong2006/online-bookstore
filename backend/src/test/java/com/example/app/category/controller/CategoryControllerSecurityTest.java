@@ -38,7 +38,7 @@ class CategoryControllerSecurityTest {
     @Test
     @DisplayName("GET /api/categories - Public API truy cập thành công")
     void testPublicGetCategories() throws Exception {
-        when(categoryService.getAllCategories(true)).thenReturn(List.of());
+        when(categoryService.getAllCategories(true, false)).thenReturn(List.of());
 
         mockMvc.perform(get("/api/categories"))
                 .andExpect(status().isOk());

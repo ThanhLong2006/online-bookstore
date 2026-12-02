@@ -21,6 +21,7 @@ import com.example.app.user.repository.UserRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -31,6 +32,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -62,37 +64,43 @@ class LoanServiceTest {
                 .cardExpiryDate(LocalDate.now().plusMonths(6)).maxBorrowLimit((short) 5).totalBorrowed(0).isActive(true)
                 .build();
         Book book = Book.builder().id(100L).title("Số Đỏ").slug("so-do").price(BigDecimal.valueOf(80000)).build();
-        BookCopy copy = BookCopy.builder().id(50L).book(book).barcode("BC-050").condition("good").isAvailable(true).build();
+        BookCopy copy = BookCopy.builder().id(50L).book(book).barcode("BC-050").condition("good").status("AVAILABLE").isAvailable(true).build();
+        BookCopy secondCopy = BookCopy.builder().id(40L).book(book).barcode("BC-040").condition("good").status("AVAILABLE").isAvailable(true).build();
 
         when(userRepository.findByEmailIgnoreCase("lib@test.com")).thenReturn(Optional.of(librarian));
-        when(memberRepository.findById(10L)).thenReturn(Optional.of(member));
+        when(memberRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(member));
         when(fineRepository.existsByMemberIdAndPaidFalse(10L)).thenReturn(false);
         when(loanItemRepository.countUnreturnedByMemberId(10L)).thenReturn(0L);
         when(loanRepository.existsByLoanCode(any())).thenReturn(false);
-        when(bookCopyRepository.findById(50L)).thenReturn(Optional.of(copy));
+        when(bookCopyRepository.findByIdForUpdate(50L)).thenReturn(Optional.of(copy));
+        when(bookCopyRepository.findByIdForUpdate(40L)).thenReturn(Optional.of(secondCopy));
         when(bookRepository.findById(100L)).thenReturn(Optional.of(book));
-        when(bookCopyRepository.countByBookId(100L)).thenReturn(1);
+        when(bookCopyRepository.countByBookId(100L)).thenReturn(2);
         when(bookCopyRepository.countByBookIdAndIsAvailableTrue(100L)).thenReturn(0);
+        AtomicReference<Loan> savedLoan = new AtomicReference<>();
         when(loanRepository.save(any(Loan.class))).thenAnswer(inv -> {
             Loan l = inv.getArgument(0);
             l.setId(99L);
+            savedLoan.set(l);
             return l;
         });
-        when(loanRepository.findWithDetailsById(99L)).thenAnswer(inv -> Optional.of(
-                Loan.builder()
-                        .id(99L).loanCode("LN-TEST").member(member).librarian(librarian)
-                        .borrowDate(LocalDate.now()).dueDate(LocalDate.now().plusDays(14)).status("active")
-                        .items(List.of(LoanItem.builder().id(1L).bookCopy(copy).build()))
-                        .build()
-        ));
+        when(loanRepository.findWithDetailsById(99L)).thenAnswer(inv -> Optional.of(savedLoan.get()));
 
-        LoanDtos.CreateLoanRequest req = new LoanDtos.CreateLoanRequest(10L, List.of(50L), null, "Mượn đọc");
+        LoanDtos.CreateLoanRequest req = new LoanDtos.CreateLoanRequest(10L, List.of(50L, 40L), null, "Mượn đọc");
         LoanDtos.LoanResponse res = loanService.createLoan(req, "lib@test.com");
 
         assertThat(res.id()).isEqualTo(99L);
         assertThat(res.status()).isEqualTo("active");
         assertThat(copy.getIsAvailable()).isFalse();
-        assertThat(member.getTotalBorrowed()).isEqualTo(1);
+        assertThat(secondCopy.getIsAvailable()).isFalse();
+        assertThat(member.getTotalBorrowed()).isEqualTo(2);
+        assertThat(savedLoan.get().getItems()).extracting(item -> item.getBookCopy().getId())
+                .containsExactly(50L, 40L);
+        InOrder lockOrder = inOrder(bookCopyRepository);
+        lockOrder.verify(bookCopyRepository).findByIdForUpdate(40L);
+        lockOrder.verify(bookCopyRepository).findByIdForUpdate(50L);
+        lockOrder.verify(bookCopyRepository).save(copy);
+        lockOrder.verify(bookCopyRepository).save(secondCopy);
     }
 
     @Test
@@ -103,7 +111,7 @@ class LoanServiceTest {
                 .id(10L).cardExpiryDate(LocalDate.now().plusMonths(6)).isActive(true).build();
 
         when(userRepository.findByEmailIgnoreCase("lib@test.com")).thenReturn(Optional.of(librarian));
-        when(memberRepository.findById(10L)).thenReturn(Optional.of(member));
+        when(memberRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(member));
         when(fineRepository.existsByMemberIdAndPaidFalse(10L)).thenReturn(true);
 
         LoanDtos.CreateLoanRequest req = new LoanDtos.CreateLoanRequest(10L, List.of(50L), null, null);
@@ -111,6 +119,30 @@ class LoanServiceTest {
         assertThatThrownBy(() -> loanService.createLoan(req, "lib@test.com"))
                 .isInstanceOf(AppException.class)
                 .hasFieldOrPropertyWithValue("status", HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    @DisplayName("createLoan() - Từ chối nếu số sách đang mượn đã chạm giới hạn")
+    void testCreateLoanBlockedAtBorrowLimit() {
+        User librarian = User.builder().id(1L).email("lib@test.com").role(Role.LIBRARIAN).build();
+        LibraryMember member = LibraryMember.builder()
+                .id(10L)
+                .cardExpiryDate(LocalDate.now().plusMonths(6))
+                .maxBorrowLimit((short) 5)
+                .isActive(true)
+                .build();
+
+        when(userRepository.findByEmailIgnoreCase("lib@test.com")).thenReturn(Optional.of(librarian));
+        when(memberRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(member));
+        when(fineRepository.existsByMemberIdAndPaidFalse(10L)).thenReturn(false);
+        when(loanItemRepository.countUnreturnedByMemberId(10L)).thenReturn(5L);
+
+        LoanDtos.CreateLoanRequest req = new LoanDtos.CreateLoanRequest(10L, List.of(50L), null, null);
+
+        assertThatThrownBy(() -> loanService.createLoan(req, "lib@test.com"))
+                .isInstanceOf(AppException.class)
+                .hasFieldOrPropertyWithValue("status", HttpStatus.BAD_REQUEST);
+        verifyNoInteractions(bookCopyRepository);
     }
 
     @Test
@@ -132,7 +164,11 @@ class LoanServiceTest {
         LoanItem item = LoanItem.builder().id(500L).loan(loan).bookCopy(copy).build();
         loan.getItems().add(item);
 
+        when(loanRepository.findByIdForUpdate(99L)).thenReturn(Optional.of(loan));
         when(loanRepository.findWithDetailsById(99L)).thenReturn(Optional.of(loan));
+        when(loanItemRepository.findByIdForUpdate(500L)).thenReturn(Optional.of(item));
+        when(bookCopyRepository.findByIdForUpdate(50L)).thenReturn(Optional.of(copy));
+        when(fineRepository.existsByLoanItemIdAndReason(500L, "overdue")).thenReturn(false);
         when(bookRepository.findById(100L)).thenReturn(Optional.of(book));
         when(bookCopyRepository.countByBookId(100L)).thenReturn(1);
         when(bookCopyRepository.countByBookIdAndIsAvailableTrue(100L)).thenReturn(1);

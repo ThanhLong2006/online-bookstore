@@ -128,6 +128,31 @@ class LibrarySchemaRepositoryTest {
     }
 
     @Test
+    @DisplayName("Tìm bản sao bằng truy vấn có pessimistic write lock")
+    void testFindBookCopyForUpdate() {
+        Book book = bookRepository.save(Book.builder()
+                .title("Khóa ghi")
+                .slug("khoa-ghi")
+                .price(new BigDecimal("50000"))
+                .status("published")
+                .build());
+        BookCopy copy = bookCopyRepository.saveAndFlush(BookCopy.builder()
+                .book(book)
+                .barcode("BC-LOCK-001")
+                .condition("good")
+                .status("AVAILABLE")
+                .isAvailable(true)
+                .build());
+
+        entityManager.clear();
+
+        BookCopy lockedCopy = bookCopyRepository.findByIdForUpdate(copy.getId()).orElseThrow();
+
+        assertThat(lockedCopy.getBarcode()).isEqualTo("BC-LOCK-001");
+        assertThat(lockedCopy.getBook().getId()).isEqualTo(book.getId());
+    }
+
+    @Test
     @DisplayName("Ràng buộc duy nhất: không cho phép trùng barcode hoặc card_number")
     void testUniqueConstraints() {
         Book book = bookRepository.save(Book.builder()

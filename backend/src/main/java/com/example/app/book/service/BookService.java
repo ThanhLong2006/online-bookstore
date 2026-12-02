@@ -9,6 +9,7 @@ import com.example.app.book.repository.BookRepository;
 import com.example.app.book.repository.BookSpecification;
 import com.example.app.category.entity.Category;
 import com.example.app.category.repository.CategoryRepository;
+import com.example.app.category.service.CategoryVisibility;
 import com.example.app.common.exception.AppException;
 import com.example.app.common.util.SlugUtils;
 import com.example.app.copy.repository.BookCopyRepository;
@@ -49,12 +50,14 @@ public class BookService {
             Boolean isFeatured,
             Boolean isBestseller,
             Boolean isNew,
-            Pageable pageable
+            Pageable pageable,
+            boolean includeUnpublished
     ) {
         Pageable safePageable = sanitizePageable(pageable);
         Specification<Book> spec = BookSpecification.filter(
                 keyword, categoryId, authorId, publisherId,
-                minPrice, maxPrice, status, isFeatured, isBestseller, isNew
+                minPrice, maxPrice, includeUnpublished ? status : "published",
+                isFeatured, isBestseller, isNew
         );
 
         Page<Book> books = bookRepository.findAll(spec, safePageable);
@@ -63,24 +66,32 @@ public class BookService {
         );
         return books.map(b -> {
             int[] stats = statsMap.getOrDefault(b.getId(), new int[]{0, 0});
-            return toSummaryResponse(b, stats[0], stats[1]);
+            return toSummaryResponse(b, stats[0], stats[1], includeUnpublished);
         });
     }
 
     @Transactional
-    public BookDtos.BookDetailResponse getById(Long id) {
+    public BookDtos.BookDetailResponse getById(Long id, boolean includeUnpublished) {
         Book book = bookRepository.findById(id)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy sách với id: " + id));
+        if (!includeUnpublished && !isPublished(book)) {
+            throw new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy sách với id: " + id);
+        }
         book.setViewCount(book.getViewCount() == null ? 1 : book.getViewCount() + 1);
-        return toDetailResponse(book);
+        int[] stats = fetchCopyStatsMap(List.of(book.getId())).getOrDefault(book.getId(), new int[]{0, 0});
+        return toDetailResponse(book, stats[0], stats[1], includeUnpublished);
     }
 
     @Transactional
-    public BookDtos.BookDetailResponse getBySlug(String slug) {
+    public BookDtos.BookDetailResponse getBySlug(String slug, boolean includeUnpublished) {
         Book book = bookRepository.findBySlug(slug)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy sách với slug: " + slug));
+        if (!includeUnpublished && !isPublished(book)) {
+            throw new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy sách với slug: " + slug);
+        }
         book.setViewCount(book.getViewCount() == null ? 1 : book.getViewCount() + 1);
-        return toDetailResponse(book);
+        int[] stats = fetchCopyStatsMap(List.of(book.getId())).getOrDefault(book.getId(), new int[]{0, 0});
+        return toDetailResponse(book, stats[0], stats[1], includeUnpublished);
     }
 
     @Transactional
@@ -291,14 +302,21 @@ public class BookService {
     }
 
     public BookDtos.BookSummaryResponse toSummaryResponse(Book b, int totalCopies, int availableCopies) {
+        return toSummaryResponse(b, totalCopies, availableCopies, true);
+    }
+
+    private BookDtos.BookSummaryResponse toSummaryResponse(
+            Book b, int totalCopies, int availableCopies, boolean includeInactiveRelations) {
         List<AuthorSummaryDto> authorDtos = b.getAuthors() != null
                 ? b.getAuthors().stream()
+                .filter(a -> includeInactiveRelations || Boolean.TRUE.equals(a.getActive()))
                 .map(a -> new AuthorSummaryDto(a.getId(), a.getFullName(), a.getSlug(), a.getPhotoUrl()))
                 .toList()
                 : List.of();
 
         List<BookDtos.CategorySummaryDto> categoryDtos = b.getCategories() != null
                 ? b.getCategories().stream()
+                .filter(c -> includeInactiveRelations || CategoryVisibility.isPubliclyVisible(c))
                 .map(c -> new BookDtos.CategorySummaryDto(c.getId(), c.getName(), c.getSlug()))
                 .toList()
                 : List.of();
@@ -324,8 +342,12 @@ public class BookService {
                 b.getIsNew(),
                 b.getIsBestseller(),
                 b.getStatus(),
-                b.getPublisher() != null ? b.getPublisher().getId() : null,
-                b.getPublisher() != null ? b.getPublisher().getName() : null,
+                b.getPublisher() != null
+                        && (includeInactiveRelations || Boolean.TRUE.equals(b.getPublisher().getActive()))
+                        ? b.getPublisher().getId() : null,
+                b.getPublisher() != null
+                        && (includeInactiveRelations || Boolean.TRUE.equals(b.getPublisher().getActive()))
+                        ? b.getPublisher().getName() : null,
                 authorDtos,
                 categoryDtos,
                 b.getCreatedAt()
@@ -340,19 +362,27 @@ public class BookService {
     }
 
     public BookDtos.BookDetailResponse toDetailResponse(Book b, int totalCopies, int availableCopies) {
+        return toDetailResponse(b, totalCopies, availableCopies, true);
+    }
+
+    private BookDtos.BookDetailResponse toDetailResponse(
+            Book b, int totalCopies, int availableCopies, boolean includeInactiveRelations) {
         List<AuthorSummaryDto> authorDtos = b.getAuthors() != null
                 ? b.getAuthors().stream()
+                .filter(a -> includeInactiveRelations || Boolean.TRUE.equals(a.getActive()))
                 .map(a -> new AuthorSummaryDto(a.getId(), a.getFullName(), a.getSlug(), a.getPhotoUrl()))
                 .toList()
                 : List.of();
 
         List<BookDtos.CategorySummaryDto> categoryDtos = b.getCategories() != null
                 ? b.getCategories().stream()
+                .filter(c -> includeInactiveRelations || CategoryVisibility.isPubliclyVisible(c))
                 .map(c -> new BookDtos.CategorySummaryDto(c.getId(), c.getName(), c.getSlug()))
                 .toList()
                 : List.of();
 
         BookDtos.PublisherSummaryDto publisherDto = b.getPublisher() != null
+                && (includeInactiveRelations || Boolean.TRUE.equals(b.getPublisher().getActive()))
                 ? new BookDtos.PublisherSummaryDto(b.getPublisher().getId(), b.getPublisher().getName(), b.getPublisher().getSlug())
                 : null;
 
@@ -393,5 +423,9 @@ public class BookService {
                 b.getCreatedAt(),
                 b.getUpdatedAt()
         );
+    }
+
+    private boolean isPublished(Book book) {
+        return "published".equalsIgnoreCase(book.getStatus());
     }
 }

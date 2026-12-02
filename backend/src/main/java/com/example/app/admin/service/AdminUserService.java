@@ -10,6 +10,8 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.PreparedStatementCallback;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,8 +28,11 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class AdminUserService {
 
+    private static final long ADMIN_MUTATION_LOCK_KEY = 0x4C494252415259L;
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JdbcTemplate jdbcTemplate;
 
     /** Vai trò hợp lệ khi tạo nhân viên mới (không cho tạo thêm ADMIN qua API này). */
     private static final Set<Role> STAFF_ROLES = EnumSet.of(Role.STAFF, Role.LIBRARIAN);
@@ -89,14 +94,13 @@ public class AdminUserService {
     @CacheEvict(cacheNames = "profile", key = "#result.email()")
     public AdminUserDtos.UserResponse updateRole(Long id, AdminUserDtos.UpdateRoleRequest req) {
         Role newRole = parseRole(req.role());
-        User user = findOrThrow(id);
-        // Không cho thay đổi vai trò của chính ADMIN duy nhất (phòng tránh tự khóa)
-        if (user.getRole() == Role.ADMIN && newRole != Role.ADMIN) {
-            long adminCount = userRepository.findAll()
-                    .stream().filter(u -> u.getRole() == Role.ADMIN).count();
-            if (adminCount <= 1) {
+        lockAdminMutations();
+        User user = findForUpdateOrThrow(id);
+        if (user.getRole() == Role.ADMIN && user.isActive() && newRole != Role.ADMIN) {
+            long activeAdminCount = userRepository.countByRoleAndActiveTrue(Role.ADMIN);
+            if (activeAdminCount <= 1) {
                 throw new AppException(HttpStatus.CONFLICT,
-                        "Không thể thay đổi vai trò của ADMIN duy nhất trong hệ thống");
+                        "Không thể thay đổi vai trò của ADMIN hoạt động cuối cùng");
             }
         }
         user.setRole(newRole);
@@ -108,12 +112,11 @@ public class AdminUserService {
     @Transactional
     @CacheEvict(cacheNames = "profile", key = "#result.email()")
     public AdminUserDtos.UserResponse setActive(Long id, AdminUserDtos.SetActiveRequest req) {
-        User user = findOrThrow(id);
-        // Không cho khoá ADMIN duy nhất
-        if (!req.active() && user.getRole() == Role.ADMIN) {
-            long adminCount = userRepository.findAll()
-                    .stream().filter(u -> u.getRole() == Role.ADMIN && u.isActive()).count();
-            if (adminCount <= 1) {
+        lockAdminMutations();
+        User user = findForUpdateOrThrow(id);
+        if (!req.active() && user.getRole() == Role.ADMIN && user.isActive()) {
+            long activeAdminCount = userRepository.countByRoleAndActiveTrue(Role.ADMIN);
+            if (activeAdminCount <= 1) {
                 throw new AppException(HttpStatus.CONFLICT,
                         "Không thể khoá tài khoản ADMIN duy nhất đang hoạt động");
             }
@@ -137,6 +140,20 @@ public class AdminUserService {
         return userRepository.findById(id)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND,
                         "Không tìm thấy người dùng với id: " + id));
+    }
+
+    private User findForUpdateOrThrow(Long id) {
+        return userRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND,
+                        "Không tìm thấy người dùng với id: " + id));
+    }
+
+    private void lockAdminMutations() {
+        jdbcTemplate.execute("SELECT pg_advisory_xact_lock(?)", (PreparedStatementCallback<Void>) statement -> {
+            statement.setLong(1, ADMIN_MUTATION_LOCK_KEY);
+            statement.execute();
+            return null;
+        });
     }
 
     private Role parseRole(String roleStr) {

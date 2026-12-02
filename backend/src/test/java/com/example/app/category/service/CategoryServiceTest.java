@@ -60,7 +60,7 @@ class CategoryServiceTest {
         when(categoryRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc())
                 .thenReturn(List.of(parentCategory, childCategory));
 
-        List<CategoryDtos.CategoryResponse> list = categoryService.getAllCategories(true);
+        List<CategoryDtos.CategoryResponse> list = categoryService.getAllCategories(true, false);
 
         assertThat(list).hasSize(2);
         assertThat(list.get(0).name()).isEqualTo("Sách Kinh Tế");
@@ -86,7 +86,7 @@ class CategoryServiceTest {
     void testGetByIdNotFound() {
         when(categoryRepository.findById(999L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> categoryService.getById(999L))
+        assertThatThrownBy(() -> categoryService.getById(999L, false))
                 .isInstanceOf(AppException.class)
                 .hasFieldOrPropertyWithValue("status", HttpStatus.NOT_FOUND);
     }

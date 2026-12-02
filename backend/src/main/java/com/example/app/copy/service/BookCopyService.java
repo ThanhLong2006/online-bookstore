@@ -49,8 +49,11 @@ public class BookCopyService {
 
     @Transactional(readOnly = true)
     public List<BookCopyDtos.BookCopySummary> getAvailableCopies(Long bookId) {
-        bookRepository.findById(bookId)
+        Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy sách với id: " + bookId));
+        if (!"published".equalsIgnoreCase(book.getStatus())) {
+            throw new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy sách với id: " + bookId);
+        }
         return bookCopyRepository.findAvailableByBookId(bookId)
                 .stream().map(this::toSummary).toList();
     }
@@ -152,6 +155,12 @@ public class BookCopyService {
             copy.setIsAvailable(req.isAvailable());
             if (Boolean.TRUE.equals(req.isAvailable())) {
                 copy.setStatus("AVAILABLE");
+            }
+        }
+        if ("damaged".equals(copy.getCondition()) || "lost".equals(copy.getCondition())) {
+            copy.setIsAvailable(false);
+            if ("AVAILABLE".equals(copy.getStatus())) {
+                copy.setStatus("lost".equals(copy.getCondition()) ? "LOST" : "DAMAGED");
             }
         }
         if (req.shelfLocation() != null) copy.setShelfLocation(req.shelfLocation());

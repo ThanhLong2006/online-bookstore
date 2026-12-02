@@ -56,6 +56,7 @@ class FineServiceTest {
                 .amount(BigDecimal.valueOf(15000)).daysOverdue(3).paid(false)
                 .build();
 
+        when(fineRepository.findByIdForUpdate(77L)).thenReturn(Optional.of(fine));
         when(fineRepository.findWithDetailsById(77L)).thenReturn(Optional.of(fine));
         when(userRepository.findByEmailIgnoreCase("lib@test.com")).thenReturn(Optional.of(staff));
 
@@ -70,10 +71,28 @@ class FineServiceTest {
     @DisplayName("payFine() - Khoản phạt đã thanh toán trước đó ném 400 BAD_REQUEST")
     void testPayFineAlreadyPaid() {
         Fine fine = Fine.builder().id(77L).paid(true).build();
-        when(fineRepository.findWithDetailsById(77L)).thenReturn(Optional.of(fine));
+        when(fineRepository.findByIdForUpdate(77L)).thenReturn(Optional.of(fine));
 
         assertThatThrownBy(() -> fineService.payFine(77L, null, "lib@test.com"))
                 .isInstanceOf(AppException.class)
                 .hasFieldOrPropertyWithValue("status", HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    @DisplayName("create() - Không tạo trùng khoản phạt cùng loại cho chi tiết mượn")
+    void testCreateFineDuplicate() {
+        LibraryMember member = LibraryMember.builder().id(10L).build();
+        Loan loan = Loan.builder().id(99L).member(member).build();
+        LoanItem item = LoanItem.builder().id(500L).loan(loan).build();
+
+        when(loanItemRepository.findByIdForUpdate(500L)).thenReturn(Optional.of(item));
+        when(fineRepository.existsByLoanItemIdAndReason(500L, "overdue")).thenReturn(true);
+
+        FineDtos.CreateFineRequest request = new FineDtos.CreateFineRequest(
+                500L, "overdue", BigDecimal.valueOf(15000), 3, null);
+
+        assertThatThrownBy(() -> fineService.create(request))
+                .isInstanceOf(AppException.class)
+                .hasFieldOrPropertyWithValue("status", HttpStatus.CONFLICT);
     }
 }

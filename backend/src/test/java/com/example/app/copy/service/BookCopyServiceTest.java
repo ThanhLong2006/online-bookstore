@@ -85,4 +85,46 @@ class BookCopyServiceTest {
                 .isInstanceOf(AppException.class)
                 .hasFieldOrPropertyWithValue("status", HttpStatus.NOT_FOUND);
     }
+
+    @Test
+    @DisplayName("update() - Bản sao hư hỏng không thể còn khả dụng")
+    void testUpdateDamagedCopyCannotRemainAvailable() {
+        Book book = Book.builder().id(1L).title("Dế Mèn Phiêu Lưu Ký").build();
+        BookCopy copy = BookCopy.builder()
+                .id(10L).book(book).barcode("BC-001")
+                .condition("good").status("AVAILABLE").isAvailable(true)
+                .build();
+        when(bookCopyRepository.findById(10L)).thenReturn(Optional.of(copy));
+        when(bookCopyRepository.save(any(BookCopy.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(bookCopyRepository.countByBookId(1L)).thenReturn(1);
+        when(bookCopyRepository.countByBookIdAndIsAvailableTrue(1L)).thenReturn(0);
+
+        BookCopyDtos.BookCopyResponse response = bookCopyService.update(
+                10L, new BookCopyDtos.UpdateBookCopyRequest("damaged", null, null, null, null));
+
+        assertThat(response.status()).isEqualTo("DAMAGED");
+        assertThat(response.isAvailable()).isFalse();
+        assertThat(book.getAvailableCopies()).isZero();
+    }
+
+    @Test
+    @DisplayName("update() - Bản sao bị mất không thể còn khả dụng")
+    void testUpdateLostCopyCannotRemainAvailable() {
+        Book book = Book.builder().id(1L).title("Dế Mèn Phiêu Lưu Ký").build();
+        BookCopy copy = BookCopy.builder()
+                .id(10L).book(book).barcode("BC-001")
+                .condition("good").status("AVAILABLE").isAvailable(true)
+                .build();
+        when(bookCopyRepository.findById(10L)).thenReturn(Optional.of(copy));
+        when(bookCopyRepository.save(any(BookCopy.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(bookCopyRepository.countByBookId(1L)).thenReturn(1);
+        when(bookCopyRepository.countByBookIdAndIsAvailableTrue(1L)).thenReturn(0);
+
+        BookCopyDtos.BookCopyResponse response = bookCopyService.update(
+                10L, new BookCopyDtos.UpdateBookCopyRequest("lost", null, null, null, null));
+
+        assertThat(response.status()).isEqualTo("LOST");
+        assertThat(response.isAvailable()).isFalse();
+        assertThat(book.getAvailableCopies()).isZero();
+    }
 }

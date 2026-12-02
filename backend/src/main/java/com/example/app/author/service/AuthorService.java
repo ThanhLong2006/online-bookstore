@@ -20,17 +20,19 @@ public class AuthorService {
     private final AuthorRepository authorRepository;
 
     @Transactional(readOnly = true)
-    public Page<AuthorDtos.AuthorResponse> list(String search, Boolean activeOnly, Pageable pageable) {
+    public Page<AuthorDtos.AuthorResponse> list(
+            String search, Boolean activeOnly, Pageable pageable, boolean includeInactive) {
         Pageable safePageable = sanitizePageable(pageable);
         String keyword = search != null ? search.trim() : "";
+        boolean onlyActive = !includeInactive || Boolean.TRUE.equals(activeOnly);
 
         Page<Author> authors;
         if (!keyword.isEmpty()) {
-            authors = Boolean.TRUE.equals(activeOnly)
+            authors = onlyActive
                     ? authorRepository.findByFullNameContainingIgnoreCaseAndActiveTrue(keyword, safePageable)
                     : authorRepository.findByFullNameContainingIgnoreCase(keyword, safePageable);
         } else {
-            authors = Boolean.TRUE.equals(activeOnly)
+            authors = onlyActive
                     ? authorRepository.findByActiveTrue(safePageable)
                     : authorRepository.findAll(safePageable);
         }
@@ -39,16 +41,22 @@ public class AuthorService {
     }
 
     @Transactional(readOnly = true)
-    public AuthorDtos.AuthorResponse getById(Long id) {
+    public AuthorDtos.AuthorResponse getById(Long id, boolean includeInactive) {
         Author author = authorRepository.findById(id)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy tác giả với id: " + id));
+        if (!includeInactive && !Boolean.TRUE.equals(author.getActive())) {
+            throw new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy tác giả với id: " + id);
+        }
         return toResponse(author);
     }
 
     @Transactional(readOnly = true)
-    public AuthorDtos.AuthorResponse getBySlug(String slug) {
+    public AuthorDtos.AuthorResponse getBySlug(String slug, boolean includeInactive) {
         Author author = authorRepository.findBySlug(slug)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy tác giả với slug: " + slug));
+        if (!includeInactive && !Boolean.TRUE.equals(author.getActive())) {
+            throw new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy tác giả với slug: " + slug);
+        }
         return toResponse(author);
     }
 

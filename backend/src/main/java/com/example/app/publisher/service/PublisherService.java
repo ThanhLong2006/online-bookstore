@@ -20,17 +20,19 @@ public class PublisherService {
     private final PublisherRepository publisherRepository;
 
     @Transactional(readOnly = true)
-    public Page<PublisherDtos.PublisherResponse> list(String search, Boolean activeOnly, Pageable pageable) {
+    public Page<PublisherDtos.PublisherResponse> list(
+            String search, Boolean activeOnly, Pageable pageable, boolean includeInactive) {
         Pageable safePageable = sanitizePageable(pageable);
         String keyword = search != null ? search.trim() : "";
+        boolean onlyActive = !includeInactive || Boolean.TRUE.equals(activeOnly);
 
         Page<Publisher> publishers;
         if (!keyword.isEmpty()) {
-            publishers = Boolean.TRUE.equals(activeOnly)
+            publishers = onlyActive
                     ? publisherRepository.findByNameContainingIgnoreCaseAndActiveTrue(keyword, safePageable)
                     : publisherRepository.findByNameContainingIgnoreCase(keyword, safePageable);
         } else {
-            publishers = Boolean.TRUE.equals(activeOnly)
+            publishers = onlyActive
                     ? publisherRepository.findByActiveTrue(safePageable)
                     : publisherRepository.findAll(safePageable);
         }
@@ -39,16 +41,22 @@ public class PublisherService {
     }
 
     @Transactional(readOnly = true)
-    public PublisherDtos.PublisherResponse getById(Long id) {
+    public PublisherDtos.PublisherResponse getById(Long id, boolean includeInactive) {
         Publisher publisher = publisherRepository.findById(id)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy nhà xuất bản với id: " + id));
+        if (!includeInactive && !Boolean.TRUE.equals(publisher.getActive())) {
+            throw new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy nhà xuất bản với id: " + id);
+        }
         return toResponse(publisher);
     }
 
     @Transactional(readOnly = true)
-    public PublisherDtos.PublisherResponse getBySlug(String slug) {
+    public PublisherDtos.PublisherResponse getBySlug(String slug, boolean includeInactive) {
         Publisher publisher = publisherRepository.findBySlug(slug)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy nhà xuất bản với slug: " + slug));
+        if (!includeInactive && !Boolean.TRUE.equals(publisher.getActive())) {
+            throw new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy nhà xuất bản với slug: " + slug);
+        }
         return toResponse(publisher);
     }
 

@@ -11,7 +11,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import com.example.app.security.CatalogAccess;
 
 import java.math.BigDecimal;
 
@@ -35,25 +37,31 @@ public class BookController {
             @RequestParam(required = false) Boolean isNew,
             @RequestParam(required = false, defaultValue = "0") int page,
             @RequestParam(required = false, defaultValue = "12") int size,
-            @RequestParam(required = false, defaultValue = "newest") String sort
+            @RequestParam(required = false, defaultValue = "newest") String sort,
+            Authentication authentication
     ) {
         Sort sortOrder = parseSort(sort);
         Pageable pageable = PageRequest.of(Math.max(0, page), Math.min(Math.max(1, size), 100), sortOrder);
 
         return ResponseEntity.ok(bookService.list(
                 keyword, categoryId, authorId, publisherId,
-                minPrice, maxPrice, status, isFeatured, isBestseller, isNew, pageable
+                minPrice, maxPrice, status, isFeatured, isBestseller, isNew, pageable,
+                CatalogAccess.canManageCatalog(authentication)
         ));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<BookDtos.BookDetailResponse> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(bookService.getById(id));
+    public ResponseEntity<BookDtos.BookDetailResponse> getById(
+            @PathVariable Long id,
+            Authentication authentication) {
+        return ResponseEntity.ok(bookService.getById(id, CatalogAccess.canManageCatalog(authentication)));
     }
 
     @GetMapping("/slug/{slug}")
-    public ResponseEntity<BookDtos.BookDetailResponse> getBySlug(@PathVariable String slug) {
-        return ResponseEntity.ok(bookService.getBySlug(slug));
+    public ResponseEntity<BookDtos.BookDetailResponse> getBySlug(
+            @PathVariable String slug,
+            Authentication authentication) {
+        return ResponseEntity.ok(bookService.getBySlug(slug, CatalogAccess.canManageCatalog(authentication)));
     }
 
     @PostMapping

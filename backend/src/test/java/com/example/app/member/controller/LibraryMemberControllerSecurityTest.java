@@ -13,6 +13,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.Page;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.http.MediaType;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -22,6 +23,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -75,6 +77,24 @@ class LibraryMemberControllerSecurityTest {
     @DisplayName("DELETE /api/readers/1 - Role USER bị từ chối 403")
     void testDeleteReaderForbiddenForUser() throws Exception {
         mockMvc.perform(delete("/api/readers/1"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "user@test.com", roles = "USER")
+    @DisplayName("GET /api/readers/1 - Role USER không được xem hồ sơ độc giả khác")
+    void testGetReaderForbiddenForUser() throws Exception {
+        mockMvc.perform(get("/api/readers/1"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "user@test.com", roles = "USER")
+    @DisplayName("PUT /api/readers/1 - Role USER không được cập nhật thẻ")
+    void testUpdateReaderForbiddenForUser() throws Exception {
+        mockMvc.perform(put("/api/readers/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"isActive\":false}"))
                 .andExpect(status().isForbidden());
     }
 }

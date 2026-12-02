@@ -35,10 +35,10 @@ class AuthorServiceTest {
         when(authorRepository.findById(10L)).thenReturn(Optional.of(author));
         when(authorRepository.findById(999L)).thenReturn(Optional.empty());
 
-        AuthorDtos.AuthorResponse found = authorService.getById(10L);
+        AuthorDtos.AuthorResponse found = authorService.getById(10L, false);
         assertThat(found.fullName()).isEqualTo("Dale Carnegie");
 
-        assertThatThrownBy(() -> authorService.getById(999L))
+        assertThatThrownBy(() -> authorService.getById(999L, false))
                 .isInstanceOf(AppException.class)
                 .hasFieldOrPropertyWithValue("status", HttpStatus.NOT_FOUND);
     }

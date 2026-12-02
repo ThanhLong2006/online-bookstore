@@ -1,10 +1,12 @@
 package com.example.app.fine.repository;
 
 import com.example.app.fine.entity.Fine;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -14,6 +16,10 @@ import java.util.Optional;
 
 @Repository
 public interface FineRepository extends JpaRepository<Fine, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT f FROM Fine f WHERE f.id = :id")
+    Optional<Fine> findByIdForUpdate(@Param("id") Long id);
 
     @EntityGraph(attributePaths = {"member", "member.user", "loanItem", "loanItem.loan", "loanItem.bookCopy", "loanItem.bookCopy.book", "paidBy"})
     Optional<Fine> findWithDetailsById(Long id);

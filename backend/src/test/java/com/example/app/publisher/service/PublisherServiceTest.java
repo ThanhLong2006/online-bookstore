@@ -35,10 +35,10 @@ class PublisherServiceTest {
         when(publisherRepository.findById(5L)).thenReturn(Optional.of(pub));
         when(publisherRepository.findById(999L)).thenReturn(Optional.empty());
 
-        PublisherDtos.PublisherResponse found = publisherService.getById(5L);
+        PublisherDtos.PublisherResponse found = publisherService.getById(5L, false);
         assertThat(found.name()).isEqualTo("NXB Kim Đồng");
 
-        assertThatThrownBy(() -> publisherService.getById(999L))
+        assertThatThrownBy(() -> publisherService.getById(999L, false))
                 .isInstanceOf(AppException.class)
                 .hasFieldOrPropertyWithValue("status", HttpStatus.NOT_FOUND);
     }

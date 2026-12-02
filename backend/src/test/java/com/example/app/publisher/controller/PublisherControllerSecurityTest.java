@@ -18,6 +18,7 @@ import java.time.Instant;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -39,7 +40,7 @@ class PublisherControllerSecurityTest {
     @Test
     @DisplayName("GET /api/publishers - Public API truy cập thành công")
     void testPublicGetPublishers() throws Exception {
-        when(publisherService.list(any(), any(), any())).thenReturn(new PageImpl<>(List.of()));
+        when(publisherService.list(any(), any(), any(), anyBoolean())).thenReturn(new PageImpl<>(List.of()));
 
         mockMvc.perform(get("/api/publishers"))
                 .andExpect(status().isOk());

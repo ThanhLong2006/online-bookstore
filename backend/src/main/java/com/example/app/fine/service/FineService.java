@@ -79,13 +79,19 @@ public class FineService {
 
     @Transactional
     public FineDtos.FineResponse create(FineDtos.CreateFineRequest req) {
-        LoanItem item = loanItemRepository.findById(req.loanItemId())
+        LoanItem item = loanItemRepository.findByIdForUpdate(req.loanItemId())
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy chi tiết mượn với id: " + req.loanItemId()));
+
+        String reason = req.reason() != null ? req.reason() : "overdue";
+        if (fineRepository.existsByLoanItemIdAndReason(item.getId(), reason)) {
+            throw new AppException(HttpStatus.CONFLICT,
+                    "Khoản phạt '" + reason + "' đã tồn tại cho chi tiết mượn id=" + item.getId());
+        }
 
         Fine fine = Fine.builder()
                 .loanItem(item)
                 .member(item.getLoan().getMember())
-                .reason(req.reason() != null ? req.reason() : "overdue")
+                .reason(reason)
                 .amount(req.amount())
                 .daysOverdue(req.daysOverdue() != null ? req.daysOverdue() : 0)
                 .paid(false)
@@ -98,7 +104,8 @@ public class FineService {
 
     @Transactional
     public FineDtos.FineResponse payFine(Long id, FineDtos.PayFineRequest req, String staffEmail) {
-        Fine fine = findWithDetailsOrThrow(id);
+        Fine fine = fineRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy khoản phạt với id: " + id));
         if (Boolean.TRUE.equals(fine.getPaid())) {
             throw new AppException(HttpStatus.BAD_REQUEST, "Khoản phạt này đã được thanh toán trước đó");
         }

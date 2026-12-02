@@ -129,7 +129,7 @@ public class LoanService {
         User librarian = userRepository.findByEmailIgnoreCase(librarianEmail)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy thông tin nhân viên"));
 
-        LibraryMember member = memberRepository.findById(req.memberId())
+        LibraryMember member = memberRepository.findByIdForUpdate(req.memberId())
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy độc giả với id: " + req.memberId()));
 
         LocalDate today = LocalDate.now();
@@ -173,11 +173,16 @@ public class LoanService {
                 .notes(req.notes())
                 .build();
 
+        Map<Long, BookCopy> copiesById = new HashMap<>();
+        for (Long copyId : uniqueCopyIds.stream().sorted().toList()) {
+            BookCopy copy = bookCopyRepository.findByIdForUpdate(copyId)
+                    .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy bản sao với id: " + copyId));
+            copiesById.put(copyId, copy);
+        }
+
         Set<Long> affectedBookIds = new HashSet<>();
         for (Long copyId : uniqueCopyIds) {
-            BookCopy copy = bookCopyRepository.findById(copyId)
-                    .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy bản sao với id: " + copyId));
-
+            BookCopy copy = copiesById.get(copyId);
             if (!Boolean.TRUE.equals(copy.getIsAvailable())
                     || !"AVAILABLE".equals(copy.getStatus())
                     || "damaged".equals(copy.getCondition())
@@ -212,6 +217,8 @@ public class LoanService {
 
     @Transactional
     public LoanDtos.LoanResponse returnLoan(Long loanId, LoanDtos.ReturnLoanRequest req) {
+        loanRepository.findByIdForUpdate(loanId)
+                .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy phiếu mượn với id: " + loanId));
         Loan loan = findWithDetailsOrThrow(loanId);
         if ("COMPLETED".equalsIgnoreCase(loan.getStatus()) || "returned".equalsIgnoreCase(loan.getStatus())) {
             throw new AppException(HttpStatus.BAD_REQUEST, "Phiếu mượn này đã được trả đầy đủ trước đó");
@@ -234,20 +241,46 @@ public class LoanService {
         if (itemRequests.isEmpty()) {
             throw new AppException(HttpStatus.BAD_REQUEST, "Không có sách nào cần trả trong phiếu mượn này");
         }
+        Set<Long> requestedItemIds = new HashSet<>();
+        for (LoanDtos.ReturnItemRequest itemRequest : itemRequests) {
+            if (!requestedItemIds.add(itemRequest.loanItemId())) {
+                throw new AppException(HttpStatus.BAD_REQUEST, "Danh sách chi tiết mượn bị trùng lặp");
+            }
+        }
 
         Map<Long, LoanItem> itemMap = new HashMap<>();
         for (LoanItem item : loan.getItems()) {
             itemMap.put(item.getId(), item);
         }
 
-        for (LoanDtos.ReturnItemRequest itemReq : itemRequests) {
-            LoanItem item = itemMap.get(itemReq.loanItemId());
+        Map<Long, LoanItem> lockedItemsById = new HashMap<>();
+        for (Long itemId : requestedItemIds.stream().sorted().toList()) {
+            LoanItem item = itemMap.get(itemId);
             if (item == null) {
-                throw new AppException(HttpStatus.BAD_REQUEST, "Chi tiết mượn id=" + itemReq.loanItemId() + " không thuộc phiếu mượn này");
+                throw new AppException(HttpStatus.BAD_REQUEST, "Chi tiết mượn id=" + itemId + " không thuộc phiếu mượn này");
             }
-            if (item.getReturnedAt() != null) {
+            LoanItem lockedItem = loanItemRepository.findByIdForUpdate(itemId)
+                    .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy chi tiết mượn id=" + itemId));
+            if (lockedItem.getReturnedAt() != null) {
                 throw new AppException(HttpStatus.BAD_REQUEST, "Bản sao '" + item.getBookCopy().getBarcode() + "' đã được trả trước đó");
             }
+            lockedItemsById.put(itemId, lockedItem);
+        }
+
+        Map<Long, BookCopy> lockedCopiesById = new HashMap<>();
+        List<Long> copyIds = lockedItemsById.values().stream()
+                .map(item -> item.getBookCopy().getId())
+                .distinct()
+                .sorted()
+                .toList();
+        for (Long copyId : copyIds) {
+            BookCopy copy = bookCopyRepository.findByIdForUpdate(copyId)
+                    .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy bản sao với id: " + copyId));
+            lockedCopiesById.put(copyId, copy);
+        }
+
+        for (LoanDtos.ReturnItemRequest itemReq : itemRequests) {
+            LoanItem item = lockedItemsById.get(itemReq.loanItemId());
 
             String condition = itemReq.conditionOnReturn() != null ? itemReq.conditionOnReturn() : "good";
             item.setReturnedAt(now);
@@ -256,7 +289,8 @@ public class LoanService {
                 item.setNotes(itemReq.notes());
             }
 
-            BookCopy copy = item.getBookCopy();
+            BookCopy copy = lockedCopiesById.get(item.getBookCopy().getId());
+            item.setBookCopy(copy);
             copy.setCondition(condition);
             if ("damaged".equals(condition) || "lost".equals(condition)) {
                 copy.setStatus("lost".equals(condition) ? "LOST" : "DAMAGED");
