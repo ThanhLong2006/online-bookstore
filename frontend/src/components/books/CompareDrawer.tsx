@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useCompare } from '../../contexts/CompareContext'
-import { useCart } from '../../contexts/CartContext'
-import { formatVND } from '../../utils/format'
 import toast from 'react-hot-toast'
 
 export function CompareDrawer() {
   const { items, count, remove, clear } = useCompare()
-  const { addItem } = useCart()
   const [isOpen, setIsOpen] = useState(false)
 
   useEffect(() => {
@@ -145,14 +142,6 @@ export function CompareDrawer() {
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-3 font-semibold text-slate-500">Giá bán</td>
-                    {items.map((b) => (
-                      <td key={String(b.id)} className="px-4 py-3 font-extrabold text-indigo-700 dark:text-indigo-400">
-                        {formatVND(b.price)}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
                     <td className="py-3 font-semibold text-slate-500">Đánh giá</td>
                     {items.map((b) => (
                       <td key={String(b.id)} className="px-4 py-3">
@@ -242,16 +231,12 @@ export function CompareDrawer() {
                     <td className="py-3 font-semibold text-slate-500">Hành động</td>
                     {items.map((b) => (
                       <td key={String(b.id)} className="px-4 py-3">
-                        <button
-                          type="button"
-                          disabled={typeof b.stock === 'number' && b.stock <= 0}
-                          onClick={() => {
-                            addItem(b, 1)
-                          }}
-                          className="w-full rounded-xl bg-slate-900 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed dark:bg-slate-800 dark:hover:bg-slate-700"
+                        <a
+                          href={`/books/${b.id}`}
+                          className="block w-full rounded-xl bg-slate-900 py-2 text-center text-xs font-bold text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700"
                         >
-                          Thêm vào giỏ
-                        </button>
+                          Xem chi tiết
+                        </a>
                       </td>
                     ))}
                   </tr>

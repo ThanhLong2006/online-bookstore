@@ -2,7 +2,6 @@ import { Link, useLocation } from 'react-router-dom'
 
 const LABELS: Record<string, string> = {
   books: 'Sách',
-  cart: 'Giỏ hàng',
   login: 'Đăng nhập',
   register: 'Đăng ký',
   admin: 'Quản trị',

@@ -1,11 +1,16 @@
 import { apiRequest } from './http'
-import type { GoogleBook } from './googleBooks'
+
+type BookContext = {
+  title: string
+  authors: string[]
+  description: string
+}
 
 type BookAssistantRequest = {
   task: 'RECOMMEND' | 'SUMMARIZE'
   prompt: string
-  book?: GoogleBook
-  catalog?: GoogleBook[]
+  book?: BookContext
+  catalog?: BookContext[]
 }
 
 type BookAssistantResponse = {

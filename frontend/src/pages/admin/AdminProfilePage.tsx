@@ -120,7 +120,7 @@ export function AdminProfilePage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <div className="text-xs font-bold uppercase tracking-wider mb-1 text-violet-600">
+        <div className="text-xs font-bold uppercase tracking-wider mb-1 text-blue-600">
           Quản trị viên
         </div>
         <h1 className="text-2xl font-extrabold tracking-tight text-stone-900">Hồ sơ cá nhân</h1>
@@ -134,7 +134,7 @@ export function AdminProfilePage() {
             {/* Admin Avatar Circle */}
             <div className="relative mx-auto mb-4 h-24 w-24 group cursor-pointer" onClick={() => setShowAvatarModal(true)}>
               {user.avatarUrl ? (
-                <img src={user.avatarUrl} alt={name} className="h-full w-full rounded-full object-cover border border-violet-100 shadow-md ring-4 ring-violet-50" />
+                <img src={user.avatarUrl} alt={name} className="h-full w-full rounded-full object-cover border border-blue-100 shadow-md ring-4 ring-blue-50" />
               ) : (
                 <div className="flex h-full w-full items-center justify-center rounded-full text-white text-4xl font-extrabold shadow-md"
                   style={{ background: 'linear-gradient(135deg, #765bd6, #a18ae8)' }}>
@@ -149,7 +149,7 @@ export function AdminProfilePage() {
 
             <h2 className="text-xl font-bold text-stone-900">{name}</h2>
             <p className="text-sm text-stone-500 mb-2">{user.email}</p>
-            <span className="inline-flex items-center rounded-full border border-violet-100 bg-violet-50 px-2.5 py-0.5 text-xs font-semibold text-violet-700">
+            <span className="inline-flex items-center rounded-full border border-blue-100 bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
               Quản trị thư viện
             </span>
 
@@ -227,7 +227,7 @@ export function AdminProfilePage() {
                     <input
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#e6e3ec] bg-white px-3 py-2 text-sm outline-none transition focus:border-violet-400"
+                      className="mt-1 w-full rounded-xl border border-[#e6e3ec] bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-400"
                     />
                   </label>
                   <label className="block">
@@ -235,7 +235,7 @@ export function AdminProfilePage() {
                     <input
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#e6e3ec] bg-white px-3 py-2 text-sm outline-none transition focus:border-violet-400"
+                      className="mt-1 w-full rounded-xl border border-[#e6e3ec] bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-400"
                     />
                   </label>
                 </div>
@@ -244,7 +244,7 @@ export function AdminProfilePage() {
                   <input
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#e6e3ec] bg-white px-3 py-2 text-sm outline-none transition focus:border-violet-400"
+                    className="mt-1 w-full rounded-xl border border-[#e6e3ec] bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-400"
                   />
                 </label>
 
@@ -252,7 +252,7 @@ export function AdminProfilePage() {
                   <button
                     type="button"
                     onClick={() => setIsEditing(false)}
-                    className="rounded-xl border border-[#e9e6f0] bg-white px-4 py-2 text-xs font-semibold text-stone-700 transition hover:bg-violet-50"
+                    className="rounded-xl border border-[#e9e6f0] bg-white px-4 py-2 text-xs font-semibold text-stone-700 transition hover:bg-blue-50"
                   >
                     Huỷ
                   </button>
@@ -300,11 +300,11 @@ export function AdminProfilePage() {
 
             {/* Avatar Preview */}
             <div className="flex justify-center py-2">
-              <div className="h-24 w-24 rounded-full overflow-hidden border-2 border-violet-200">
+              <div className="h-24 w-24 rounded-full overflow-hidden border-2 border-blue-200">
                 {(localAvatarData || avatarInputUrl) ? (
                   <img src={localAvatarData || avatarInputUrl} alt="Preview" className="h-full w-full object-cover" />
                 ) : (
-                  <div className="h-full w-full bg-violet-50 flex items-center justify-center text-xs font-bold text-violet-700">Không có ảnh</div>
+                  <div className="h-full w-full bg-blue-50 flex items-center justify-center text-xs font-bold text-blue-700">Không có ảnh</div>
                 )}
               </div>
             </div>
@@ -318,7 +318,7 @@ export function AdminProfilePage() {
                   type="file"
                   accept="image/*"
                   onChange={handleFileChange}
-                  className="w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-violet-100 file:text-violet-900 hover:file:bg-violet-200 cursor-pointer"
+                  className="w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-100 file:text-blue-900 hover:file:bg-blue-200 cursor-pointer"
                 />
               </div>
 
@@ -339,7 +339,7 @@ export function AdminProfilePage() {
                     setAvatarInputUrl(e.target.value)
                     setLocalAvatarData(null) // Clear file if URL is written
                   }}
-                  className="w-full rounded-xl border border-[#e6e3ec] bg-white px-3 py-2 text-xs outline-none transition focus:border-violet-400 text-stone-850"
+                  className="w-full rounded-xl border border-[#e6e3ec] bg-white px-3 py-2 text-xs outline-none transition focus:border-blue-400 text-stone-850"
                 />
               </div>
             </div>
@@ -348,7 +348,7 @@ export function AdminProfilePage() {
               <button
                 type="button"
                 onClick={() => { setShowAvatarModal(false); setLocalAvatarData(null); }}
-                className="rounded-xl border border-[#e9e6f0] bg-white px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-violet-50 transition"
+                className="rounded-xl border border-[#e9e6f0] bg-white px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-blue-50 transition"
               >
                 Huỷ
               </button>

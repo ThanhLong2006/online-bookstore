@@ -105,12 +105,12 @@ export function AdminOrdersPage({ overdueOnly = false }: { overdueOnly?: boolean
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="text-[9px] font-bold uppercase tracking-[0.17em] text-violet-500">Không gian thư viện</div>
+          <div className="text-[9px] font-bold uppercase tracking-[0.17em] text-blue-500">Không gian thư viện</div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-800">{overdueOnly ? 'Quá hạn & phạt' : 'Mượn & trả'}</h1>
           <p className="mt-1 text-xs text-slate-500">{overdueOnly ? 'Theo dõi phiếu quá hạn và ghi nhận phí trễ hạn.' : 'Lập phiếu mượn, theo dõi hạn trả và cập nhật sách được hoàn.'}</p>
         </div>
         {!overdueOnly && (
-          <button type="button" onClick={() => setShowNewLoan(true)} className="rounded-lg bg-violet-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700">+ Tạo phiếu mượn</button>
+          <button type="button" onClick={() => setShowNewLoan(true)} className="rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700">+ Tạo phiếu mượn</button>
         )}
       </div>
 
@@ -128,12 +128,12 @@ export function AdminOrdersPage({ overdueOnly = false }: { overdueOnly?: boolean
             <p className="mt-1 text-[10px] text-slate-400">{filteredLoans.length} phiếu</p>
           </div>
           <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-            <label className="flex min-w-48 flex-1 items-center gap-2 rounded-lg border border-[#e9e6f0] px-3 py-2 focus-within:border-violet-300 sm:flex-none">
+            <label className="flex min-w-48 flex-1 items-center gap-2 rounded-lg border border-[#e9e6f0] px-3 py-2 focus-within:border-blue-300 sm:flex-none">
               <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
               <input value={query} onChange={(event) => setQuery(event.target.value)} className="w-full bg-transparent text-xs text-slate-700 outline-none placeholder:text-slate-400" placeholder="Tìm mã phiếu, độc giả, sách..." />
             </label>
             {!overdueOnly && (
-              <select aria-label="Lọc phiếu mượn" value={filter} onChange={(event) => setFilter(event.target.value as LoanFilter)} className="rounded-lg border border-[#e9e6f0] bg-white px-3 py-2 text-xs text-slate-600 outline-none focus:border-violet-300">
+              <select aria-label="Lọc phiếu mượn" value={filter} onChange={(event) => setFilter(event.target.value as LoanFilter)} className="rounded-lg border border-[#e9e6f0] bg-white px-3 py-2 text-xs text-slate-600 outline-none focus:border-blue-300">
                 <option value="all">Tất cả phiếu</option>
                 <option value="borrowed">Đang mượn</option>
                 <option value="overdue">Quá hạn</option>
@@ -171,7 +171,7 @@ export function AdminOrdersPage({ overdueOnly = false }: { overdueOnly?: boolean
                     <td className="px-4 py-3">
                       <div className="flex min-w-[170px] justify-end gap-1.5">
                         <button type="button" onClick={() => setViewingLoan(loan)} className="rounded-lg border border-[#e9e6f0] px-2.5 py-1.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">Chi tiết</button>
-                        {loan.status === 'borrowed' && <button type="button" onClick={() => returnLoan(loan)} className="rounded-lg bg-violet-50 px-2.5 py-1.5 text-[10px] font-semibold text-violet-700 hover:bg-violet-100">Ghi nhận trả</button>}
+                        {loan.status === 'borrowed' && <button type="button" onClick={() => returnLoan(loan)} className="rounded-lg bg-blue-50 px-2.5 py-1.5 text-[10px] font-semibold text-blue-700 hover:bg-blue-100">Ghi nhận trả</button>}
                         {loan.status === 'returned' && fine > 0 && !loan.finePaid && <button type="button" onClick={() => collectFine(loan)} className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-[10px] font-semibold text-amber-700 hover:bg-amber-100">Thu phí</button>}
                         {loan.status === 'returned' && fine > 0 && loan.finePaid && <span className="self-center text-[9px] font-semibold text-emerald-600">Đã thu</span>}
                       </div>
@@ -193,7 +193,7 @@ export function AdminOrdersPage({ overdueOnly = false }: { overdueOnly?: boolean
 }
 
 function LoanStat({ label, value, tone = 'violet' }: { label: string; value: string; tone?: 'violet' | 'rose' | 'amber' }) {
-  const tones = { violet: 'text-violet-600 bg-violet-50', rose: 'text-rose-600 bg-rose-50', amber: 'text-amber-700 bg-amber-50' }
+  const tones = { violet: 'text-blue-600 bg-blue-50', rose: 'text-rose-600 bg-rose-50', amber: 'text-amber-700 bg-amber-50' }
   return <div className="rounded-xl border border-[#efedf5] bg-white p-4"><div className="text-[10px] font-medium text-slate-500">{label}</div><div className={`mt-1 inline-flex rounded-md px-1.5 text-xl font-bold ${tones[tone]}`}>{value}</div></div>
 }
 
@@ -207,7 +207,7 @@ function NewLoanModal({ books, members, onClose, onSubmit }: {
   const availableBooks = books.filter((book) => book.availableCopies > 0)
   const [bookId, setBookId] = useState(availableBooks[0]?.id ?? '')
   const [dueDate, setDueDate] = useState(() => new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10))
-  const selectClass = 'mt-1 w-full rounded-lg border border-[#e6e3ec] bg-white px-3 py-2.5 text-xs text-slate-700 outline-none focus:border-violet-400'
+  const selectClass = 'mt-1 w-full rounded-lg border border-[#e6e3ec] bg-white px-3 py-2.5 text-xs text-slate-700 outline-none focus:border-blue-400'
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -238,7 +238,7 @@ function NewLoanModal({ books, members, onClose, onSubmit }: {
           </label>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={onClose} className="rounded-lg border border-[#e9e6f0] px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Huỷ</button>
-            <button type="submit" disabled={!members.length || !availableBooks.length || !bookId} className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50">Tạo phiếu mượn</button>
+            <button type="submit" disabled={!members.length || !availableBooks.length || !bookId} className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">Tạo phiếu mượn</button>
           </div>
         </form>
       </section>

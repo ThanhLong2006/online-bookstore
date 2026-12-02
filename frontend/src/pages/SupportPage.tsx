@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 const faqs = [
-  { q: 'Làm thế nào để đặt hàng?', a: 'Chọn sách bạn muốn mua, thêm vào giỏ hàng, rồi tiến hành thanh toán. Chúng tôi hỗ trợ nhiều phương thức thanh toán.' },
   { q: 'Thời gian giao hàng là bao lâu?', a: 'Nội thành TP.HCM và Hà Nội: 2-4 tiếng. Các tỉnh thành khác: 2-5 ngày làm việc.' },
   { q: 'Tôi có thể đổi trả sách không?', a: 'Có! Chúng tôi chấp nhận đổi trả trong vòng 7 ngày nếu sách có lỗi từ nhà xuất bản hoặc giao sai sản phẩm.' },
   { q: 'Làm sao để theo dõi đơn hàng?', a: 'Sau khi đặt hàng, bạn sẽ nhận email xác nhận có mã theo dõi. Bạn cũng có thể xem trong trang Thông tin tài khoản.' },

@@ -1,17 +1,26 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import type { FormEvent } from 'react'
 import toast from 'react-hot-toast'
 import { useLibraryState } from '../../hooks/useLibraryState'
 import { createLibraryId, type LibraryBook } from '../../services/libraryStorage'
 import { mockCategories } from '../../services/api/mockData'
+import { ConfirmDialog } from '../../components/admin/ConfirmDialog'
 
 type BookDraft = Omit<LibraryBook, 'id' | 'availableCopies'>
 
 export function AdminBooksPage() {
   const { library, commitLibrary } = useLibraryState()
-  const [bookQuery, setBookQuery] = useState('')
+  const [searchParams] = useSearchParams()
+  const [bookQuery, setBookQuery] = useState(searchParams.get('search') ?? '')
   const [editingBook, setEditingBook] = useState<LibraryBook | null>(null)
   const [showEditor, setShowEditor] = useState(false)
+  const [pendingDelete, setPendingDelete] = useState<LibraryBook | null>(null)
+
+  useEffect(() => {
+    const search = searchParams.get('search')
+    if (search) setBookQuery(search)
+  }, [searchParams])
 
   const filteredBooks = useMemo(() => {
     const query = bookQuery.trim().toLocaleLowerCase()
@@ -55,10 +64,16 @@ export function AdminBooksPage() {
       toast.error('Sách đang được mượn. Hãy ghi nhận trả sách trước khi xoá đầu sách.')
       return
     }
-    if (!window.confirm(`Xoá "${book.title}" khỏi kho thư viện?`)) return
+    setPendingDelete(book)
+  }
+
+  function confirmRemoveBook() {
+    if (!pendingDelete) return
+    const book = pendingDelete
     if (commitLibrary({ ...library, books: library.books.filter((item) => item.id !== book.id) })) {
       toast.success('Đã xoá đầu sách khỏi kho.')
     }
+    setPendingDelete(null)
   }
 
   const totalCopies = library.books.reduce((sum, book) => sum + book.totalCopies, 0)
@@ -68,11 +83,11 @@ export function AdminBooksPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="text-[9px] font-bold uppercase tracking-[0.17em] text-violet-500">Không gian thư viện</div>
+          <div className="text-[9px] font-bold uppercase tracking-[0.17em] text-blue-500">Không gian thư viện</div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-800">Kho sách</h1>
           <p className="mt-1 text-xs text-slate-500">Quản lý danh mục, bản sách và thông tin giới thiệu.</p>
         </div>
-        <button type="button" onClick={openAddForm} className="rounded-lg bg-violet-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700">
+        <button type="button" onClick={openAddForm} className="rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700">
           + Thêm đầu sách
         </button>
       </div>
@@ -89,7 +104,7 @@ export function AdminBooksPage() {
             <h2 className="text-sm font-bold text-slate-800">Danh mục đầu sách</h2>
             <p className="mt-1 text-[10px] text-slate-400">{filteredBooks.length} kết quả · giá bán không áp dụng cho thư viện</p>
           </div>
-          <label className="flex w-full max-w-xs items-center gap-2 rounded-lg border border-[#e9e6f0] bg-white px-3 py-2 focus-within:border-violet-300">
+          <label className="flex w-full max-w-xs items-center gap-2 rounded-lg border border-[#e9e6f0] bg-white px-3 py-2 focus-within:border-blue-300">
             <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" />
             </svg>
@@ -116,7 +131,7 @@ export function AdminBooksPage() {
                       <div className="flex h-12 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[#efedf5] bg-[#f7f5ff]">
                         {book.coverUrl
                           ? <img src={book.coverUrl} alt={`Bìa sách ${book.title}`} className="h-full w-full object-cover" />
-                          : <span className="text-violet-300" aria-hidden="true">▤</span>}
+                          : <span className="text-blue-300" aria-hidden="true">▤</span>}
                       </div>
                       <div className="min-w-0">
                         <div className="line-clamp-1 font-semibold text-slate-800">{book.title}</div>
@@ -132,7 +147,7 @@ export function AdminBooksPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1.5">
-                      <button type="button" onClick={() => { setEditingBook(book); setShowEditor(true) }} className="rounded-lg border border-[#e9e6f0] px-2.5 py-1.5 text-[10px] font-semibold text-slate-600 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700">Sửa</button>
+                      <button type="button" onClick={() => { setEditingBook(book); setShowEditor(true) }} className="rounded-lg border border-[#e9e6f0] px-2.5 py-1.5 text-[10px] font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">Sửa</button>
                       <button type="button" onClick={() => removeBook(book)} className="rounded-lg border border-rose-100 px-2.5 py-1.5 text-[10px] font-semibold text-rose-600 transition hover:bg-rose-50">Xoá</button>
                     </div>
                   </td>
@@ -151,6 +166,14 @@ export function AdminBooksPage() {
           onSave={saveBook}
         />
       )}
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title="Xoá đầu sách khỏi kho?"
+        description={pendingDelete ? `Bạn sắp xoá "${pendingDelete.title}". Thao tác này không thể hoàn tác.` : ''}
+        confirmLabel="Xoá đầu sách"
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={confirmRemoveBook}
+      />
     </div>
   )
 }
@@ -176,7 +199,7 @@ function BookEditor({ book, onClose, onSave }: {
   const [totalCopies, setTotalCopies] = useState(String(book?.totalCopies ?? 1))
   const [description, setDescription] = useState(book?.description ?? '')
   const [coverUrl, setCoverUrl] = useState(book?.coverUrl ?? '')
-  const inputClass = 'mt-1 w-full rounded-lg border border-[#e6e3ec] bg-white px-3 py-2.5 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-50'
+  const inputClass = 'mt-1 w-full rounded-lg border border-[#e6e3ec] bg-white px-3 py-2.5 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-50'
   const canSave = title.trim().length > 0 && Number.isInteger(Number(totalCopies)) && Number(totalCopies) >= 0
 
   function submit(event: FormEvent) {
@@ -229,7 +252,7 @@ function BookEditor({ book, onClose, onSave }: {
           </label>
           <div className="flex justify-end gap-2 pt-2 sm:col-span-2">
             <button type="button" onClick={onClose} className="rounded-lg border border-[#e9e6f0] px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Huỷ</button>
-            <button type="submit" disabled={!canSave} className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50">Lưu đầu sách</button>
+            <button type="submit" disabled={!canSave} className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">Lưu đầu sách</button>
           </div>
         </form>
       </section>

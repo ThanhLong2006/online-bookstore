@@ -1,18 +1,15 @@
 import { Link } from 'react-router-dom'
 import type { Book } from '../../types/book'
-import { formatVND } from '../../utils/format'
 import { useWishlist } from '../../contexts/WishlistContext'
 import { useCompare } from '../../contexts/CompareContext'
 
 export function BookCard({
   book,
   showTrendingBadge = false,
-  showExclusiveBadge = false,
-  variant = 'store',
+  variant = 'library',
 }: {
   book: Book
   showTrendingBadge?: boolean
-  showExclusiveBadge?: boolean
   variant?: 'store' | 'library'
 }) {
   const { has: hasWish, toggle: toggleWish } = useWishlist()
@@ -20,18 +17,8 @@ export function BookCard({
   const wished = hasWish(book.id)
   const compared = hasCompare(book.id)
 
-  const original = typeof book.originalPrice === 'number' ? book.originalPrice : undefined
-  const discountPercent =
-    typeof book.discountPercent === 'number'
-      ? book.discountPercent
-      : original && original > book.price
-        ? Math.round(((original - book.price) / original) * 100)
-        : undefined
-
   const rating = typeof book.rating === 'number' ? clamp(book.rating, 0, 5) : undefined
   const ratingCount = typeof book.ratingCount === 'number' ? book.ratingCount : undefined
-  const sold = typeof book.sold === 'number' ? book.sold : undefined
-  const views = typeof book.views === 'number' ? book.views : undefined
   const isLibrary = variant === 'library'
 
   return (
@@ -56,16 +43,6 @@ export function BookCard({
                 {isLibrary ? 'Mới nhập' : 'NEW'}
               </span>
             )}
-            {!isLibrary && discountPercent ? (
-              <span className="inline-flex items-center rounded-md bg-[#b86c45] px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm">
-                -{discountPercent}%
-              </span>
-            ) : null}
-            {!isLibrary && (showExclusiveBadge || (book.price && book.price > 250000)) ? (
-              <span className="inline-flex items-center rounded bg-rose-600 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm">
-                Độc Quyền
-              </span>
-            ) : null}
           </div>
           
           {/* Wishlist & Compare (Top Right) */}
@@ -92,30 +69,28 @@ export function BookCard({
                 />
               </svg>
             </button>
-            {!isLibrary && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault()
-                  toggleCompare(book)
-                }}
-                className={[
-                  'inline-flex h-8 w-8 items-center justify-center rounded-lg border shadow-sm transition-all',
-                  compared
-                    ? 'border-[#cbd8c8] bg-[#edf3ed] text-[#385643]'
-                    : 'border-slate-200 bg-white/90 text-slate-600 hover:bg-white hover:text-[#385643] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
-                ].join(' ')}
-                aria-label="So sánh"
-                title="So sánh"
-              >
-                <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-                  <path
-                    fill="currentColor"
-                    d="M5 9h2v10H5V9Zm6-4h2v14h-2V5Zm6 7h2v7h-2v-7Z"
-                  />
-                </svg>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault()
+                toggleCompare(book)
+              }}
+              className={[
+                'inline-flex h-8 w-8 items-center justify-center rounded-lg border shadow-sm transition-all',
+                compared
+                  ? 'border-[#cbd8c8] bg-[#edf3ed] text-[#385643]'
+                  : 'border-slate-200 bg-white/90 text-slate-600 hover:bg-white hover:text-[#385643] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
+              ].join(' ')}
+              aria-label="So sánh"
+              title="So sánh"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M5 9h2v10H5V9Zm6-4h2v14h-2V5Zm6 7h2v7h-2v-7Z"
+                />
+              </svg>
+            </button>
           </div>
         </div>
       </div>
@@ -159,11 +134,7 @@ export function BookCard({
               <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
                 {[book.category?.name, book.year].filter(Boolean).join(' · ') || 'Thông tin sách'}
               </div>
-            ) : (
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                {sold !== undefined ? `${formatCompact(sold)} đã bán` : '—'}
-              </div>
-            )}
+            ) : null}
           </div>
 
           {isLibrary ? (
@@ -173,19 +144,7 @@ export function BookCard({
                 Xem sách <span aria-hidden="true">→</span>
               </span>
             </div>
-          ) : (
-            <div className="flex items-end justify-between gap-1.5 pt-0.5">
-              <div className="min-w-0">
-                <div className="text-sm font-bold text-[#385643] dark:text-emerald-300">{formatVND(book.price)}</div>
-                {original && original > book.price ? (
-                  <div className="text-[10px] text-slate-400 line-through leading-none">{formatVND(original)}</div>
-                ) : null}
-              </div>
-              <div className="text-[10px] text-slate-405 font-medium shrink-0">
-                {views !== undefined ? `${formatCompact(views)} xem` : '—'}
-              </div>
-            </div>
-          )}
+          ) : null}
         </div>
 
       </div>

@@ -63,7 +63,7 @@
 2. `npm install`
 3. Create `frontend/.env`:
    - `VITE_API_BASE_URL=/api` (Vite proxies API requests to the backend at `http://localhost:8080` during development)
-   - Google Books search on the home page uses the public Google Books API and does not require an API key.
+   - The home page searches the library's existing catalog and does not call the Google Books API.
 4. `npm run dev`
 
 The assistant endpoint is limited per client IP. Configure `GEMINI_REQUESTS_PER_MINUTE` to adjust the limit.

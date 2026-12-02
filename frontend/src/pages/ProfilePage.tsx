@@ -187,7 +187,7 @@ export function ProfilePage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {[
           { icon: '❤️', label: 'Yêu thích', to: '/wishlist', id: 'wishlist' },
-          { icon: '🛒', label: 'Giỏ hàng', to: '/cart', id: 'cart' },
+          { icon: '📚', label: 'Danh mục sách', to: '/books', id: 'books' },
           { 
             icon: '🔄', 
             label: 'So sánh sách', 
@@ -527,7 +527,6 @@ function QuickLinkIcon({ id, emoji, label }: { id: string; emoji: string; label:
   // Mapping from quick link ID to actual uploaded filename
   const QUICK_LINK_ICON_MAP: Record<string, string> = {
     wishlist: 'burst.png',
-    cart: 'credit.png',
     compare: 'shield.png',
     notifications: 'chat.png',
     news: 'globe.png',

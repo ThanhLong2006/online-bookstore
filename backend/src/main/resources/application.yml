@@ -41,7 +41,7 @@ spring:
           starttls:
             enable: ${SMTP_STARTTLS:false}
   cache:
-    type: concurrentmap
+    type: simple
 
 springdoc:
   swagger-ui:

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { useCart } from '../../contexts/CartContext'
 import { useWishlist } from '../../contexts/WishlistContext'
 import { clearAuthUser, getAuthUser, onAuthChange } from '../../services/auth'
 import { mockBooks } from '../../services/api/mockData'
@@ -24,7 +23,6 @@ export function Header() {
   const [user, setUser] = useState(() => getAuthUser())
   const [mobileOpen, setMobileOpen] = useState(false)
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false)
-  const { totalQuantity } = useCart()
   const { count: favCount } = useWishlist()
   const [searchOpen, setSearchOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState<number>(-1)
@@ -145,6 +143,7 @@ export function Header() {
           {/* Desktop Nav links (Touch Target 40px) */}
           <nav className="hidden items-center gap-1.5 md:flex">
             <NavLink to="/" className={navLinkClass} end>Trang chủ</NavLink>
+            <NavLink to="/trends" className={navLinkClass}>Xu hướng</NavLink>
 
             {/* Danh mục dropdown */}
             <div
@@ -303,7 +302,7 @@ export function Header() {
           </form>
         </div>
 
-        {/* Right: Cart, Account & Icons (Touch Target 40px) */}
+        {/* Right: Account & Utility Icons (Touch Target 40px) */}
         <div className="flex items-center gap-2 shrink-0">
           {/* Notifications icon */}
           <button type="button" onClick={() => navigate('/notifications')}
@@ -329,20 +328,6 @@ export function Header() {
             {favCount > 0 && (
               <span className="absolute -right-1.5 -top-1.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold text-white">
                 {favCount > 99 ? '99+' : favCount}
-              </span>
-            )}
-          </button>
-
-          {/* Cart icon */}
-          <button type="button" onClick={() => navigate('/cart')}
-            aria-label="Giỏ hàng" title="Giỏ hàng"
-            className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-[#E6E6E6] bg-white text-slate-655 transition hover:bg-slate-50 hover:text-[#1A365D] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-350 dark:hover:bg-slate-700">
-            <svg viewBox="0 0 24 24" className="h-5 w-5">
-              <path fill="currentColor" d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96C5 16.1 6.1 17 7 17h11c1.1 0 2-.9 2-2s-.9-2-2-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63H19c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 23.45 2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z" />
-            </svg>
-            {totalQuantity > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-extrabold text-white bg-[#C2410C]">
-                {totalQuantity > 99 ? '99+' : totalQuantity}
               </span>
             )}
           </button>
@@ -393,10 +378,6 @@ export function Header() {
                         <svg viewBox="0 0 24 24" className="h-4 w-4 text-rose-500"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" /></svg>
                         Sách yêu thích
                       </Link>
-                      <Link to="/cart" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#1A365D]/5 dark:text-slate-300 dark:hover:bg-slate-700 transition">
-                        <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#1A365D]"><path fill="currentColor" d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45C5.1 14.32 5 14.65 5 15c0 1.1.9 2 2 2h11v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63H19c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 23.45 2H1z" /></svg>
-                        Giỏ hàng
-                      </Link>
                       <Link to="/notifications" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#1A365D]/5 dark:text-slate-300 dark:hover:bg-slate-700 transition">
                         <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#1A365D]"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" /></svg>
                         Thông báo
@@ -446,8 +427,8 @@ export function Header() {
             <nav className="grid grid-cols-2 gap-2">
               <MobileLink to="/" onClick={() => setMobileOpen(false)}>🏠 Trang chủ</MobileLink>
               <MobileLink to="/books" onClick={() => setMobileOpen(false)}>📚 Danh mục sách</MobileLink>
+              <MobileLink to="/trends" onClick={() => setMobileOpen(false)}>🔥 Xu hướng</MobileLink>
               <MobileLink to="/wishlist" onClick={() => setMobileOpen(false)}>❤️ Yêu thích</MobileLink>
-              <MobileLink to="/cart" onClick={() => setMobileOpen(false)}>🛒 Giỏ hàng</MobileLink>
               <MobileLink to="/news" onClick={() => setMobileOpen(false)}>📰 Tin tức</MobileLink>
               <MobileLink to="/notifications" onClick={() => setMobileOpen(false)}>🔔 Thông báo</MobileLink>
               {user && <MobileLink to="/profile" onClick={() => setMobileOpen(false)}>👤 Tài khoản</MobileLink>}

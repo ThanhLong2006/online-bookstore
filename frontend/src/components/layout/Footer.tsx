@@ -114,7 +114,6 @@ export function Footer() {
               <FooterLink to="/news">Tin tức</FooterLink>
               <FooterLink to="/notifications">Thông báo</FooterLink>
               <FooterLink to="/wishlist">Sách yêu thích</FooterLink>
-              <FooterLink to="/cart">Giỏ hàng</FooterLink>
             </ul>
           </div>
 

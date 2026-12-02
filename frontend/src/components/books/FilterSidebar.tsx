@@ -1,25 +1,21 @@
 import { useState, useMemo } from 'react'
 import type { Category } from '../../types/book'
 
+type SortOption = 'newest' | 'title_asc' | 'rating_desc'
+
 export function FilterSidebar({
   categories,
   selectedCategory,
-  minPrice,
-  maxPrice,
   sort,
   onCategoryChange,
-  onPriceChange,
   onSortChange,
   onClear,
 }: {
   categories: Category[]
   selectedCategory: string
-  minPrice: number
-  maxPrice: number
-  sort: 'newest' | 'price_asc' | 'price_desc'
+  sort: SortOption
   onCategoryChange: (categoryId: string) => void
-  onPriceChange: (field: 'min' | 'max', value: number) => void
-  onSortChange: (sort: 'newest' | 'price_asc' | 'price_desc') => void
+  onSortChange: (sort: SortOption) => void
   onClear: () => void
 }) {
   return (
@@ -28,7 +24,7 @@ export function FilterSidebar({
         <div className="flex items-center justify-between gap-3">
           <div>
             <div className="text-sm font-bold text-slate-900 dark:text-slate-100">Bộ lọc tìm kiếm</div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">Chọn chủ đề & giá</div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">Chọn chủ đề sách</div>
           </div>
           <button
             type="button"
@@ -84,54 +80,15 @@ export function FilterSidebar({
           </div>
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Khoảng giá</div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                {minPrice > 0 || maxPrice > 0
-                  ? `${minPrice ? minPrice.toLocaleString('vi-VN') : '0'} → ${maxPrice ? maxPrice.toLocaleString('vi-VN') : '∞'}`
-                  : 'Tất cả'}
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <label className="block">
-                <span className="sr-only">Giá từ</span>
-                <input
-                  inputMode="numeric"
-                  value={minPrice ? String(minPrice) : ''}
-                  onChange={(e) => {
-                    const raw = e.target.value.replace(/[^\d]/g, '')
-                    onPriceChange('min', Number(raw || 0))
-                  }}
-                  placeholder="Từ VNĐ"
-                  className="w-full rounded-lg border border-[#E6E6E6] bg-white px-3 py-1.5 text-xs outline-none transition focus:border-[#1A365D] focus:ring-1 focus:ring-[#1A365D] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                />
-              </label>
-              <label className="block">
-                <span className="sr-only">Giá đến</span>
-                <input
-                  inputMode="numeric"
-                  value={maxPrice ? String(maxPrice) : ''}
-                  onChange={(e) => {
-                    const raw = e.target.value.replace(/[^\d]/g, '')
-                    onPriceChange('max', Number(raw || 0))
-                  }}
-                  placeholder="Đến VNĐ"
-                  className="w-full rounded-lg border border-[#E6E6E6] bg-white px-3 py-1.5 text-xs outline-none transition focus:border-[#1A365D] focus:ring-1 focus:ring-[#1A365D] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                />
-              </label>
-            </div>
-          </div>
-
-          <div className="space-y-2">
             <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Sắp xếp theo</div>
             <select
               value={sort}
-              onChange={(e) => onSortChange(e.target.value as 'newest' | 'price_asc' | 'price_desc')}
+              onChange={(event) => onSortChange(event.target.value as SortOption)}
               className="w-full rounded-lg border border-[#E6E6E6] bg-white px-3 py-2 text-xs outline-none transition focus:border-[#1A365D] focus:ring-1 focus:ring-[#1A365D] dark:border-slate-700 dark:bg-slate-955 dark:text-slate-100"
             >
               <option value="newest">Mới nhất</option>
-              <option value="price_asc">Giá tăng dần</option>
-              <option value="price_desc">Giá giảm dần</option>
+              <option value="title_asc">Tên sách A–Z</option>
+              <option value="rating_desc">Đánh giá cao</option>
             </select>
           </div>
         </div>

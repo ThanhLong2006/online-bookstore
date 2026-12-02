@@ -2,11 +2,8 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { RootLayout } from './components/layout/RootLayout'
 import { BookDetailPage } from './pages/BookDetailPage'
 import { BooksPage } from './pages/BooksPage'
-import { CartPage } from './pages/CartPage'
-import { CheckoutPage } from './pages/CheckoutPage'
 
 import { HomePage } from './pages/HomePage'
-import { InvoicePage } from './pages/InvoicePage'
 import { NewsDetailPage } from './pages/NewsDetailPage'
 import { NewsPage } from './pages/NewsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -47,9 +44,6 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="/books" element={<BooksPage />} />
         <Route path="/books/:id" element={<BookDetailPage />} />
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/checkout" element={<CheckoutPage />} />
-        <Route path="/invoice" element={<InvoicePage />} />
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/trends" element={<TrendsPage />} />
         <Route path="/collections/:id" element={<CollectionDetailPage />} />

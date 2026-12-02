@@ -68,11 +68,11 @@ export function AdminUsersPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="text-[9px] font-bold uppercase tracking-[0.17em] text-violet-500">Không gian thư viện</div>
+          <div className="text-[9px] font-bold uppercase tracking-[0.17em] text-blue-500">Không gian thư viện</div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-800">Độc giả</h1>
           <p className="mt-1 text-xs text-slate-500">Quản lý thẻ, thông tin liên hệ và quyền mượn sách.</p>
         </div>
-        <button type="button" onClick={openNewMember} className="rounded-lg bg-violet-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700">+ Thêm độc giả</button>
+        <button type="button" onClick={openNewMember} className="rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700">+ Thêm độc giả</button>
       </div>
 
       <section className="grid gap-3 sm:grid-cols-3">
@@ -88,11 +88,11 @@ export function AdminUsersPage() {
             <p className="mt-1 text-[10px] text-slate-400">{filteredMembers.length} độc giả hiển thị</p>
           </div>
           <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-            <label className="flex min-w-48 flex-1 items-center gap-2 rounded-lg border border-[#e9e6f0] px-3 py-2 focus-within:border-violet-300 sm:flex-none">
+            <label className="flex min-w-48 flex-1 items-center gap-2 rounded-lg border border-[#e9e6f0] px-3 py-2 focus-within:border-blue-300 sm:flex-none">
               <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
               <input value={query} onChange={(event) => setQuery(event.target.value)} className="w-full bg-transparent text-xs text-slate-700 outline-none placeholder:text-slate-400" placeholder="Tìm tên, email, số điện thoại..." />
             </label>
-            <select aria-label="Lọc trạng thái thẻ" value={filterStatus} onChange={(event) => setFilterStatus(event.target.value as typeof filterStatus)} className="rounded-lg border border-[#e9e6f0] bg-white px-3 py-2 text-xs text-slate-600 outline-none focus:border-violet-300">
+            <select aria-label="Lọc trạng thái thẻ" value={filterStatus} onChange={(event) => setFilterStatus(event.target.value as typeof filterStatus)} className="rounded-lg border border-[#e9e6f0] bg-white px-3 py-2 text-xs text-slate-600 outline-none focus:border-blue-300">
               <option value="all">Tất cả thẻ</option>
               <option value="active">Đang hoạt động</option>
               <option value="blocked">Tạm khoá</option>
@@ -111,7 +111,7 @@ export function AdminUsersPage() {
                   <tr key={member.id} className="transition hover:bg-[#fcfbff]">
                     <td className="px-4 py-3 sm:px-5">
                       <div className="flex min-w-[210px] items-center gap-2.5">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-50 text-[11px] font-bold text-violet-600">{member.name.slice(0, 1).toLocaleUpperCase()}</span>
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[11px] font-bold text-blue-600">{member.name.slice(0, 1).toLocaleUpperCase()}</span>
                         <span className="min-w-0">
                           <span className="block truncate font-semibold text-slate-700">{member.name}</span>
                           <span className="mt-0.5 block truncate text-[10px] text-slate-400">{member.email}</span>
@@ -128,7 +128,7 @@ export function AdminUsersPage() {
                     <td className="px-4 py-3">
                       <div className="flex min-w-[185px] justify-end gap-1.5">
                         <button type="button" onClick={() => setViewingMember(member)} className="rounded-lg border border-[#e9e6f0] px-2.5 py-1.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">Chi tiết</button>
-                        <button type="button" onClick={() => { setEditingMember(member); setShowEditor(true) }} className="rounded-lg border border-[#e9e6f0] px-2.5 py-1.5 text-[10px] font-semibold text-violet-700 hover:bg-violet-50">Sửa</button>
+                        <button type="button" onClick={() => { setEditingMember(member); setShowEditor(true) }} className="rounded-lg border border-[#e9e6f0] px-2.5 py-1.5 text-[10px] font-semibold text-blue-700 hover:bg-blue-50">Sửa</button>
                         <button type="button" onClick={() => toggleMemberStatus(member)} className={`rounded-lg px-2.5 py-1.5 text-[10px] font-semibold ${member.status === 'active' ? 'bg-rose-50 text-rose-600 hover:bg-rose-100' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}`}>
                           {member.status === 'active' ? 'Khoá' : 'Mở'}
                         </button>
@@ -174,7 +174,7 @@ function MemberEditor({ member, onClose, onSave }: {
   const [name, setName] = useState(member?.name ?? '')
   const [email, setEmail] = useState(member?.email ?? '')
   const [phone, setPhone] = useState(member?.phone ?? '')
-  const inputClass = 'mt-1 w-full rounded-lg border border-[#e6e3ec] bg-white px-3 py-2.5 text-xs text-slate-700 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-50'
+  const inputClass = 'mt-1 w-full rounded-lg border border-[#e6e3ec] bg-white px-3 py-2.5 text-xs text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50'
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -204,7 +204,7 @@ function MemberEditor({ member, onClose, onSave }: {
           </label>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={onClose} className="rounded-lg border border-[#e9e6f0] px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Huỷ</button>
-            <button type="submit" className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-700">Lưu độc giả</button>
+            <button type="submit" className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">Lưu độc giả</button>
           </div>
         </form>
       </section>
@@ -243,7 +243,7 @@ function MemberDetails({ member, loans, onClose, onEdit }: {
           </div>
           <div className="flex justify-end gap-2">
             <button type="button" onClick={onClose} className="rounded-lg border border-[#e9e6f0] px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Đóng</button>
-            <button type="button" onClick={onEdit} className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-700">Sửa thông tin</button>
+            <button type="button" onClick={onEdit} className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">Sửa thông tin</button>
           </div>
         </div>
       </section>

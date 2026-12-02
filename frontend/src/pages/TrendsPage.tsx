@@ -19,7 +19,7 @@ const CATEGORY_TABS = [
 export function TrendsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedCat = searchParams.get('categoryId') ?? ''
-  const [sortBy, setSortBy] = useState<'trending' | 'newest' | 'price_asc' | 'price_desc'>('trending')
+  const [sortBy, setSortBy] = useState<'trending' | 'newest'>('trending')
 
   const setSelectedCat = (id: string) => {
     const next = new URLSearchParams(searchParams)
@@ -40,10 +40,6 @@ export function TrendsPage() {
     } else if (sortBy === 'newest') {
       const time = (b: Book) => b.createdAt ? new Date(b.createdAt).getTime() : 0
       list.sort((a, b) => time(b) - time(a))
-    } else if (sortBy === 'price_asc') {
-      list.sort((a, b) => a.price - b.price)
-    } else if (sortBy === 'price_desc') {
-      list.sort((a, b) => b.price - a.price)
     }
     
     return list
@@ -58,8 +54,8 @@ export function TrendsPage() {
             📈
           </span>
           <div>
-            <h1 className="text-xl font-black text-[#212121] dark:text-[#F8FAFC] tracking-tight uppercase">Shopping Trends</h1>
-            <p className="text-xs text-slate-550 dark:text-slate-400">Những tựa sách đang đứng đầu xu hướng tìm kiếm và mua sắm trong tuần</p>
+            <h1 className="text-xl font-black text-[#212121] dark:text-[#F8FAFC] tracking-tight">Sách được quan tâm</h1>
+            <p className="text-xs text-slate-550 dark:text-slate-400">Những tựa sách đang được độc giả quan tâm gần đây</p>
           </div>
         </div>
       </div>
@@ -94,10 +90,8 @@ export function TrendsPage() {
             onChange={(e) => setSortBy(e.target.value as any)}
             className="rounded-lg border border-[#E6E6E6] bg-white px-3 py-1.5 text-xs font-bold text-slate-700 outline-none transition focus:border-[#C2410C] focus:ring-1 focus:ring-[#C2410C] dark:border-slate-700 dark:bg-slate-955 dark:text-slate-100"
           >
-            <option value="trending">Trending</option>
+            <option value="trending">Được quan tâm</option>
             <option value="newest">Mới cập nhật</option>
-            <option value="price_asc">Giá tăng dần</option>
-            <option value="price_desc">Giá giảm dần</option>
           </select>
         </div>
       </div>
@@ -109,7 +103,7 @@ export function TrendsPage() {
             key={b.id} 
             book={b} 
             showTrendingBadge={true} 
-            showExclusiveBadge={b.price > 200000}
+            variant="library"
           />
         ))}
       </div>

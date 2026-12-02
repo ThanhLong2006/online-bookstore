@@ -48,16 +48,16 @@ function StatCard({ label, value, hint, type, tone }: {
   value: string
   hint: string
   type: 'book' | 'readers' | 'loans' | 'overdue'
-  tone: 'violet' | 'purple' | 'green' | 'orange'
+  tone: 'navy' | 'blue' | 'green' | 'orange'
 }) {
   const tones = {
-    violet: 'bg-violet-50 text-violet-600',
-    purple: 'bg-purple-50 text-purple-600',
+    navy: 'bg-blue-50 text-blue-700',
+    blue: 'bg-sky-50 text-sky-700',
     green: 'bg-emerald-50 text-emerald-600',
     orange: 'bg-orange-50 text-orange-600',
   }
   return (
-    <article className="rounded-2xl border border-[#efedf5] bg-white p-4 shadow-[0_3px_14px_rgba(29,23,56,0.035)] sm:p-5">
+    <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-[0_2px_8px_rgba(15,23,42,0.04)] sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-[11px] font-medium text-slate-500">{label}</h2>
         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${tones[tone]}`}>
@@ -82,6 +82,28 @@ export function AdminDashboardPage() {
     .filter((loan) => !loan.finePaid)
     .reduce((sum, loan) => sum + getLoanFine(loan, now), 0)
   const availableCopies = library.books.reduce((sum, book) => sum + book.availableCopies, 0)
+  const dueSoon = activeLoans
+    .filter((loan) => {
+      const remaining = Date.parse(loan.dueAt) - now
+      return remaining >= 0 && remaining <= 7 * 24 * 60 * 60 * 1000
+    })
+    .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt))
+    .slice(0, 5)
+  const monthlyLoans = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date(now)
+    date.setMonth(date.getMonth() - (5 - index), 1)
+    const month = date.getMonth()
+    const year = date.getFullYear()
+    const count = library.loans.filter((loan) => {
+      const borrowed = new Date(loan.borrowedAt)
+      return borrowed.getMonth() === month && borrowed.getFullYear() === year
+    }).length
+    return {
+      label: new Intl.DateTimeFormat('vi-VN', { month: 'short' }).format(date),
+      count,
+    }
+  })
+  const maxMonthlyLoans = Math.max(1, ...monthlyLoans.map((item) => item.count))
   const totalCopies = library.books.reduce((sum, book) => sum + book.totalCopies, 0)
   const categories = [...new Set(library.books.map((book) => book.category || 'Chưa phân loại'))]
     .map((name) => ({ name, count: library.books.filter((book) => (book.category || 'Chưa phân loại') === name).length }))
@@ -89,44 +111,20 @@ export function AdminDashboardPage() {
     .slice(0, 5)
   const maxCategoryCount = Math.max(1, ...categories.map((category) => category.count))
   const recentLoans = [...library.loans].sort((a, b) => Date.parse(b.borrowedAt) - Date.parse(a.borrowedAt)).slice(0, 5)
-  const week = Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(now - (6 - index) * 24 * 60 * 60 * 1000)
-    const start = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
-    const end = start + 24 * 60 * 60 * 1000
-    const borrowed = library.loans.filter((loan) => {
-      const time = Date.parse(loan.borrowedAt)
-      return time >= start && time < end
-    }).length
-    const returned = library.loans.filter((loan) => {
-      const time = loan.returnedAt ? Date.parse(loan.returnedAt) : 0
-      return time >= start && time < end
-    }).length
-    return { label: new Intl.DateTimeFormat('vi-VN', { weekday: 'short' }).format(date), borrowed, returned }
-  })
-  const maxActivity = Math.max(1, ...week.flatMap((day) => [day.borrowed, day.returned]))
   const hour = new Date().getHours()
   const greeting = hour < 12 ? 'Chào buổi sáng' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'
 
   return (
     <div className="space-y-5">
-      <section className="relative overflow-hidden rounded-2xl border border-[#eeebfb] bg-gradient-to-r from-[#f7f5ff] via-[#f9f8ff] to-[#f4f2ff] px-6 py-7 sm:px-9 sm:py-8">
-        <div className="relative z-10 max-w-xl">
-          <div className="text-[9px] font-bold uppercase tracking-[0.18em] text-violet-500">✦ Hôm nay, ngày mới nhiều cảm hứng</div>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-800 sm:text-[28px]">{greeting}, <span className="text-violet-600">{user?.name || 'bạn'}</span> <span className="text-amber-400">✦</span></h1>
-          <p className="mt-1 text-xs text-slate-500">Một ngày tuyệt vời để kết nối độc giả với những cuốn sách hay.</p>
-          <Link to="/admin/orders" className="mt-5 inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-[11px] font-semibold text-white shadow-md shadow-violet-200 transition hover:bg-violet-700">
-            Bắt đầu phiên làm việc <span aria-hidden="true">→</span>
-          </Link>
+      <section className="flex flex-wrap items-end justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-5 sm:px-6">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">Bảng điều hành thư viện</p>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">{greeting}, {user?.name || 'bạn'}</h1>
+          <p className="mt-1 text-sm text-slate-500">Theo dõi lưu thông sách, thẻ độc giả và các khoản phạt.</p>
         </div>
-        <div className="pointer-events-none absolute -right-2 bottom-0 hidden h-full w-[40%] items-end justify-center sm:flex" aria-hidden="true">
-          <div className="relative mb-7 flex -rotate-[10deg] items-end gap-2">
-            <div className="h-20 w-12 rounded-t-md bg-[#e89b92] shadow-md" />
-            <div className="h-28 w-14 -rotate-2 rounded-t-md bg-[#7465bd] shadow-md" />
-            <div className="h-24 w-14 rotate-[8deg] rounded-t-md bg-[#85ad9a] shadow-md" />
-            <span className="absolute -right-12 top-2 text-4xl text-[#96a889]">✧</span>
-          </div>
-          <div className="absolute -bottom-12 right-5 h-44 w-56 rounded-t-full border border-violet-200/70" />
-        </div>
+        <Link to="/admin/orders" className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700">
+          Tạo phiếu mượn <span aria-hidden="true">→</span>
+        </Link>
       </section>
 
       <div className="flex flex-wrap items-end justify-between gap-3 px-1">
@@ -138,10 +136,14 @@ export function AdminDashboardPage() {
       </div>
 
       <section aria-label="Thống kê thư viện" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Đầu sách" value={library.books.length.toLocaleString('vi-VN')} hint={`${totalCopies} bản trong kho`} type="book" tone="violet" />
-        <StatCard label="Độc giả" value={library.members.length.toLocaleString('vi-VN')} hint={`${library.members.filter((member) => member.status === 'active').length} thẻ đang hoạt động`} type="readers" tone="purple" />
-        <StatCard label="Đang lưu hành" value={activeLoans.length.toLocaleString('vi-VN')} hint={`${availableCopies} bản sẵn sàng`} type="loans" tone="green" />
-        <StatCard label="Cần chú ý" value={overdueLoans.length.toLocaleString('vi-VN')} hint={`${unpaidFineTotal.toLocaleString('vi-VN')} ₫ phí chưa thu`} type="overdue" tone="orange" />
+        <StatCard label="Tổng đầu sách" value={library.books.length.toLocaleString('vi-VN')} hint={`${totalCopies} bản sách`} type="book" tone="navy" />
+        <StatCard label="Tổng bản sách" value={totalCopies.toLocaleString('vi-VN')} hint={`${availableCopies} bản còn trong kho`} type="book" tone="blue" />
+        <StatCard label="Tổng độc giả" value={library.members.length.toLocaleString('vi-VN')} hint={`${library.members.filter((member) => member.status === 'active').length} thẻ hoạt động`} type="readers" tone="navy" />
+        <StatCard label="Đang được mượn" value={activeLoans.length.toLocaleString('vi-VN')} hint={`${dueSoon.length} phiếu sắp đến hạn`} type="loans" tone="green" />
+        <StatCard label="Sách còn trong kho" value={availableCopies.toLocaleString('vi-VN')} hint={`${totalCopies ? Math.round((availableCopies / totalCopies) * 100) : 0}% tổng bản sách`} type="book" tone="blue" />
+        <StatCard label="Sách quá hạn" value={overdueLoans.length.toLocaleString('vi-VN')} hint="Cần liên hệ độc giả" type="overdue" tone="orange" />
+        <StatCard label="Lượt mượn tháng này" value={library.loans.filter((loan) => new Date(loan.borrowedAt).getMonth() === new Date().getMonth()).length.toLocaleString('vi-VN')} hint="Cập nhật theo dữ liệu hiện tại" type="loans" tone="green" />
+        <StatCard label="Phí chưa thanh toán" value={`${unpaidFineTotal.toLocaleString('vi-VN')} ₫`} hint="Chưa thu" type="overdue" tone="orange" />
       </section>
 
       <section className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
@@ -154,17 +156,15 @@ export function AdminDashboardPage() {
             <span className="rounded-lg border border-[#efedf5] px-2.5 py-1.5 text-[10px] text-slate-500">7 ngày qua</span>
           </div>
           <div className="mt-5 flex items-center justify-end gap-3 text-[9px] text-slate-400">
-            <span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-violet-500" />Mượn sách</span>
-            <span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-violet-200" />Trả sách</span>
+            <span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-blue-600" />Lượt mượn</span>
           </div>
-          <div className="mt-3 grid grid-cols-7 gap-2">
-            {week.map((day) => (
-              <div key={day.label} className="flex flex-col items-center gap-2">
-                <div className="flex h-32 w-full items-end justify-center gap-1 border-b border-slate-100 px-1">
-                  <div title={`${day.borrowed} lượt mượn`} className="w-3 max-w-[35%] rounded-t bg-violet-500" style={{ height: `${Math.max(day.borrowed ? 8 : 0, (day.borrowed / maxActivity) * 100)}%` }} />
-                  <div title={`${day.returned} lượt trả`} className="w-3 max-w-[35%] rounded-t bg-violet-200" style={{ height: `${Math.max(day.returned ? 8 : 0, (day.returned / maxActivity) * 100)}%` }} />
+          <div className="mt-3 grid grid-cols-6 gap-2">
+            {monthlyLoans.map((month) => (
+              <div key={month.label} className="flex flex-col items-center gap-2">
+                <div className="flex h-32 w-full items-end justify-center border-b border-slate-100 px-2">
+                  <div title={`${month.count} lượt mượn`} className="w-full max-w-10 rounded-t-md bg-blue-600" style={{ height: `${Math.max(month.count ? 8 : 0, (month.count / maxMonthlyLoans) * 100)}%` }} />
                 </div>
-                <span className="text-[9px] font-medium text-slate-400">{day.label}</span>
+                <span className="text-[9px] font-medium text-slate-400">{month.label}</span>
               </div>
             ))}
           </div>
@@ -176,11 +176,11 @@ export function AdminDashboardPage() {
               <h2 className="text-sm font-bold text-slate-800">Danh mục sách</h2>
               <p className="mt-1 text-[10px] text-slate-400">Phân bố theo thể loại</p>
             </div>
-            <Link to="/admin/books" aria-label="Mở kho sách" className="rounded-lg border border-[#efedf5] px-2.5 py-1 text-slate-400 transition hover:text-violet-600">···</Link>
+            <Link to="/admin/books" aria-label="Mở kho sách" className="rounded-lg border border-[#efedf5] px-2.5 py-1 text-slate-400 transition hover:text-blue-600">···</Link>
           </div>
           <div className="mt-6 space-y-4">
             {categories.map((category, index) => {
-              const colors = ['bg-violet-500', 'bg-[#9988db]', 'bg-[#b8a8e8]', 'bg-[#decf8e]', 'bg-[#e7b6ac]']
+              const colors = ['bg-blue-600', 'bg-sky-500', 'bg-[#60a5fa]', 'bg-[#93c5fd]', 'bg-[#cbd5e1]']
               return (
                 <div key={category.name}>
                   <div className="mb-1.5 flex items-center justify-between gap-3 text-[10px]">
@@ -196,7 +196,7 @@ export function AdminDashboardPage() {
             {categories.length === 0 && <p className="py-5 text-center text-xs text-slate-400">Chưa có đầu sách trong kho.</p>}
           </div>
           <div className="mt-5 border-t border-slate-100 pt-4">
-            <Link to="/admin/books" className="text-[10px] font-semibold text-violet-600 hover:text-violet-700">Mở kho sách <span aria-hidden="true">→</span></Link>
+            <Link to="/admin/books" className="text-[10px] font-semibold text-blue-600 hover:text-blue-700">Mở kho sách <span aria-hidden="true">→</span></Link>
           </div>
         </article>
       </section>
@@ -209,7 +209,7 @@ export function AdminDashboardPage() {
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={() => exportLoanReport(library.loans)} className="rounded-lg border border-[#e9e6f0] px-3 py-2 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50">Xuất báo cáo</button>
-            <Link to="/admin/orders" className="rounded-lg bg-violet-600 px-3 py-2 text-[10px] font-semibold text-white transition hover:bg-violet-700">Tạo phiếu mượn</Link>
+            <Link to="/admin/orders" className="rounded-lg bg-blue-600 px-3 py-2 text-[10px] font-semibold text-white transition hover:bg-blue-700">Tạo phiếu mượn</Link>
           </div>
         </div>
         <div className="overflow-x-auto">

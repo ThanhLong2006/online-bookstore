@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { mockBooks } from '../services/api/mockData'
 import { BookCard } from '../components/books/BookCard'
-import { formatVND } from '../utils/format'
 
 const SHELVES_CONFIG: Record<string, { title: string; desc: string; icon: string; bg: string; border: string }> = {
   business: {
@@ -30,21 +29,21 @@ const SHELVES_CONFIG: Record<string, { title: string; desc: string; icon: string
 
 const SUB_TABS: Record<string, { id: string; name: string }[]> = {
   business: [
-    { id: '', name: 'Tất cả sản phẩm' },
+    { id: '', name: 'Tất cả sách' },
     { id: 'startup', name: 'Khởi nghiệp' },
     { id: 'leadership', name: 'Lãnh đạo' },
     { id: 'finance', name: 'Tài chính - Đầu tư' },
     { id: 'management', name: 'Quản lý vận hành' },
   ],
   tech: [
-    { id: '', name: 'Tất cả sản phẩm' },
+    { id: '', name: 'Tất cả sách' },
     { id: 'basic', name: 'Lập trình cơ bản' },
     { id: 'ai', name: 'AI & Machine Learning' },
     { id: 'architecture', name: 'Kiến trúc & Hệ thống' },
     { id: 'web3', name: 'Web3 & Blockchain' },
   ],
   fiction: [
-    { id: '', name: 'Tất cả sản phẩm' },
+    { id: '', name: 'Tất cả sách' },
     { id: 'novel', name: 'Tiểu thuyết' },
     { id: 'mystery', name: 'Trinh thám - Hình sự' },
     { id: 'classic', name: 'Văn học kinh điển' },
@@ -169,7 +168,7 @@ export function CollectionDetailPage() {
               </div>
               <div className="space-y-0.5">
                 <div className="line-clamp-1 text-[11px] font-extrabold text-slate-900 leading-tight">{b.title}</div>
-                <div className="text-[10px] text-[#C2410C] font-black">{formatVND(b.price)}</div>
+                <div className="text-[10px] text-slate-500">{b.author ?? 'Đang cập nhật'}</div>
               </div>
             </Link>
           ))}
@@ -204,12 +203,12 @@ export function CollectionDetailPage() {
       {/* 3. Grid of Main Books */}
       <section className="space-y-6">
         <div className="border-b border-[#E6E6E6] pb-3 dark:border-slate-800">
-          <h2 className="text-base font-extrabold uppercase tracking-wide text-slate-900 dark:text-[#F8FAFC]">Danh mục sản phẩm</h2>
+          <h2 className="text-base font-extrabold uppercase tracking-wide text-slate-900 dark:text-[#F8FAFC]">Danh mục sách</h2>
         </div>
         
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {displayedBooks.map((b) => (
-            <BookCard key={b.id} book={b} showExclusiveBadge={b.price > 220000} />
+            <BookCard key={b.id} book={b} variant="library" />
           ))}
         </div>
 
@@ -240,7 +239,7 @@ export function CollectionDetailPage() {
         <div className="p-4">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {recommendations.map((b) => (
-              <BookCard key={`rec-${b.id}`} book={b} />
+              <BookCard key={`rec-${b.id}`} book={b} variant="library" />
             ))}
           </div>
         </div>

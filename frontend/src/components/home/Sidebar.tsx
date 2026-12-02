@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import type { Book } from '../../types/book'
-import { formatVND } from '../../utils/format'
 
 const RANK_COLORS = [
   'from-[#1A365D] to-[#2B6CB0]',
@@ -34,7 +33,7 @@ export function HomeSidebar({
                 </div>
                 <div className="mt-0.5 flex items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
                   <span className="truncate">{b.author ?? '—'}</span>
-                  <span className="font-extrabold shrink-0 text-[#1A365D] dark:text-blue-400">{formatVND(b.price)}</span>
+                  {typeof b.rating === 'number' && <span className="shrink-0 font-semibold text-amber-600">★ {b.rating.toFixed(1)}</span>}
                 </div>
               </div>
             </Link>
