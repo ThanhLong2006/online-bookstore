@@ -30,7 +30,7 @@ export function PolicyPage() {
         style={{ background: 'linear-gradient(135deg, #1A365D 0%, #2B6CB0 100%)' }}>
         <div className="absolute right-0 top-0 -mr-16 -mt-16 h-48 w-48 rounded-full bg-white/10 blur-3xl pointer-events-none" />
         <div className="text-4xl mb-3">🛡️</div>
-        <h1 className="text-3xl font-black uppercase tracking-tight mb-2">Chính sách & Bảo mật SachStore</h1>
+        <h1 className="text-3xl font-black uppercase tracking-tight mb-2">Chính sách & Bảo mật Tri thức</h1>
         <p className="text-amber-350 text-xs sm:text-sm font-semibold">Cập nhật lần cuối: 12/06/2026 • Đảm bảo quyền lợi khách hàng 100%</p>
       </div>
 
@@ -41,12 +41,12 @@ export function PolicyPage() {
         </h2>
         <div className="space-y-4 text-sm sm:text-base text-slate-650 dark:text-slate-300 leading-relaxed">
           <p>
-            Tất cả các sản phẩm sách được bán tại <strong>SachStore</strong> đều là sách in chính hãng 100%, có bản quyền đầy đủ từ các Nhà xuất bản uy tín trong và ngoài nước (NXB Trẻ, Kim Đồng, Nhã Nam, Đông A, Alphabooks, HarperCollins, Oxford,...).
+            Tất cả các sản phẩm sách được bán tại <strong>Tri thức</strong> đều là sách in chính hãng 100%, có bản quyền đầy đủ từ các Nhà xuất bản uy tín trong và ngoài nước (NXB Trẻ, Kim Đồng, Nhã Nam, Đông A, Alphabooks, HarperCollins, Oxford,...).
           </p>
           <div className="p-4 rounded-xl bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/20 space-y-2">
             <h4 className="font-extrabold text-blue-900 dark:text-blue-300 text-sm">Chính sách đền bù 1000% (Gấp 10 lần giá trị):</h4>
             <p className="text-xs sm:text-sm text-blue-800 dark:text-blue-400">
-              Nếu quý khách phát hiện bất kỳ cuốn sách nào mua tại SachStore là sách lậu, sách nhái hoặc sách không có bản quyền hợp pháp, chúng tôi cam kết hoàn tiền gấp 10 lần giá trị đơn hàng ngay lập tức mà không cần thủ tục rườm rà.
+              Nếu quý khách phát hiện bất kỳ cuốn sách nào mua tại Tri thức là sách lậu, sách nhái hoặc sách không có bản quyền hợp pháp, chúng tôi cam kết hoàn tiền gấp 10 lần giá trị đơn hàng ngay lập tức mà không cần thủ tục rườm rà.
             </p>
           </div>
           <p className="text-xs sm:text-sm text-slate-500">
@@ -62,7 +62,7 @@ export function PolicyPage() {
         </h2>
         <div className="space-y-4 text-sm sm:text-base text-slate-650 dark:text-slate-300 leading-relaxed">
           <p>
-            SachStore hợp tác với các đơn vị vận chuyển hàng đầu để mang sách đến tay bạn trong tình trạng hoàn hảo nhất và tốc độ nhanh nhất có thể.
+            Tri thức hợp tác với các đơn vị vận chuyển hàng đầu để mang sách đến tay bạn trong tình trạng hoàn hảo nhất và tốc độ nhanh nhất có thể.
           </p>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="p-4 rounded-xl bg-orange-50/50 dark:bg-orange-900/10 border border-orange-100 dark:border-orange-900/20">
@@ -91,7 +91,7 @@ export function PolicyPage() {
         </h2>
         <div className="space-y-4 text-sm sm:text-base text-slate-650 dark:text-slate-300 leading-relaxed">
           <p>
-            SachStore cam kết mang lại trải nghiệm thanh toán tiện lợi và an toàn tuyệt đối. Chúng tôi không bao giờ lưu trữ thông tin thẻ tín dụng của bạn trên máy chủ của mình.
+            Tri thức cam kết mang lại trải nghiệm thanh toán tiện lợi và an toàn tuyệt đối. Chúng tôi không bao giờ lưu trữ thông tin thẻ tín dụng của bạn trên máy chủ của mình.
           </p>
           <div className="p-4 rounded-xl bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/20 space-y-2.5">
             <h4 className="font-extrabold text-blue-950 dark:text-blue-300 text-sm">Cổng thanh toán tích hợp chuẩn PCI-DSS:</h4>
@@ -135,7 +135,7 @@ export function PolicyPage() {
         </h2>
         <div className="space-y-4 text-sm text-slate-650 dark:text-slate-300 leading-relaxed">
           <p><strong className="text-slate-900 dark:text-white">1. Thu thập thông tin:</strong> Chúng tôi chỉ thu thập các thông tin cơ bản phục vụ giao nhận đơn hàng (Họ tên, số điện thoại, email, địa chỉ giao hàng) khi khách hàng tự đặt hàng.</p>
-          <p><strong className="text-slate-900 dark:text-white">2. Cam kết bảo mật:</strong> SachStore cam kết không bán, không chuyển nhượng hoặc chia sẻ thông tin cá nhân của khách hàng cho bất kỳ bên thứ ba nào ngoài đơn vị vận chuyển chịu trách nhiệm giao đơn hàng của bạn.</p>
+          <p><strong className="text-slate-900 dark:text-white">2. Cam kết bảo mật:</strong> Tri thức cam kết không bán, không chuyển nhượng hoặc chia sẻ thông tin cá nhân của khách hàng cho bất kỳ bên thứ ba nào ngoài đơn vị vận chuyển chịu trách nhiệm giao đơn hàng của bạn.</p>
           <p><strong className="text-slate-900 dark:text-white">3. Quyền hạn của khách hàng:</strong> Quý khách có quyền yêu cầu chỉnh sửa, cập nhật hoặc xóa vĩnh viễn thông tin tài khoản cá nhân của mình ra khỏi hệ thống bất cứ lúc nào.</p>
         </div>
       </section>
@@ -146,10 +146,10 @@ export function PolicyPage() {
           📄 Điều khoản sử dụng dịch vụ
         </h2>
         <div className="space-y-4 text-sm text-slate-650 dark:text-slate-300 leading-relaxed">
-          <p>Khi mua sắm và sử dụng dịch vụ tại SachStore, quý khách đồng ý tuân thủ các quy định sau:</p>
+          <p>Khi mua sắm và sử dụng dịch vụ tại Tri thức, quý khách đồng ý tuân thủ các quy định sau:</p>
           <p><strong className="text-slate-900 dark:text-white">1. Tài khoản thành viên:</strong> Quý khách có trách nhiệm tự bảo mật thông tin tài khoản đăng nhập của mình và chịu mọi trách nhiệm liên quan đến các giao dịch được thực hiện qua tài khoản đó.</p>
           <p><strong className="text-slate-900 dark:text-white">2. Thông tin sản phẩm:</strong> Chúng tôi nỗ lực cung cấp thông tin hình ảnh, giá cả chính xác nhất. Trường hợp hiếm hoi xảy ra lỗi hiển thị giá sai lệch lớn so với thực tế, chúng tôi bảo lưu quyền hủy đơn hàng và hoàn tiền 100% cho quý khách.</p>
-          <p><strong className="text-slate-900 dark:text-white">3. Bản quyền nội dung:</strong> Toàn bộ hình ảnh, mô tả sản phẩm, và thiết kế trên hệ thống đều thuộc quyền sở hữu trí tuệ của SachStore, mọi hành vi sao chép không được cho phép đều vi phạm pháp luật.</p>
+          <p><strong className="text-slate-900 dark:text-white">3. Bản quyền nội dung:</strong> Toàn bộ hình ảnh, mô tả sản phẩm, và thiết kế trên hệ thống đều thuộc quyền sở hữu trí tuệ của Tri thức, mọi hành vi sao chép không được cho phép đều vi phạm pháp luật.</p>
         </div>
       </section>
     </div>

@@ -172,7 +172,7 @@ export function BooksPage() {
         <div className="relative max-w-3xl">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#cad7c7] bg-white/70 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.17em] text-[#45634d] sm:text-xs dark:border-slate-700 dark:bg-slate-800/70 dark:text-emerald-200">
             <span className="h-1.5 w-1.5 rounded-full bg-[#608568]" />
-            Thư viện sách SachStore
+            Thư viện sách Tri thức
           </div>
           <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-[#29382f] sm:text-4xl lg:text-5xl dark:text-white">
             Mỗi cuốn sách,<br className="hidden sm:block" /> một hành trình mới.

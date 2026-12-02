@@ -88,7 +88,6 @@ export function HomePage() {
   const [summarizingId, setSummarizingId] = useState<string | number | null>(null)
   const assistantRef = useRef<HTMLElement | null>(null)
   const searchInputRef = useRef<HTMLInputElement | null>(null)
-  const heroBooks = books.slice(0, 5)
 
   async function sendQuestion(prompt: string, book?: Book) {
     const question = prompt.trim()
@@ -151,57 +150,31 @@ export function HomePage() {
 
   return (
     <div className="space-y-12 pb-8">
-      <section className="relative isolate overflow-hidden rounded-[24px] border border-[#d7e8e1] bg-[#effaf6] px-5 py-7 sm:px-8 sm:py-9 lg:px-12 lg:py-10">
-        <div className="absolute -right-20 -top-24 -z-10 h-80 w-80 rounded-full bg-[#d9f0e9] blur-3xl" />
-        <div className="absolute -bottom-28 left-1/3 -z-10 h-72 w-72 rounded-full bg-white/80 blur-3xl" />
-        <div className="grid items-center gap-8 lg:grid-cols-[1fr_0.78fr]">
-          <div className="max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#c8e5dc] bg-white/75 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-[#16776e] sm:text-xs">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#21a092]" />
-              Không gian dành cho người yêu sách
-            </div>
-            <h1 className="font-serif text-4xl font-semibold leading-[1.13] tracking-tight text-[#173c3b] sm:text-5xl lg:text-[54px]">
-              Tìm một cuốn sách.<br />
-              <span className="italic text-[#16887e]">Mở ra thế giới mới.</span>
-            </h1>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-[#526c68] sm:text-base">
-              Khám phá kệ sách trực tuyến, tìm theo chủ đề và trò chuyện cùng người bạn đồng hành AI để chọn cuốn sách phù hợp với bạn.
-            </p>
+      <section aria-label="Banner Tri thức" className="overflow-hidden rounded-[24px] border border-[#d7e8e1] bg-[#effaf6] shadow-sm">
+        <Link to="/books" aria-label="Khám phá danh mục sách Tri thức">
+          <img
+            src="/tri-thuc-banner.png"
+            alt="Tri thức - không gian học tập, đọc sách và khám phá dành cho mọi độc giả."
+            width={1152}
+            height={768}
+            className="block h-auto w-full"
+          />
+        </Link>
+      </section>
 
-            <form onSubmit={submitSearch} className="mt-6 flex max-w-xl items-center gap-2 rounded-xl border border-[#d5e6e1] bg-white p-1.5 shadow-[0_8px_24px_rgba(43,90,78,0.08)]">
-              <svg viewBox="0 0 24 24" className="ml-2 h-5 w-5 shrink-0 text-[#63817b]" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="7" /><path d="m16 16 4 4" /></svg>
-              <input ref={searchInputRef} value={searchText} onChange={(event) => { setSearchText(event.target.value); setActiveCategory('') }} aria-label="Tìm trong danh mục sách" placeholder="Tìm tên sách, tác giả hoặc chủ đề..." className="min-w-0 flex-1 bg-transparent px-1 py-2 text-xs text-stone-800 outline-none placeholder:text-stone-400 sm:text-sm" />
-              <button type="submit" className="shrink-0 rounded-lg bg-[#087f78] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#066a65] sm:px-5 sm:text-sm">Tìm sách</button>
-            </form>
-
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-[11px] text-[#718680]">Tìm nhanh:</span>
-              {categories.slice(1, 5).map((category) => (
-                <button key={category.label} type="button" onClick={() => selectCategory(category)} className="rounded-full border border-[#cfe3dc] bg-white/75 px-3 py-1.5 text-[10px] font-medium text-[#47645e] transition hover:border-[#80b7a9] hover:bg-white sm:text-[11px]">
-                  {category.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="relative mx-auto hidden h-[270px] w-full max-w-[430px] items-center justify-center lg:flex">
-            <div className="absolute inset-3 rounded-[22px] bg-[#d5e9e1]" />
-            <div className="absolute inset-x-7 bottom-9 h-4 rounded-full bg-[#77968b]/25 blur-md" />
-            <div className="relative z-10 flex h-[220px] w-[90%] items-end justify-center gap-2 overflow-hidden rounded-t-[18px] border-b-[10px] border-[#8d7256] bg-[#b49a7b] px-5 pb-3 shadow-xl">
-              {heroBooks.map((book, index) => (
-                <div key={book.id} className="flex h-[150px] w-[17%] items-center justify-center rounded-sm bg-[#f5f1e8] p-1 shadow-md" style={{ transform: `rotate(${index % 2 ? 2 : -2}deg)` }}>
-                  {book.coverUrl
-                    ? <img src={book.coverUrl} alt="" className="h-full w-full object-cover" />
-                    : <div className="flex h-full w-full items-center justify-center bg-[#e8eee8] px-1 text-center font-serif text-[9px] font-bold text-[#385643]">{book.title}</div>}
-                </div>
-              ))}
-              <div className="absolute inset-x-0 bottom-0 h-3 bg-[#8d7256]" />
-            </div>
-            <div className="absolute right-0 top-2 z-20 rounded-xl border border-white/80 bg-white/90 px-4 py-3 shadow-lg backdrop-blur">
-              <div className="font-serif text-sm italic text-[#28524b]">“Đọc để đi xa hơn”</div>
-              <div className="mt-1 text-[9px] uppercase tracking-[0.16em] text-[#80958e]">Góc đọc của bạn</div>
-            </div>
-          </div>
+      <section aria-label="Tìm kiếm sách nhanh" className="rounded-2xl border border-[#dfe8e3] bg-white p-4 shadow-[0_8px_24px_rgba(47,54,42,0.04)] sm:p-5">
+        <form onSubmit={submitSearch} className="mx-auto flex max-w-3xl items-center gap-2 rounded-xl border border-[#d5e6e1] bg-[#fafcfb] p-1.5">
+          <svg viewBox="0 0 24 24" className="ml-2 h-5 w-5 shrink-0 text-[#63817b]" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="7" /><path d="m16 16 4 4" /></svg>
+          <input ref={searchInputRef} value={searchText} onChange={(event) => { setSearchText(event.target.value); setActiveCategory('') }} aria-label="Tìm trong danh mục sách" placeholder="Tìm tên sách, tác giả hoặc chủ đề..." className="min-w-0 flex-1 bg-transparent px-1 py-2 text-xs text-stone-800 outline-none placeholder:text-stone-400 sm:text-sm" />
+          <button type="submit" className="shrink-0 rounded-lg bg-[#087f78] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#066a65] sm:px-5 sm:text-sm">Tìm sách</button>
+        </form>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <span className="mr-1 text-[11px] text-[#718680]">Tìm nhanh:</span>
+          {categories.slice(1, 5).map((category) => (
+            <button key={category.label} type="button" onClick={() => selectCategory(category)} className="rounded-full border border-[#cfe3dc] bg-white px-3 py-1.5 text-[10px] font-medium text-[#47645e] transition hover:border-[#80b7a9] hover:bg-[#f2f8f5] sm:text-[11px]">
+              {category.label}
+            </button>
+          ))}
         </div>
       </section>
 

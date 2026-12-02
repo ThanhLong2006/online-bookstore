@@ -8,7 +8,7 @@ const NEWS_CATEGORIES = [
   { id: 'Sự kiện', name: 'Sự kiện nổi bật' },
   { id: 'Sách mới', name: 'Giới thiệu sách mới' },
   { id: 'Cộng đồng', name: 'Hoạt động cộng đồng' },
-  { id: 'Tin nội bộ', name: 'Tin nội bộ SachStore' },
+  { id: 'Tin nội bộ', name: 'Tin nội bộ Tri thức' },
   { id: 'Cẩm nang', name: 'Cẩm nang độc giả' },
 ]
 
@@ -109,7 +109,7 @@ export function NewsPage() {
         <div className="relative z-10 space-y-2.5 px-6">
           <h1 className="text-2.5xl font-black tracking-tight sm:text-4xl uppercase">Tin tức & Sự kiện</h1>
           <p className="text-xs sm:text-sm text-slate-300 font-medium max-w-xl mx-auto leading-relaxed">
-            Kết nối tri thức – Đồng hành cùng văn hóa đọc. Theo dõi các hoạt động cộng đồng, sự kiện ký tặng và cẩm nang bổ ích tại SachStore.
+            Kết nối tri thức – Đồng hành cùng văn hóa đọc. Theo dõi các hoạt động cộng đồng, sự kiện ký tặng và cẩm nang bổ ích tại Tri thức.
           </p>
         </div>
       </div>

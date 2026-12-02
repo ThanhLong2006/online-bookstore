@@ -113,14 +113,9 @@ export function AdminLayout() {
 
       <aside className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-slate-200 bg-white transition-all duration-200 lg:static lg:translate-x-0 ${sidebarCollapsed ? 'lg:w-[82px]' : 'lg:w-[250px]'} w-[250px] ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <Link to="/admin" className={`flex h-[72px] shrink-0 items-center gap-3 border-b border-slate-100 ${sidebarCollapsed ? 'lg:justify-center lg:px-0' : 'px-5'}`}>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1d4ed8] text-white shadow-sm shadow-blue-200">
-            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22.5v-17Z" />
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M8 7h8m-8 4h8" />
-            </svg>
-          </span>
+          <img src="/library-ai-logo.png" alt="" className="h-12 w-12 shrink-0 object-contain" />
           <span className={`min-w-0 ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
-            <span className="block text-[15px] font-extrabold tracking-tight text-slate-900">SachStore</span>
+            <span className="block text-[15px] font-extrabold tracking-tight text-slate-900">Tri thức</span>
             <span className="mt-0.5 block text-[9px] font-semibold tracking-[0.18em] text-slate-400">THƯ VIỆN SỐ</span>
           </span>
         </Link>

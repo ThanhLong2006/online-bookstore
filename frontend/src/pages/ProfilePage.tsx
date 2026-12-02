@@ -402,7 +402,7 @@ export function ProfilePage() {
         <div className="text-xs text-stone-600 dark:text-slate-400 space-y-2.5 leading-relaxed pt-1">
           <div className="flex justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
             <span>Hệ thống bán sách:</span>
-            <span className="font-bold text-[#1A365D] dark:text-blue-400">SachStore Online</span>
+            <span className="font-bold text-[#1A365D] dark:text-blue-400">Tri thức Online</span>
           </div>
           <div className="flex justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
             <span>Phiên bản:</span>
@@ -414,7 +414,7 @@ export function ProfilePage() {
           </div>
           <div className="flex justify-between">
             <span>Nhà phát triển:</span>
-            <span className="font-semibold text-amber-800 dark:text-amber-500">SachStore Team</span>
+            <span className="font-semibold text-amber-800 dark:text-amber-500">Đội ngũ Tri thức</span>
           </div>
         </div>
       </div>

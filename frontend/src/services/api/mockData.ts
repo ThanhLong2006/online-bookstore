@@ -715,7 +715,7 @@ export const mockNews: NewsItem[] = [
     excerpt:
       'Cập nhật lịch xử lý đơn và thời gian giao hàng trong dịp lễ để bạn chủ động đặt hàng.',
     content:
-      'Để đảm bảo trải nghiệm mua sắm tốt nhất trong dịp lễ, SachStore xin thông báo lịch xử lý đơn hàng như sau: các đơn đặt trước 16:00 sẽ được xác nhận trong ngày; các đơn đặt sau 16:00 sẽ chuyển sang ngày làm việc tiếp theo. Thời gian giao hàng dự kiến có thể dao động 1–2 ngày tuỳ khu vực và đối tác vận chuyển.\n\nChúng tôi khuyến khích bạn đặt sớm các sản phẩm yêu thích để tránh tình trạng hết hàng. Trong thời gian cao điểm, hệ thống vẫn ghi nhận đơn bình thường và sẽ cập nhật trạng thái chi tiết tại mục theo dõi đơn (demo UI). Nếu cần hỗ trợ, bạn có thể liên hệ qua email hỗ trợ hoặc kênh mạng xã hội.',
+      'Để đảm bảo trải nghiệm mua sắm tốt nhất trong dịp lễ, Tri thức xin thông báo lịch xử lý đơn hàng như sau: các đơn đặt trước 16:00 sẽ được xác nhận trong ngày; các đơn đặt sau 16:00 sẽ chuyển sang ngày làm việc tiếp theo. Thời gian giao hàng dự kiến có thể dao động 1–2 ngày tuỳ khu vực và đối tác vận chuyển.\n\nChúng tôi khuyến khích bạn đặt sớm các sản phẩm yêu thích để tránh tình trạng hết hàng. Trong thời gian cao điểm, hệ thống vẫn ghi nhận đơn bình thường và sẽ cập nhật trạng thái chi tiết tại mục theo dõi đơn (demo UI). Nếu cần hỗ trợ, bạn có thể liên hệ qua email hỗ trợ hoặc kênh mạng xã hội.',
   },
   {
     id: 'top-self-help',
@@ -739,34 +739,34 @@ export const mockNews: NewsItem[] = [
     excerpt:
       'Chương trình ưu đãi dành cho hội viên giúp bạn mua sách tiết kiệm hơn.',
     content:
-      'SachStore triển khai ưu đãi hội viên giảm thêm 5% trên tổng đơn (demo UI). Ưu đãi áp dụng cho nhiều nhóm sách, đặc biệt là sách kỹ năng và công nghệ. Bạn có thể kết hợp với các chương trình giảm giá sẵn có trên từng sản phẩm để tối ưu chi phí.\n\nLưu ý: đây là tính năng mô phỏng cho frontend — phần áp dụng ưu đãi và điều kiện sẽ tuỳ theo backend thực tế. Trong giai đoạn demo, bạn có thể trải nghiệm giao diện hiển thị thông tin ưu đãi và luồng thanh toán/hoá đơn.',
+      'Tri thức triển khai ưu đãi hội viên giảm thêm 5% trên tổng đơn (demo UI). Ưu đãi áp dụng cho nhiều nhóm sách, đặc biệt là sách kỹ năng và công nghệ. Bạn có thể kết hợp với các chương trình giảm giá sẵn có trên từng sản phẩm để tối ưu chi phí.\n\nLưu ý: đây là tính năng mô phỏng cho frontend — phần áp dụng ưu đãi và điều kiện sẽ tuỳ theo backend thực tế. Trong giai đoạn demo, bạn có thể trải nghiệm giao diện hiển thị thông tin ưu đãi và luồng thanh toán/hoá đơn.',
   },
   {
     id: 'opening-danang',
-    title: 'Khai trương Chi nhánh thứ 10 của SachStore tại Đà Nẵng',
+    title: 'Khai trương Chi nhánh thứ 10 của Tri thức tại Đà Nẵng',
     date: '10/06/2026',
     tag: 'Khai trương',
     coverUrl: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80',
-    excerpt: 'SachStore chính thức mở cửa chi nhánh mới tại Đà Nẵng với không gian đọc sách hiện đại cùng hàng ngàn quà tặng hấp dẫn.',
-    content: 'Đánh dấu cột mốc quan trọng trong hành trình phát triển, SachStore xin vui mừng thông báo khai trương chi nhánh thứ 10 tại trung tâm thành phố Đà Nẵng vào ngày 10/06/2026. Chi nhánh mới mang đến trải nghiệm độc đáo với thiết kế không gian mở, khu vực đọc sách miễn phí rộng rãi, tích hợp quán cà phê sách yên tĩnh.\n\nTrong tuần lễ khai trương từ 10/06 đến 17/06, quý khách ghé thăm sẽ được giảm giá trực tiếp 20% cho tất cả các đầu sách và cơ hội tham gia bốc thăm trúng thưởng các bộ quà tặng độc quyền của SachStore. Rất mong được đón tiếp độc giả!',
+    excerpt: 'Tri thức chính thức mở cửa chi nhánh mới tại Đà Nẵng với không gian đọc sách hiện đại cùng hàng ngàn quà tặng hấp dẫn.',
+    content: 'Đánh dấu cột mốc quan trọng trong hành trình phát triển, Tri thức xin vui mừng thông báo khai trương chi nhánh thứ 10 tại trung tâm thành phố Đà Nẵng vào ngày 10/06/2026. Chi nhánh mới mang đến trải nghiệm độc đáo với thiết kế không gian mở, khu vực đọc sách miễn phí rộng rãi, tích hợp quán cà phê sách yên tĩnh.\n\nTrong tuần lễ khai trương từ 10/06 đến 17/06, quý khách ghé thăm sẽ được giảm giá trực tiếp 20% cho tất cả các đầu sách và cơ hội tham gia bốc thăm trúng thưởng các bộ quà tặng độc quyền của Tri thức. Rất mong được đón tiếp độc giả!',
   },
   {
     id: 'author-signing',
-    title: 'Sự kiện Giao lưu & Ký tặng sách cùng tác giả Nguyễn Nhật Ánh tại SachStore',
+    title: 'Sự kiện Giao lưu & Ký tặng sách cùng tác giả Nguyễn Nhật Ánh tại Tri thức',
     date: '08/06/2026',
     tag: 'Sự kiện',
     coverUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80',
     excerpt: 'Độc giả sẽ có cơ hội giao lưu trực tiếp và nhận chữ ký lưu niệm từ nhà văn Nguyễn Nhật Ánh tại phòng sự kiện chính.',
-    content: 'SachStore trân trọng kính mời quý độc giả tham gia buổi sự kiện giao lưu đặc biệt với nhà văn Nguyễn Nhật Ánh nhân dịp ra mắt tác phẩm mới nhất. Chương trình sẽ diễn ra vào lúc 9h00 ngày Chủ Nhật (14/06/2026) tại sảnh sự kiện tầng 2 chi nhánh SachStore Quận 1.\n\nTại buổi giao lưu, nhà văn sẽ chia sẻ về nguồn cảm hứng sáng tác, trả lời các câu hỏi từ bạn đọc và tiến hành ký tặng sách lưu niệm. Để đảm bảo chương trình diễn ra thuận lợi, quý khách vui lòng đăng ký nhận vé mời miễn phí trước qua website hoặc Fanpage của chúng tôi.',
+    content: 'Tri thức trân trọng kính mời quý độc giả tham gia buổi sự kiện giao lưu đặc biệt với nhà văn Nguyễn Nhật Ánh nhân dịp ra mắt tác phẩm mới nhất. Chương trình sẽ diễn ra vào lúc 9h00 ngày Chủ Nhật (14/06/2026) tại sảnh sự kiện tầng 2 chi nhánh Tri thức Quận 1.\n\nTại buổi giao lưu, nhà văn sẽ chia sẻ về nguồn cảm hứng sáng tác, trả lời các câu hỏi từ bạn đọc và tiến hành ký tặng sách lưu niệm. Để đảm bảo chương trình diễn ra thuận lợi, quý khách vui lòng đăng ký nhận vé mời miễn phí trước qua website hoặc Fanpage của chúng tôi.',
   },
   {
     id: 'book-fair',
-    title: 'SachStore đồng hành cùng Ngày hội Sách Việt Nam 2026',
+    title: 'Tri thức đồng hành cùng Ngày hội Sách Việt Nam 2026',
     date: '05/06/2026',
     tag: 'Sự kiện',
     coverUrl: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=800&q=80',
     excerpt: 'Chúng tôi tự hào là đơn vị đồng hành chính mang đến hàng ngàn ưu đãi đặc biệt tại hội sách quốc gia.',
-    content: 'Nhằm tôn vinh giá trị của sách và văn hóa đọc, SachStore sẽ tham gia gian hàng chính tại Ngày hội Sách Việt Nam 2026 diễn ra tại Công viên Thống Nhất. Gian hàng của chúng tôi quy tụ hơn 5.000 đầu sách đa dạng thể loại cùng các hoạt động mini-game tương tác hấp dẫn cho trẻ em.\n\nKhi ghé thăm gian hàng SachStore, độc giả sẽ nhận được ưu đãi đồng giá từ 19k - 49k cho các đầu sách tuyển chọn, cùng chương trình đổi sách cũ lấy sách mới vô cùng ý nghĩa. Hãy cùng gia đình đến trải nghiệm hội sách cuối tuần này nhé!',
+    content: 'Nhằm tôn vinh giá trị của sách và văn hóa đọc, Tri thức sẽ tham gia gian hàng chính tại Ngày hội Sách Việt Nam 2026 diễn ra tại Công viên Thống Nhất. Gian hàng của chúng tôi quy tụ hơn 5.000 đầu sách đa dạng thể loại cùng các hoạt động mini-game tương tác hấp dẫn cho trẻ em.\n\nKhi ghé thăm gian hàng Tri thức, độc giả sẽ nhận được ưu đãi đồng giá từ 19k - 49k cho các đầu sách tuyển chọn, cùng chương trình đổi sách cũ lấy sách mới vô cùng ý nghĩa. Hãy cùng gia đình đến trải nghiệm hội sách cuối tuần này nhé!',
   },
   {
     id: 'community-donation',
@@ -774,17 +774,17 @@ export const mockNews: NewsItem[] = [
     date: '01/06/2026',
     tag: 'Cộng đồng',
     coverUrl: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=800&q=80',
-    excerpt: 'SachStore cùng các mạnh thường quân hoàn thành trao tặng 5 tủ sách thư viện cho trường học vùng cao.',
-    content: 'Nằm trong chuỗi hoạt động vì cộng đồng năm 2026, dự án "Tủ sách yêu thương" của SachStore đã hoàn thành chuyến đi trao tặng sách tại các điểm trường tiểu học khó khăn tại tỉnh Hà Giang. Chúng tôi đã vận chuyển và lắp đặt thành công 5 tủ sách thư viện với tổng số hơn 2.500 cuốn sách giáo khoa, sách tranh thiếu nhi và truyện giáo dục.\n\nSachStore xin gửi lời cảm ơn chân thành sâu sắc đến tất cả các độc giả và mạnh thường quân đã chung tay quyên góp sách cũ cũng như ủng hộ hiện kim trong suốt 2 tháng qua. Những trang sách mới sẽ thắp sáng thêm ước mơ tri thức cho các em nhỏ vùng cao.',
+    excerpt: 'Tri thức cùng các mạnh thường quân hoàn thành trao tặng 5 tủ sách thư viện cho trường học vùng cao.',
+    content: 'Nằm trong chuỗi hoạt động vì cộng đồng năm 2026, dự án "Tủ sách yêu thương" của Tri thức đã hoàn thành chuyến đi trao tặng sách tại các điểm trường tiểu học khó khăn tại tỉnh Hà Giang. Chúng tôi đã vận chuyển và lắp đặt thành công 5 tủ sách thư viện với tổng số hơn 2.500 cuốn sách giáo khoa, sách tranh thiếu nhi và truyện giáo dục.\n\nTri thức xin gửi lời cảm ơn chân thành sâu sắc đến tất cả các độc giả và mạnh thường quân đã chung tay quyên góp sách cũ cũng như ủng hộ hiện kim trong suốt 2 tháng qua. Những trang sách mới sẽ thắp sáng thêm ước mơ tri thức cho các em nhỏ vùng cao.',
   },
   {
     id: 'brand-anniversary',
-    title: 'SachStore kỷ niệm 5 năm thành lập và công bố sứ mệnh mới',
+    title: 'Tri thức kỷ niệm 5 năm thành lập và công bố sứ mệnh mới',
     date: '28/05/2026',
     tag: 'Tin nội bộ',
     coverUrl: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=800&q=80',
     excerpt: 'Chặng đường 5 năm đồng hành cùng tri thức Việt và định hướng phát triển bền vững trong tương lai.',
-    content: 'Thành lập từ năm 2021, SachStore đã trải qua chặng đường 5 năm đầy ý nghĩa với sứ mệnh mang tri thức đến gần hơn với mọi người. Nhân dịp kỷ niệm sinh nhật lần thứ 5, ban lãnh đạo công ty đã tổ chức buổi gặp mặt tri ân tập thể nhân viên và công bố chiến lược chuyển đổi xanh, hướng đến sử dụng vật liệu bao bì thân thiện môi trường trong đóng gói vận chuyển đơn hàng online kể từ quý III/2026.\n\nSachStore xin cam kết tiếp tục nỗ lực cải thiện chất lượng dịch vụ, mang lại những cuốn sách chính hãng chất lượng cao nhất đến tay quý độc giả.',
+    content: 'Thành lập từ năm 2021, Tri thức đã trải qua chặng đường 5 năm đầy ý nghĩa với sứ mệnh mang tri thức đến gần hơn với mọi người. Nhân dịp kỷ niệm sinh nhật lần thứ 5, ban lãnh đạo công ty đã tổ chức buổi gặp mặt tri ân tập thể nhân viên và công bố chiến lược chuyển đổi xanh, hướng đến sử dụng vật liệu bao bì thân thiện môi trường trong đóng gói vận chuyển đơn hàng online kể từ quý III/2026.\n\nTri thức xin cam kết tiếp tục nỗ lực cải thiện chất lượng dịch vụ, mang lại những cuốn sách chính hãng chất lượng cao nhất đến tay quý độc giả.',
   },
   {
     id: 'reading-skills',
@@ -793,7 +793,7 @@ export const mockNews: NewsItem[] = [
     tag: 'Cẩm nang',
     coverUrl: 'https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=800&q=80',
     excerpt: 'Làm thế nào để ghi nhớ 90% nội dung cuốn sách và áp dụng vào cuộc sống thực tế một cách tự nhiên.',
-    content: 'Đọc sách rất tốt, nhưng đọc làm sao để tiếp thu tối đa lượng kiến thức lại là một kỹ năng cần rèn luyện. Trong bài viết cẩm nang tuần này, SachStore xin chia sẻ 5 phương pháp đọc sách khoa học được khuyên dùng bởi các chuyên gia học thuật:\n\n1. Xác định rõ mục tiêu trước khi đọc.\n2. Áp dụng kỹ thuật SQ3R (Survey, Question, Read, Recite, Review).\n3. Ghi chép chủ động (Active Note-taking) bằng sơ đồ tư duy.\n4. Đọc kết hợp thảo luận cùng đội nhóm.\n5. Áp dụng ngay kiến thức vào thực tế công việc hàng ngày.\n\nHy vọng cẩm nang này sẽ giúp bạn nâng tầm hiệu quả đọc sách của mình lên một mức mới!',
+    content: 'Đọc sách rất tốt, nhưng đọc làm sao để tiếp thu tối đa lượng kiến thức lại là một kỹ năng cần rèn luyện. Trong bài viết cẩm nang tuần này, Tri thức xin chia sẻ 5 phương pháp đọc sách khoa học được khuyên dùng bởi các chuyên gia học thuật:\n\n1. Xác định rõ mục tiêu trước khi đọc.\n2. Áp dụng kỹ thuật SQ3R (Survey, Question, Read, Recite, Review).\n3. Ghi chép chủ động (Active Note-taking) bằng sơ đồ tư duy.\n4. Đọc kết hợp thảo luận cùng đội nhóm.\n5. Áp dụng ngay kiến thức vào thực tế công việc hàng ngày.\n\nHy vọng cẩm nang này sẽ giúp bạn nâng tầm hiệu quả đọc sách của mình lên một mức mới!',
   },
   {
     id: 'new-dune-edition',
@@ -802,7 +802,7 @@ export const mockNews: NewsItem[] = [
     tag: 'Sách mới',
     coverUrl: 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&w=800&q=80',
     excerpt: 'Ấn bản đặc biệt kỷ niệm với 20 bức tranh minh họa vẽ tay độc quyền cực kỳ hoành tráng đã lên kệ.',
-    content: 'Dành cho các tín đồ yêu thích thế giới sa mạc Arrakis, SachStore chính thức mở bán độc quyền phiên bản minh họa đặc biệt (Illustrated Limited Edition) của tiểu thuyết kinh điển Dune. Ấn bản sử dụng chất liệu bìa cứng phủ nhũ vàng sang trọng, in trên giấy chất lượng cao chống mỏi mắt và kèm theo 20 phụ bản tranh minh họa tuyệt đẹp vẽ tay bởi các họa sĩ nổi tiếng.\n\nSố lượng phát hành giới hạn chỉ 500 bản trên toàn hệ thống có đánh số thứ tự từ 1 đến 500. Hãy đăng ký đặt mua ngay hôm nay để sở hữu một siêu phẩm sưu tầm giá trị cao này!',
+    content: 'Dành cho các tín đồ yêu thích thế giới sa mạc Arrakis, Tri thức chính thức mở bán độc quyền phiên bản minh họa đặc biệt (Illustrated Limited Edition) của tiểu thuyết kinh điển Dune. Ấn bản sử dụng chất liệu bìa cứng phủ nhũ vàng sang trọng, in trên giấy chất lượng cao chống mỏi mắt và kèm theo 20 phụ bản tranh minh họa tuyệt đẹp vẽ tay bởi các họa sĩ nổi tiếng.\n\nSố lượng phát hành giới hạn chỉ 500 bản trên toàn hệ thống có đánh số thứ tự từ 1 đến 500. Hãy đăng ký đặt mua ngay hôm nay để sở hữu một siêu phẩm sưu tầm giá trị cao này!',
   },
 ]
 

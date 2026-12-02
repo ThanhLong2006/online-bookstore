@@ -101,12 +101,11 @@ export function LoginPage() {
         
         {/* Brand Header */}
         <div className="text-center">
-          <Link to="/" className="inline-flex h-12 w-12 items-center justify-center rounded-2xl text-white text-xl font-extrabold shadow-md mb-3"
-            style={{ background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' }}>
-            S
+          <Link to="/" className="mb-3 inline-flex">
+            <img src="/library-ai-logo.png" alt="Logo AI Tri thức" className="h-16 w-16 object-contain" />
           </Link>
           <h1 className="text-xl font-black text-slate-900 dark:text-white">Chào mừng trở lại</h1>
-          <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">Đăng nhập vào tài khoản SachStore của bạn</p>
+          <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">Đăng nhập vào tài khoản Tri thức của bạn</p>
         </div>
 
         {/* Form */}

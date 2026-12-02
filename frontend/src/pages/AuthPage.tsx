@@ -165,11 +165,8 @@ export function AuthPage() {
       {/* Centered Brand Logo */}
       <div className="flex flex-col items-center justify-center space-y-2 mb-6">
         <Link to="/" className="flex flex-col items-center gap-2">
-          <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl text-white text-lg font-extrabold shadow-md"
-            style={{ background: 'linear-gradient(135deg, #1A365D, #2B6CB0)' }}>
-            S
-          </span>
-          <span className="text-xl font-black tracking-tight text-stone-850">SachStore</span>
+          <img src="/library-ai-logo.png" alt="Logo AI Tri thức" className="h-20 w-20 object-contain" />
+          <span className="text-xl font-black tracking-tight text-stone-850">Tri thức</span>
         </Link>
       </div>
 

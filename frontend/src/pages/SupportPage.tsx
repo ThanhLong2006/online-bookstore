@@ -5,7 +5,7 @@ const faqs = [
   { q: 'Thời gian giao hàng là bao lâu?', a: 'Nội thành TP.HCM và Hà Nội: 2-4 tiếng. Các tỉnh thành khác: 2-5 ngày làm việc.' },
   { q: 'Tôi có thể đổi trả sách không?', a: 'Có! Chúng tôi chấp nhận đổi trả trong vòng 7 ngày nếu sách có lỗi từ nhà xuất bản hoặc giao sai sản phẩm.' },
   { q: 'Làm sao để theo dõi đơn hàng?', a: 'Sau khi đặt hàng, bạn sẽ nhận email xác nhận có mã theo dõi. Bạn cũng có thể xem trong trang Thông tin tài khoản.' },
-  { q: 'SachStore có ship COD không?', a: 'Có! Chúng tôi hỗ trợ thanh toán khi nhận hàng (COD) cho tất cả đơn hàng nội địa.' },
+  { q: 'Tri thức có ship COD không?', a: 'Có! Chúng tôi hỗ trợ thanh toán khi nhận hàng (COD) cho tất cả đơn hàng nội địa.' },
 ]
 
 export function SupportPage() {

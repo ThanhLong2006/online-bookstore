@@ -20,7 +20,7 @@ export function MockChatWidget() {
         { sender: 'system', text: `Hộp thoại hỗ trợ trực tuyến ${type === 'zalo' ? 'Zalo' : 'Messenger'} đã mở.`, time: now },
         { 
           sender: 'bot', 
-          text: `Xin chào! Cảm ơn bạn đã liên hệ với hỗ trợ trực tuyến của SachStore qua kênh ${type === 'zalo' ? 'Zalo' : 'Facebook'}. Mình có thể giúp gì cho bạn hôm nay?`, 
+          text: `Xin chào! Cảm ơn bạn đã liên hệ với hỗ trợ trực tuyến của Tri thức qua kênh ${type === 'zalo' ? 'Zalo' : 'Facebook'}. Mình có thể giúp gì cho bạn hôm nay?`,
           time: now 
         }
       ])
@@ -50,17 +50,17 @@ export function MockChatWidget() {
     setTimeout(() => {
       setIsTyping(false)
       const botTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-      let replyText = 'Cảm ơn phản hồi của bạn! Nhân viên tư vấn của SachStore sẽ liên hệ lại ngay lập tức qua số Zalo/điện thoại của bạn trong vài phút nữa ạ.'
+      let replyText = 'Cảm ơn phản hồi của bạn! Nhân viên tư vấn của Tri thức sẽ liên hệ lại ngay lập tức qua số Zalo/điện thoại của bạn trong vài phút nữa ạ.'
       
       const lowerText = text.toLowerCase()
       if (lowerText.includes('đơn') || lowerText.includes('hóa đơn') || lowerText.includes('order')) {
         replyText = 'Để tra cứu tình trạng đơn hàng nhanh nhất, bạn vui lòng nhắn giúp mã hóa đơn (VD: INV-xxxx) hoặc số điện thoại đặt hàng để hệ thống tự động kiểm tra nhé!'
       } else if (lowerText.includes('ship') || lowerText.includes('phí') || lowerText.includes('giao hàng') || lowerText.includes('bao lâu')) {
-        replyText = 'Dạ! SachStore giao nhanh nội thành Hà Nội & TP.HCM trong 2-4 tiếng. Các khu vực khác thường nhận được từ 2-5 ngày làm việc ạ. Phí ship đồng giá 25k hoặc Freeship cho đơn hàng từ 300k!'
+        replyText = 'Dạ! Tri thức giao nhanh nội thành Hà Nội & TP.HCM trong 2-4 tiếng. Các khu vực khác thường nhận được từ 2-5 ngày làm việc ạ. Phí ship đồng giá 25k hoặc Freeship cho đơn hàng từ 300k!'
       } else if (lowerText.includes('sách') || lowerText.includes('tìm') || lowerText.includes('có sách')) {
         replyText = 'Dạ, cửa hàng có hàng ngàn đầu sách chính hãng thuộc nhiều thể loại khác nhau. Bạn có thể sử dụng thanh Tìm kiếm ở góc trên cùng trang web hoặc cho mình xin tên sách bạn đang tìm để mình kiểm tra kho giúp bạn ạ!'
       } else if (lowerText.includes('đổi trả') || lowerText.includes('lỗi') || lowerText.includes('trả sách')) {
-        replyText = 'Dạ! SachStore cam kết đổi trả sách miễn phí trong vòng 7 ngày kể từ khi nhận hàng nếu có lỗi in ấn của nhà xuất bản hoặc lỗi móp méo do vận chuyển ạ. Bạn cứ yên tâm mua sắm nhé!'
+        replyText = 'Dạ! Tri thức cam kết đổi trả sách miễn phí trong vòng 7 ngày kể từ khi nhận hàng nếu có lỗi in ấn của nhà xuất bản hoặc lỗi móp méo do vận chuyển ạ. Bạn cứ yên tâm mua sắm nhé!'
       }
 
       setMessages((prev) => [...prev, { sender: 'bot', text: replyText, time: botTime }])
@@ -70,7 +70,7 @@ export function MockChatWidget() {
   if (!isOpen) return null
 
   const themeColor = chatType === 'zalo' ? '#0068ff' : '#0084ff'
-  const brandName = chatType === 'zalo' ? 'Zalo SachStore' : 'Messenger SachStore'
+  const brandName = chatType === 'zalo' ? 'Zalo Tri thức' : 'Messenger Tri thức'
 
   return (
     <div className="fixed bottom-5 right-5 z-[100] flex w-80 sm:w-96 flex-col overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-2xl animate-fade-in animate-slide-up duration-300 dark:border-stone-800 dark:bg-stone-900">

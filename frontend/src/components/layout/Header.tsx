@@ -133,11 +133,8 @@ export function Header() {
 
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 font-bold text-slate-800 dark:text-white shrink-0">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-white text-base font-extrabold shadow-md"
-              style={{ background: 'linear-gradient(135deg, var(--primary), var(--primary-light))' }}>
-              S
-            </span>
-            <span className="text-lg font-black tracking-tight hidden sm:block text-[#212121] dark:text-white">SachStore</span>
+            <img src="/library-ai-logo.png" alt="" className="h-11 w-11 shrink-0 object-contain" />
+            <span className="text-lg font-black tracking-tight hidden sm:block text-[#212121] dark:text-white">Tri thức</span>
           </Link>
 
           {/* Desktop Nav links (Touch Target 40px) */}
@@ -304,33 +301,37 @@ export function Header() {
 
         {/* Right: Account & Utility Icons (Touch Target 40px) */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* Notifications icon */}
-          <button type="button" onClick={() => navigate('/notifications')}
-            aria-label="Thông báo" title="Thông báo"
-            className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-[#E6E6E6] bg-white text-slate-655 transition hover:bg-slate-50 hover:text-[#1A365D] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-350 dark:hover:bg-slate-700">
-            <svg viewBox="0 0 24 24" className="h-5 w-5">
-              <path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
-            </svg>
-            {unreadNotifications > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-extrabold text-white bg-rose-500">
-                {unreadNotifications > 99 ? '99+' : unreadNotifications}
-              </span>
-            )}
-          </button>
+          {user && (
+            <>
+              {/* Notifications icon */}
+              <button type="button" onClick={() => navigate('/notifications')}
+                aria-label="Thông báo" title="Thông báo"
+                className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-[#E6E6E6] bg-white text-slate-655 transition hover:bg-slate-50 hover:text-[#1A365D] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-350 dark:hover:bg-slate-700">
+                <svg viewBox="0 0 24 24" className="h-5 w-5">
+                  <path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
+                </svg>
+                {unreadNotifications > 0 && (
+                  <span className="absolute -right-1.5 -top-1.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-extrabold text-white bg-rose-500">
+                    {unreadNotifications > 99 ? '99+' : unreadNotifications}
+                  </span>
+                )}
+              </button>
 
-          {/* Wishlist icon */}
-          <button type="button" onClick={() => navigate('/wishlist')}
-            aria-label="Yêu thích" title="Yêu thích"
-            className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-[#E6E6E6] bg-white text-slate-655 transition hover:bg-slate-50 hover:text-rose-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-350 dark:hover:bg-slate-700">
-            <svg viewBox="0 0 24 24" className="h-5 w-5">
-              <path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-            </svg>
-            {favCount > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold text-white">
-                {favCount > 99 ? '99+' : favCount}
-              </span>
-            )}
-          </button>
+              {/* Wishlist icon */}
+              <button type="button" onClick={() => navigate('/wishlist')}
+                aria-label="Yêu thích" title="Yêu thích"
+                className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-[#E6E6E6] bg-white text-slate-655 transition hover:bg-slate-50 hover:text-rose-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-350 dark:hover:bg-slate-700">
+                <svg viewBox="0 0 24 24" className="h-5 w-5">
+                  <path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                </svg>
+                {favCount > 0 && (
+                  <span className="absolute -right-1.5 -top-1.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold text-white">
+                    {favCount > 99 ? '99+' : favCount}
+                  </span>
+                )}
+              </button>
+            </>
+          )}
 
           {/* User area (Touch Target 40px) */}
           {user ? (
@@ -428,9 +429,9 @@ export function Header() {
               <MobileLink to="/" onClick={() => setMobileOpen(false)}>🏠 Trang chủ</MobileLink>
               <MobileLink to="/books" onClick={() => setMobileOpen(false)}>📚 Danh mục sách</MobileLink>
               <MobileLink to="/trends" onClick={() => setMobileOpen(false)}>🔥 Xu hướng</MobileLink>
-              <MobileLink to="/wishlist" onClick={() => setMobileOpen(false)}>❤️ Yêu thích</MobileLink>
+              {user && <MobileLink to="/wishlist" onClick={() => setMobileOpen(false)}>❤️ Yêu thích</MobileLink>}
               <MobileLink to="/news" onClick={() => setMobileOpen(false)}>📰 Tin tức</MobileLink>
-              <MobileLink to="/notifications" onClick={() => setMobileOpen(false)}>🔔 Thông báo</MobileLink>
+              {user && <MobileLink to="/notifications" onClick={() => setMobileOpen(false)}>🔔 Thông báo</MobileLink>}
               {user && <MobileLink to="/profile" onClick={() => setMobileOpen(false)}>👤 Tài khoản</MobileLink>}
               {!user && <MobileLink to="/login" onClick={() => setMobileOpen(false)}>🔑 Đăng nhập</MobileLink>}
             </nav>
