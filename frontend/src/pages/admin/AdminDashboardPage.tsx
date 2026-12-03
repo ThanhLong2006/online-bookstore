@@ -48,25 +48,24 @@ function StatCard({ label, value, hint, type, tone }: {
   value: string
   hint: string
   type: 'book' | 'readers' | 'loans' | 'overdue'
-  tone: 'sage' | 'green' | 'orange'
+  tone: 'sage' | 'green' | 'orange' | 'sky'
 }) {
-  const tones = {
-    sage: 'bg-sage-50 text-sage-700',
-    green: 'bg-emerald-50 text-emerald-600',
-    orange: 'bg-orange-50 text-orange-600',
+  const styles = {
+    sage: { icon: 'bg-[#edf3ed] text-[#405940]', border: 'border-t-[#5F7F60]' },
+    green: { icon: 'bg-emerald-50 text-emerald-600', border: 'border-t-emerald-500' },
+    orange: { icon: 'bg-amber-50 text-amber-700', border: 'border-t-amber-500' },
+    sky: { icon: 'bg-sky-50 text-sky-600', border: 'border-t-sky-500' },
   }
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-[0_2px_8px_rgba(15,23,42,0.04)] sm:p-5">
+    <article className={`rounded-2xl border border-slate-200 border-t-[3px] ${styles[tone].border} bg-white p-4 shadow-sm transition hover:shadow-md sm:p-5`}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[11px] font-medium text-slate-500">{label}</h2>
-        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${tones[tone]}`}>
+        <h2 className="text-xs font-semibold text-slate-500">{label}</h2>
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${styles[tone].icon}`}>
           <StatIcon type={type} />
         </span>
       </div>
-      <div className="mt-2 text-[26px] font-bold leading-tight tracking-tight text-slate-900">{value}</div>
-      <p className="mt-2 flex items-center justify-between gap-2 text-[10px] text-slate-400">
-        <span>{hint}</span>
-      </p>
+      <div className="mt-2.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px]">{value}</div>
+      <p className="mt-2 text-[11px] text-slate-400">{hint}</p>
     </article>
   )
 }
@@ -81,6 +80,9 @@ export function AdminDashboardPage() {
     .filter((loan) => !loan.finePaid)
     .reduce((sum, loan) => sum + getLoanFine(loan, now), 0)
   const availableCopies = library.books.reduce((sum, book) => sum + book.availableCopies, 0)
+  const totalCopies = library.books.reduce((sum, book) => sum + book.totalCopies, 0)
+  const readyRate = totalCopies ? Math.round((availableCopies / totalCopies) * 100) : 0
+
   const dueSoon = activeLoans
     .filter((loan) => {
       const remaining = Date.parse(loan.dueAt) - now
@@ -88,6 +90,7 @@ export function AdminDashboardPage() {
     })
     .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt))
     .slice(0, 5)
+
   const monthlyLoans = Array.from({ length: 6 }, (_, index) => {
     const date = new Date(now)
     date.setMonth(date.getMonth() - (5 - index), 1)
@@ -103,90 +106,127 @@ export function AdminDashboardPage() {
     }
   })
   const maxMonthlyLoans = Math.max(1, ...monthlyLoans.map((item) => item.count))
-  const totalCopies = library.books.reduce((sum, book) => sum + book.totalCopies, 0)
-  const categories = [...new Set(library.books.map((book) => book.category || 'Chưa phân loại'))]
+
+  const allCategories = [...new Set(library.books.map((book) => book.category || 'Chưa phân loại'))]
     .map((name) => ({ name, count: library.books.filter((book) => (book.category || 'Chưa phân loại') === name).length }))
     .sort((a, b) => b.count - a.count)
-    .slice(0, 5)
+  const categories = allCategories.length > 5
+    ? [
+        ...allCategories.slice(0, 4),
+        {
+          name: 'Thể loại khác',
+          count: allCategories.slice(4).reduce((sum, item) => sum + item.count, 0),
+        },
+      ]
+    : allCategories
   const maxCategoryCount = Math.max(1, ...categories.map((category) => category.count))
+
   const recentLoans = [...library.loans].sort((a, b) => Date.parse(b.borrowedAt) - Date.parse(a.borrowedAt)).slice(0, 5)
   const hour = new Date().getHours()
   const greeting = hour < 12 ? 'Chào buổi sáng' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'
 
   return (
-    <div className="space-y-5">
-      <section className="flex flex-wrap items-end justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-5 sm:px-6">
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sage-700">Bảng điều hành thư viện</p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">{greeting}, {user?.name || 'bạn'}</h1>
-          <p className="mt-1 text-sm text-slate-500">Theo dõi lưu thông sách, thẻ độc giả và các khoản phạt.</p>
+    <div className="space-y-6">
+      {/* Hero điều hành thư viện */}
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#3d5a45] via-[#4a6b52] to-[#2e4635] p-6 text-white shadow-sm sm:p-7">
+        <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
+        <div className="relative flex flex-wrap items-end justify-between gap-5">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-100">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+              Bảng điều hành Thư viện Tri Thức
+            </span>
+            <h1 className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">
+              {greeting}, {user?.name || 'Quản trị viên'}
+            </h1>
+            <p className="max-w-xl text-xs leading-relaxed text-white/80 sm:text-sm">
+              Theo dõi tình trạng kho sách ({readyRate}% sẵn sàng), lưu thông mượn – trả và xử lý các phiếu quá hạn trên toàn hệ thống.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              to="/admin/books"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
+            >
+              + Thêm đầu sách
+            </Link>
+            <Link
+              to="/admin/orders"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#294331] shadow-sm transition hover:bg-emerald-50"
+            >
+              + Tạo phiếu mượn <span aria-hidden="true">→</span>
+            </Link>
+          </div>
         </div>
-        <Link to="/admin/orders" className="inline-flex items-center gap-2 rounded-lg bg-sage-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-sage-700">
-          Tạo phiếu mượn <span aria-hidden="true">→</span>
-        </Link>
       </section>
 
       <div className="flex flex-wrap items-end justify-between gap-3 px-1">
         <div>
-          <p className="text-[9px] font-bold uppercase tracking-[0.17em] text-slate-400">Nhìn nhanh</p>
-          <h2 className="mt-1 text-lg font-bold tracking-tight text-slate-800">Tổng quan thư viện</h2>
+          <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-slate-400">Chỉ số vận hành</p>
+          <h2 className="mt-0.5 text-lg font-bold tracking-tight text-slate-800">Tổng quan thư viện</h2>
         </div>
-        <div className="flex items-center gap-1.5 text-[10px] text-slate-400"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />Dữ liệu cập nhật trực tiếp</div>
+        <div className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-700">
+          <span className="h-2 w-2 rounded-full bg-emerald-500" />
+          Dữ liệu lưu thông cập nhật trực tiếp
+        </div>
       </div>
 
-      <section aria-label="Thống kê thư viện" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Tổng đầu sách" value={library.books.length.toLocaleString('vi-VN')} hint={`${totalCopies} bản sách`} type="book" tone="sage" />
-        <StatCard label="Tổng bản sách" value={totalCopies.toLocaleString('vi-VN')} hint={`${availableCopies} bản còn trong kho`} type="book" tone="sage" />
-        <StatCard label="Tổng độc giả" value={library.members.length.toLocaleString('vi-VN')} hint={`${library.members.filter((member) => member.status === 'active').length} thẻ hoạt động`} type="readers" tone="sage" />
-        <StatCard label="Đang được mượn" value={activeLoans.length.toLocaleString('vi-VN')} hint={`${dueSoon.length} phiếu sắp đến hạn`} type="loans" tone="green" />
-        <StatCard label="Sách còn trong kho" value={availableCopies.toLocaleString('vi-VN')} hint={`${totalCopies ? Math.round((availableCopies / totalCopies) * 100) : 0}% tổng bản sách`} type="book" tone="sage" />
-        <StatCard label="Sách quá hạn" value={overdueLoans.length.toLocaleString('vi-VN')} hint="Cần liên hệ độc giả" type="overdue" tone="orange" />
-        <StatCard label="Lượt mượn tháng này" value={library.loans.filter((loan) => new Date(loan.borrowedAt).getMonth() === new Date().getMonth()).length.toLocaleString('vi-VN')} hint="Cập nhật theo dữ liệu hiện tại" type="loans" tone="green" />
-        <StatCard label="Phí chưa thanh toán" value={`${unpaidFineTotal.toLocaleString('vi-VN')} ₫`} hint="Chưa thu" type="overdue" tone="orange" />
+      <section aria-label="Thống kê thư viện" className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Tổng đầu sách" value={library.books.length.toLocaleString('vi-VN')} hint={`${totalCopies} bản vật lý trong hệ thống`} type="book" tone="sage" />
+        <StatCard label="Sách sẵn sàng cho mượn" value={availableCopies.toLocaleString('vi-VN')} hint={`${readyRate}% trên tổng ${totalCopies} bản`} type="book" tone="green" />
+        <StatCard label="Tổng độc giả" value={library.members.length.toLocaleString('vi-VN')} hint={`${library.members.filter((member) => member.status === 'active').length} thẻ đang hoạt động`} type="readers" tone="sky" />
+        <StatCard label="Đang được mượn" value={activeLoans.length.toLocaleString('vi-VN')} hint={`${dueSoon.length} phiếu đến hạn trong 7 ngày`} type="loans" tone="green" />
+        <StatCard label="Phiếu quá hạn" value={overdueLoans.length.toLocaleString('vi-VN')} hint="Cần nhắc hạn hoặc thu hồi sách" type="overdue" tone="orange" />
+        <StatCard label="Phí chưa thanh toán" value={`${unpaidFineTotal.toLocaleString('vi-VN')} ₫`} hint="Phí trễ hạn cần thu" type="overdue" tone="orange" />
+        <StatCard label="Lượt mượn tháng này" value={library.loans.filter((loan) => new Date(loan.borrowedAt).getMonth() === new Date().getMonth()).length.toLocaleString('vi-VN')} hint="Tính trong tháng hiện tại" type="loans" tone="sage" />
+        <StatCard label="Tổng lượt giao dịch" value={library.loans.length.toLocaleString('vi-VN')} hint={`${library.loans.filter((l) => l.status === 'returned').length} lượt đã hoàn trả`} type="loans" tone="sky" />
       </section>
 
       <section className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
-        <article className="rounded-2xl border border-[#efedf5] bg-white p-5 shadow-[0_3px_14px_rgba(29,23,56,0.035)] sm:p-6">
+        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-slate-800">Lưu thông sách</h2>
-              <p className="mt-1 text-[10px] text-slate-400">Tình hình mượn trả trong 7 ngày qua</p>
+              <p className="mt-1 text-[11px] text-slate-400">Biểu đồ lượt mượn trong 6 tháng gần nhất</p>
             </div>
-            <span className="rounded-lg border border-[#efedf5] px-2.5 py-1.5 text-[10px] text-slate-500">7 ngày qua</span>
+            <span className="rounded-lg border border-slate-200 bg-[#f8faf7] px-2.5 py-1 text-[10px] font-semibold text-slate-600">6 tháng qua</span>
           </div>
-          <div className="mt-5 flex items-center justify-end gap-3 text-[9px] text-slate-400">
-            <span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-sage-600" />Lượt mượn</span>
-          </div>
-          <div className="mt-3 grid grid-cols-6 gap-2">
+          <div className="mt-5 grid grid-cols-6 gap-2.5">
             {monthlyLoans.map((month) => (
               <div key={month.label} className="flex flex-col items-center gap-2">
+                <span className="text-[11px] font-bold text-slate-600">{month.count}</span>
                 <div className="flex h-32 w-full items-end justify-center border-b border-slate-100 px-2">
-                  <div title={`${month.count} lượt mượn`} className="w-full max-w-10 rounded-t-md bg-sage-600" style={{ height: `${Math.max(month.count ? 8 : 0, (month.count / maxMonthlyLoans) * 100)}%` }} />
+                  <div
+                    title={`${month.count} lượt mượn`}
+                    className="w-full max-w-11 rounded-t-lg bg-gradient-to-t from-[#4f6d51] to-[#749776] transition-all"
+                    style={{ height: `${Math.max(month.count ? 12 : 4, (month.count / maxMonthlyLoans) * 100)}%` }}
+                  />
                 </div>
-                <span className="text-[9px] font-medium text-slate-400">{month.label}</span>
+                <span className="text-[10px] font-medium text-slate-500">{month.label}</span>
               </div>
             ))}
           </div>
         </article>
 
-        <article className="rounded-2xl border border-[#efedf5] bg-white p-5 shadow-[0_3px_14px_rgba(29,23,56,0.035)] sm:p-6">
+        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-slate-800">Danh mục sách</h2>
-              <p className="mt-1 text-[10px] text-slate-400">Phân bố theo thể loại</p>
+              <p className="mt-1 text-[11px] text-slate-400">Phân bố theo thể loại ({library.books.length} đầu sách)</p>
             </div>
-            <Link to="/admin/books" aria-label="Mở kho sách" className="rounded-lg border border-[#efedf5] px-2.5 py-1 text-slate-400 transition hover:text-sage-600">···</Link>
+            <Link to="/admin/books" aria-label="Mở kho sách" className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-500 transition hover:bg-sage-50 hover:text-sage-700">Kho sách</Link>
           </div>
           <div className="mt-6 space-y-4">
             {categories.map((category, index) => {
-              const colors = ['bg-sage-600', 'bg-sage-500', 'bg-sage-400', 'bg-sage-300', 'bg-[#CDD6C9]']
+              const colors = ['bg-[#405940]', 'bg-[#5F7F60]', 'bg-[#739574]', 'bg-[#93b094]', 'bg-[#c5d3c5]']
               return (
                 <div key={category.name}>
-                  <div className="mb-1.5 flex items-center justify-between gap-3 text-[10px]">
-                    <span className="truncate text-slate-500">{category.name}</span>
-                    <span className="shrink-0 font-semibold text-slate-600">{category.count} đầu sách</span>
+                  <div className="mb-1.5 flex items-center justify-between gap-3 text-[11px]">
+                    <span className="truncate font-medium text-slate-600">{category.name}</span>
+                    <span className="shrink-0 font-bold text-slate-700">{category.count} đầu sách</span>
                   </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2 overflow-hidden rounded-full bg-slate-100">
                     <div className={`h-full rounded-full ${colors[index % colors.length]}`} style={{ width: `${(category.count / maxCategoryCount) * 100}%` }} />
                   </div>
                 </div>
@@ -194,39 +234,46 @@ export function AdminDashboardPage() {
             })}
             {categories.length === 0 && <p className="py-5 text-center text-xs text-slate-400">Chưa có đầu sách trong kho.</p>}
           </div>
-          <div className="mt-5 border-t border-slate-100 pt-4">
-            <Link to="/admin/books" className="text-[10px] font-semibold text-sage-600 hover:text-sage-700">Mở kho sách <span aria-hidden="true">→</span></Link>
-          </div>
         </article>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-[#efedf5] bg-white shadow-[0_3px_14px_rgba(29,23,56,0.035)]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f1eff6] px-5 py-4">
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
           <div>
             <h2 className="text-sm font-bold text-slate-800">Phiếu mượn gần đây</h2>
-            <p className="mt-1 text-[10px] text-slate-400">Theo dõi các giao dịch lưu thông mới nhất</p>
+            <p className="mt-1 text-[11px] text-slate-400">Theo dõi các giao dịch lưu thông mới nhất</p>
           </div>
           <div className="flex gap-2">
-            <button type="button" onClick={() => exportLoanReport(library.loans)} className="rounded-lg border border-[#e9e6f0] px-3 py-2 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50">Xuất báo cáo</button>
-            <Link to="/admin/orders" className="rounded-lg bg-sage-600 px-3 py-2 text-[10px] font-semibold text-white transition hover:bg-sage-700">Tạo phiếu mượn</Link>
+            <button type="button" onClick={() => exportLoanReport(library.loans)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">
+              Xuất báo cáo CSV
+            </button>
+            <Link to="/admin/orders" className="rounded-lg bg-sage-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-sage-700">
+              Quản lý mượn &amp; trả
+            </Link>
           </div>
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-xs">
-            <thead className="bg-[#fbfaff] text-[9px] font-bold uppercase tracking-wide text-slate-500">
-              <tr><th className="px-5 py-3">Phiếu</th><th className="px-5 py-3">Độc giả</th><th className="px-5 py-3">Đầu sách</th><th className="px-5 py-3">Hạn trả</th><th className="px-5 py-3">Trạng thái</th></tr>
+            <thead className="bg-[#f8faf7] text-[10px] font-bold uppercase tracking-wide text-slate-500">
+              <tr>
+                <th className="px-5 py-3">Mã phiếu</th>
+                <th className="px-5 py-3">Độc giả</th>
+                <th className="px-5 py-3">Đầu sách</th>
+                <th className="px-5 py-3">Hạn trả</th>
+                <th className="px-5 py-3">Trạng thái</th>
+              </tr>
             </thead>
-            <tbody className="divide-y divide-[#f3f1f7]">
+            <tbody className="divide-y divide-slate-100">
               {recentLoans.map((loan) => {
                 const overdue = isLoanOverdue(loan, now)
                 return (
-                  <tr key={loan.id} className="hover:bg-[#fcfbff]">
-                    <td className="px-5 py-3 font-semibold text-slate-700">{loan.id}</td>
-                    <td className="px-5 py-3 text-slate-600">{loan.memberName}</td>
+                  <tr key={loan.id} className="hover:bg-[#fafcfa]">
+                    <td className="px-5 py-3 font-semibold text-slate-700 whitespace-nowrap">{loan.id}</td>
+                    <td className="px-5 py-3 text-slate-700">{loan.memberName}</td>
                     <td className="max-w-56 truncate px-5 py-3 text-slate-600">{loan.bookTitle}</td>
-                    <td className="px-5 py-3 text-slate-500">{formatShortDate(loan.dueAt)}</td>
-                    <td className="px-5 py-3">
-                      <span className={`rounded-full px-2.5 py-1 text-[9px] font-semibold ${loan.status === 'returned' ? 'bg-slate-100 text-slate-600' : overdue ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'}`}>
+                    <td className="px-5 py-3 text-slate-500 whitespace-nowrap">{formatShortDate(loan.dueAt)}</td>
+                    <td className="px-5 py-3 whitespace-nowrap">
+                      <span className={`inline-block rounded-full px-2.5 py-1 text-[10px] font-semibold ${loan.status === 'returned' ? 'bg-slate-100 text-slate-600' : overdue ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}`}>
                         {loan.status === 'returned' ? 'Đã trả' : overdue ? 'Quá hạn' : 'Đang mượn'}
                       </span>
                     </td>

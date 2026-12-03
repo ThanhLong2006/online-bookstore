@@ -101,13 +101,28 @@ export function AdminOrdersPage({ overdueOnly = false }: { overdueOnly?: boolean
     if (commitLibrary({ ...library, loans })) toast.success('Đã ghi nhận thu phí quá hạn.')
   }
 
+  function renewLoan(loan: LibraryLoan) {
+    if (loan.status !== 'borrowed') return
+    const currentDue = Date.parse(loan.dueAt)
+    const base = Math.max(currentDue, Date.now())
+    const nextDue = new Date(base + 7 * 24 * 60 * 60 * 1000).toISOString()
+    const loans = library.loans.map((item) =>
+      item.id === loan.id
+        ? { ...item, dueAt: nextDue, renewCount: (item.renewCount ?? 0) + 1 }
+        : item,
+    )
+    if (commitLibrary({ ...library, loans })) {
+      toast.success(`Đã gia hạn phiếu ${loan.id} thêm 7 ngày.`)
+    }
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="text-[9px] font-bold uppercase tracking-[0.17em] text-sage-500">Không gian thư viện</div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-800">{overdueOnly ? 'Quá hạn & phạt' : 'Mượn & trả'}</h1>
-          <p className="mt-1 text-xs text-slate-500">{overdueOnly ? 'Theo dõi phiếu quá hạn và ghi nhận phí trễ hạn.' : 'Lập phiếu mượn, theo dõi hạn trả và cập nhật sách được hoàn.'}</p>
+          <p className="mt-1 text-xs text-slate-500">{overdueOnly ? 'Theo dõi phiếu quá hạn và ghi nhận phí trễ hạn.' : 'Lập phiếu mượn, gia hạn, theo dõi hạn trả và cập nhật sách được hoàn.'}</p>
         </div>
         {!overdueOnly && (
           <button type="button" onClick={() => setShowNewLoan(true)} className="rounded-lg bg-sage-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-sage-700">+ Tạo phiếu mượn</button>
@@ -121,19 +136,19 @@ export function AdminOrdersPage({ overdueOnly = false }: { overdueOnly?: boolean
         <LoanStat label="Phí chưa thu" value={`${unpaidFineTotal.toLocaleString('vi-VN')} ₫`} tone="amber" />
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-[#efedf5] bg-white shadow-[0_3px_14px_rgba(29,23,56,0.035)]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f1eff6] px-4 py-4 sm:px-5">
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_3px_14px_rgba(15,23,42,0.035)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
           <div>
             <h2 className="text-sm font-bold text-slate-800">{overdueOnly ? 'Danh sách cần xử lý' : 'Sổ mượn trả'}</h2>
             <p className="mt-1 text-[10px] text-slate-400">{filteredLoans.length} phiếu</p>
           </div>
           <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-            <label className="flex min-w-48 flex-1 items-center gap-2 rounded-lg border border-[#e9e6f0] px-3 py-2 focus-within:border-sage-300 sm:flex-none">
+            <label className="flex min-w-48 flex-1 items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 focus-within:border-sage-400 sm:flex-none">
               <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
               <input value={query} onChange={(event) => setQuery(event.target.value)} className="w-full bg-transparent text-xs text-slate-700 outline-none placeholder:text-slate-400" placeholder="Tìm mã phiếu, độc giả, sách..." />
             </label>
             {!overdueOnly && (
-              <select aria-label="Lọc phiếu mượn" value={filter} onChange={(event) => setFilter(event.target.value as LoanFilter)} className="rounded-lg border border-[#e9e6f0] bg-white px-3 py-2 text-xs text-slate-600 outline-none focus:border-sage-300">
+              <select aria-label="Lọc phiếu mượn" value={filter} onChange={(event) => setFilter(event.target.value as LoanFilter)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 outline-none focus:border-sage-400">
                 <option value="all">Tất cả phiếu</option>
                 <option value="borrowed">Đang mượn</option>
                 <option value="overdue">Quá hạn</option>
@@ -144,36 +159,48 @@ export function AdminOrdersPage({ overdueOnly = false }: { overdueOnly?: boolean
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-xs">
-            <thead className="bg-[#fbfaff] text-[9px] font-bold uppercase tracking-wide text-slate-500">
-              <tr><th className="px-4 py-3 sm:px-5">Mã phiếu</th><th className="px-4 py-3">Độc giả</th><th className="px-4 py-3">Đầu sách</th><th className="px-4 py-3">Ngày mượn / hạn trả</th><th className="px-4 py-3">Trạng thái</th><th className="px-4 py-3 text-right">Phí trễ</th><th className="px-4 py-3 text-right">Thao tác</th></tr>
+            <thead className="bg-[#f8faf7] text-[9px] font-bold uppercase tracking-wide text-slate-500">
+              <tr>
+                <th className="px-3 py-3 sm:px-4 whitespace-nowrap">Mã phiếu</th>
+                <th className="px-3 py-3 whitespace-nowrap">Độc giả</th>
+                <th className="px-3 py-3 whitespace-nowrap">Đầu sách</th>
+                <th className="px-3 py-3 whitespace-nowrap">Ngày mượn / Hạn trả</th>
+                <th className="px-3 py-3 whitespace-nowrap">Trạng thái</th>
+                <th className="px-3 py-3 text-right whitespace-nowrap">Phí trễ</th>
+                <th className="px-3 py-3 sm:px-4 text-right whitespace-nowrap">Thao tác</th>
+              </tr>
             </thead>
-            <tbody className="divide-y divide-[#f3f1f7]">
+            <tbody className="divide-y divide-slate-100">
               {filteredLoans.map((loan) => {
                 const overdue = isLoanOverdue(loan, now)
                 const fine = getLoanFine(loan, now)
                 return (
-                  <tr key={loan.id} className="transition hover:bg-[#fcfbff]">
-                    <td className="px-4 py-3 font-semibold text-slate-700 sm:px-5">{loan.id}</td>
-                    <td className="px-4 py-3">
-                      <div className="min-w-[130px] font-semibold text-slate-700">{loan.memberName}</div>
+                  <tr key={loan.id} className="transition hover:bg-[#fafcfa]">
+                    <td className="px-3 py-3 font-semibold text-slate-700 sm:px-4 whitespace-nowrap">{loan.id}</td>
+                    <td className="px-3 py-3">
+                      <div className="min-w-[110px] font-semibold text-slate-700">{loan.memberName}</div>
                       <div className="mt-0.5 text-[10px] text-slate-400">{loan.memberEmail}</div>
                     </td>
-                    <td className="max-w-48 px-4 py-3 text-slate-600"><div className="min-w-[130px] truncate">{loan.bookTitle}</div></td>
-                    <td className="px-4 py-3 text-[10px] text-slate-500">
-                      <div>{formatDate(loan.borrowedAt)}</div><div className={overdue ? 'mt-0.5 font-semibold text-rose-600' : 'mt-0.5'}>Hạn {formatDate(loan.dueAt)}</div>
+                    <td className="max-w-44 px-3 py-3 text-slate-600"><div className="truncate">{loan.bookTitle}</div></td>
+                    <td className="px-3 py-3 text-[10px] text-slate-500 whitespace-nowrap">
+                      <div>{formatDate(loan.borrowedAt)}</div>
+                      <div className={overdue ? 'mt-0.5 font-semibold text-rose-600' : 'mt-0.5'}>Hạn {formatDate(loan.dueAt)}</div>
                     </td>
-                    <td className="px-4 py-3">
-                      <span className={`rounded-full px-2.5 py-1 text-[9px] font-semibold ${loan.status === 'returned' ? 'bg-slate-100 text-slate-600' : overdue ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}`}>
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold ${loan.status === 'returned' ? 'bg-slate-100 text-slate-600' : overdue ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}`}>
                         {loan.status === 'returned' ? 'Đã trả' : overdue ? 'Quá hạn' : 'Đang mượn'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold text-slate-600">{fine > 0 ? `${fine.toLocaleString('vi-VN')} ₫` : '—'}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex min-w-[170px] justify-end gap-1.5">
-                        <button type="button" onClick={() => setViewingLoan(loan)} className="rounded-lg border border-[#e9e6f0] px-2.5 py-1.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">Chi tiết</button>
-                        {loan.status === 'borrowed' && <button type="button" onClick={() => returnLoan(loan)} className="rounded-lg bg-sage-50 px-2.5 py-1.5 text-[10px] font-semibold text-sage-700 hover:bg-sage-100">Ghi nhận trả</button>}
-                        {loan.status === 'returned' && fine > 0 && !loan.finePaid && <button type="button" onClick={() => collectFine(loan)} className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-[10px] font-semibold text-amber-700 hover:bg-amber-100">Thu phí</button>}
-                        {loan.status === 'returned' && fine > 0 && loan.finePaid && <span className="self-center text-[9px] font-semibold text-emerald-600">Đã thu</span>}
+                    <td className="px-3 py-3 text-right font-semibold text-slate-600 whitespace-nowrap">{fine > 0 ? `${fine.toLocaleString('vi-VN')} ₫` : '—'}</td>
+                    <td className="px-3 py-3 sm:px-4 whitespace-nowrap">
+                      <div className="flex justify-end gap-1.5">
+                        <button type="button" onClick={() => setViewingLoan(loan)} className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50 whitespace-nowrap">Chi tiết</button>
+                        {loan.status === 'borrowed' && !overdue && (
+                          <button type="button" onClick={() => renewLoan(loan)} className="rounded-lg border border-sage-200 px-2.5 py-1.5 text-[10px] font-semibold text-sage-700 hover:bg-sage-50 whitespace-nowrap">Gia hạn</button>
+                        )}
+                        {loan.status === 'borrowed' && <button type="button" onClick={() => returnLoan(loan)} className="rounded-lg bg-sage-50 px-2.5 py-1.5 text-[10px] font-semibold text-sage-700 hover:bg-sage-100 whitespace-nowrap">Ghi nhận trả</button>}
+                        {loan.status === 'returned' && fine > 0 && !loan.finePaid && <button type="button" onClick={() => collectFine(loan)} className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-[10px] font-semibold text-amber-700 hover:bg-amber-100 whitespace-nowrap">Thu phí</button>}
+                        {loan.status === 'returned' && fine > 0 && loan.finePaid && <span className="self-center text-[10px] font-semibold text-emerald-600 whitespace-nowrap">Đã thu</span>}
                       </div>
                     </td>
                   </tr>
@@ -183,7 +210,7 @@ export function AdminOrdersPage({ overdueOnly = false }: { overdueOnly?: boolean
             </tbody>
           </table>
         </div>
-        <div className="border-t border-[#f1eff6] px-5 py-3 text-[10px] text-slate-400">Phí trễ hạn: {DAILY_LATE_FEE.toLocaleString('vi-VN')} ₫ / ngày · Tính đến khi ghi nhận trả sách.</div>
+        <div className="border-t border-slate-100 px-5 py-3 text-[10px] text-slate-400">Phí trễ hạn: {DAILY_LATE_FEE.toLocaleString('vi-VN')} ₫ / ngày · Tính đến khi ghi nhận trả sách.</div>
       </section>
 
       {showNewLoan && <NewLoanModal books={library.books} members={library.members.filter((member) => member.status === 'active')} onClose={() => setShowNewLoan(false)} onSubmit={createLoan} />}
@@ -192,9 +219,18 @@ export function AdminOrdersPage({ overdueOnly = false }: { overdueOnly?: boolean
   )
 }
 
-function LoanStat({ label, value, tone = 'violet' }: { label: string; value: string; tone?: 'violet' | 'rose' | 'amber' }) {
-  const tones = { violet: 'text-sage-600 bg-sage-50', rose: 'text-rose-600 bg-rose-50', amber: 'text-amber-700 bg-amber-50' }
-  return <div className="rounded-xl border border-[#efedf5] bg-white p-4"><div className="text-[10px] font-medium text-slate-500">{label}</div><div className={`mt-1 inline-flex rounded-md px-1.5 text-xl font-bold ${tones[tone]}`}>{value}</div></div>
+function LoanStat({ label, value, tone = 'sage' }: { label: string; value: string; tone?: 'sage' | 'rose' | 'amber' }) {
+  const styles = {
+    sage: { badge: 'text-sage-800 bg-sage-50', border: 'border-l-[#5F7F60]' },
+    rose: { badge: 'text-rose-700 bg-rose-50', border: 'border-l-rose-500' },
+    amber: { badge: 'text-amber-700 bg-amber-50', border: 'border-l-amber-500' },
+  }
+  return (
+    <div className={`rounded-xl border border-slate-200 border-l-4 ${styles[tone].border} bg-white p-4 shadow-sm`}>
+      <div className="text-[11px] font-medium text-slate-500">{label}</div>
+      <div className={`mt-1.5 inline-flex rounded-lg px-2 py-0.5 text-xl font-bold ${styles[tone].badge}`}>{value}</div>
+    </div>
+  )
 }
 
 function NewLoanModal({ books, members, onClose, onSubmit }: {

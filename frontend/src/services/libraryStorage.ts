@@ -1,5 +1,6 @@
 import toast from 'react-hot-toast'
 import { mockBooks } from './api/mockData'
+import { getRegisteredAccounts } from './auth'
 
 export type LibraryBook = {
   id: string
@@ -7,6 +8,9 @@ export type LibraryBook = {
   author: string
   category: string
   year?: number
+  isbn?: string
+  publisher?: string
+  shelfLocation?: string
   description: string
   coverUrl?: string
   totalCopies: number
@@ -20,6 +24,7 @@ export type LibraryMember = {
   phone: string
   joinedAt: string
   status: 'active' | 'blocked'
+  source?: 'registered' | 'sample'
 }
 
 export type LibraryLoan = {
@@ -32,6 +37,7 @@ export type LibraryLoan = {
   borrowedAt: string
   dueAt: string
   returnedAt?: string
+  renewCount?: number
   status: 'borrowed' | 'returned'
   finePaid: boolean
 }
@@ -47,6 +53,11 @@ export const LIBRARY_CHANGE_EVENT = 'sachstore_library_change'
 export const DAILY_LATE_FEE = 5000
 const DAY_MS = 24 * 60 * 60 * 1000
 
+function toDayTimestamp(ms: number) {
+  const d = new Date(ms)
+  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())
+}
+
 export function isLoanOverdue(loan: LibraryLoan, now = Date.now()) {
   return loan.status === 'borrowed' && Date.parse(loan.dueAt) < now
 }
@@ -55,7 +66,7 @@ export function getLoanFine(loan: LibraryLoan, now = Date.now()) {
   const endAt = loan.status === 'returned' && loan.returnedAt
     ? Date.parse(loan.returnedAt)
     : now
-  const overdueDays = Math.max(0, Math.ceil((endAt - Date.parse(loan.dueAt)) / DAY_MS))
+  const overdueDays = Math.max(0, Math.floor((toDayTimestamp(endAt) - toDayTimestamp(Date.parse(loan.dueAt))) / DAY_MS))
   return overdueDays * DAILY_LATE_FEE
 }
 
@@ -152,23 +163,72 @@ function createInitialState(): LibraryState {
   return { books, members, loans }
 }
 
+function mergeRegisteredUsers(state: LibraryState): LibraryState {
+  const accounts = getRegisteredAccounts().filter((acc) => acc.role === 'user')
+  if (!accounts.length) return state
+
+  const members = [...state.members]
+  let changed = false
+
+  for (const acc of accounts) {
+    const emailLower = acc.email.trim().toLowerCase()
+    const idx = members.findIndex((m) => m.email.trim().toLowerCase() === emailLower)
+    if (idx === -1) {
+      members.unshift({
+        id: `reader-${emailLower.replace(/[^a-z0-9]/g, '-')}`,
+        name: acc.name,
+        email: acc.email,
+        phone: acc.phone ?? '',
+        joinedAt: acc.joinedAt ?? new Date().toISOString(),
+        status: 'active',
+        source: 'registered',
+      })
+      changed = true
+    } else if (members[idx].name !== acc.name || members[idx].source !== 'registered') {
+      members[idx] = { ...members[idx], name: acc.name, source: 'registered' }
+      changed = true
+    }
+  }
+
+  return changed ? { ...state, members } : state
+}
+
+export function syncReaderOnAuth(user: { name: string; email: string; role: 'user' | 'admin' }) {
+  if (user.role !== 'user') return
+  const current = loadLibraryState()
+  const emailLower = user.email.trim().toLowerCase()
+  const exists = current.members.some((m) => m.email.trim().toLowerCase() === emailLower)
+  if (exists) return
+  const nextMember: LibraryMember = {
+    id: `reader-${emailLower.replace(/[^a-z0-9]/g, '-')}`,
+    name: user.name.trim(),
+    email: user.email.trim(),
+    phone: '',
+    joinedAt: new Date().toISOString(),
+    status: 'active',
+    source: 'registered',
+  }
+  saveLibraryState({ ...current, members: [nextMember, ...current.members] })
+}
+
 export function loadLibraryState(): LibraryState {
   const raw = localStorage.getItem(STORAGE_KEY)
-  if (!raw) return createInitialState()
+  if (!raw) return mergeRegisteredUsers(createInitialState())
 
   try {
     const parsed: unknown = JSON.parse(raw)
     if (isLibraryState(parsed)) {
-      return {
+      const normalized: LibraryState = {
         ...parsed,
         loans: parsed.loans.map((loan) => loan.status === 'borrowed' ? { ...loan, finePaid: false } : loan),
       }
+      return mergeRegisteredUsers(normalized)
     }
     throw new Error('Dữ liệu thư viện không đúng định dạng.')
   } catch (error) {
     console.error('Không thể tải dữ liệu thư viện đã lưu.', error)
     toast.error('Dữ liệu thư viện bị lỗi. Đang hiển thị dữ liệu mẫu.')
-    return createInitialState()
+    return mergeRegisteredUsers(createInitialState())
   }
 }
 

@@ -1,9 +1,15 @@
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { BookCard } from '../components/books/BookCard'
 import { useWishlist } from '../contexts/WishlistContext'
+import { getAuthUser } from '../services/auth'
 
 export function WishlistPage() {
+  const user = getAuthUser()
   const { items, count, clear } = useWishlist()
+
+  if (!user) {
+    return <Navigate to="/login?next=%2Fwishlist" replace />
+  }
 
   return (
     <div className="space-y-5">

@@ -1,172 +1,195 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { Navigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { getAuthUser } from '../services/auth'
+import { useLibraryState } from '../hooks/useLibraryState'
+import { isLoanOverdue } from '../services/libraryStorage'
 
-const INITIAL_NOTIFICATIONS = [
-  { id: '1', type: 'order', icon: '📦', title: 'Đơn hàng #12345 đã được giao thành công', time: '5 phút trước', read: false },
-  { id: '2', type: 'promo', icon: '🎁', title: 'Ưu đãi Flash Sale – Giảm đến 50% cuối tuần này!', time: '2 giờ trước', read: false },
-  { id: '3', type: 'news', icon: '📰', title: 'Top 10 sách bán chạy tuần này vừa được cập nhật', time: '1 ngày trước', read: true },
-  { id: '4', type: 'promo', icon: '🏷️', title: 'Thành viên mới – Tặng voucher 20.000đ cho đơn đầu tiên', time: '2 ngày trước', read: true },
-  { id: '5', type: 'system', icon: '🔔', title: 'Chính sách đổi trả mới áp dụng từ 01/06/2026', time: '3 ngày trước', read: true },
-  { id: '6', type: 'order', icon: '⭐', title: 'Hãy đánh giá sách "Atomic Habits" bạn vừa mua!', time: '5 ngày trước', read: true },
-]
+type LibraryNotice = {
+  id: string
+  type: 'loan' | 'library'
+  title: string
+  detail: string
+  time: string
+  read: boolean
+}
 
 export function NotificationsPage() {
-  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS)
-  const [activeTab, setActiveTab] = useState('Tất cả')
+  const user = getAuthUser()
+  const { library } = useLibraryState()
+  const [readIds, setReadIds] = useState<string[]>([])
+  const [dismissedIds, setDismissedIds] = useState<string[]>([])
+  const [activeTab, setActiveTab] = useState<'Tất cả' | 'Mượn & trả' | 'Thư viện'>('Tất cả')
 
-  // Calculate unread count
+  const baseNotifications = useMemo<LibraryNotice[]>(() => {
+    if (!user) return []
+    const emailLower = user.email.trim().toLowerCase()
+    const myLoans = library.loans.filter((loan) => loan.memberEmail.trim().toLowerCase() === emailLower)
+
+    const loanNotices: LibraryNotice[] = myLoans.map((loan) => {
+      const overdue = isLoanOverdue(loan)
+      const dueStr = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium' }).format(new Date(loan.dueAt))
+      if (loan.status === 'returned') {
+        return {
+          id: `loan-${loan.id}`,
+          type: 'loan',
+          title: `Đã hoàn trả sách "${loan.bookTitle}" (${loan.id})`,
+          detail: 'Cảm ơn bạn đã trả sách về thư viện.',
+          time: 'Lịch sử mượn',
+          read: true,
+        }
+      }
+      if (overdue) {
+        return {
+          id: `loan-${loan.id}`,
+          type: 'loan',
+          title: `Nhắc nhở quá hạn: "${loan.bookTitle}" (${loan.id})`,
+          detail: `Hạn trả đã qua (${dueStr}). Vui lòng mang sách đến quầy để hoàn trả sớm.`,
+          time: 'Cần xử lý',
+          read: false,
+        }
+      }
+      return {
+        id: `loan-${loan.id}`,
+        type: 'loan',
+        title: `Phiếu mượn "${loan.bookTitle}" (${loan.id}) đang lưu hành`,
+        detail: `Hạn trả dự kiến: ${dueStr}. Bạn có thể liên hệ gia hạn thêm 7 ngày trước hạn.`,
+        time: 'Đang mượn',
+        read: false,
+      }
+    })
+
+    const libraryNotices: LibraryNotice[] = [
+      {
+        id: 'lib-1',
+        type: 'library',
+        title: 'Tuần lễ Sách & Văn hóa đọc 2026 tại Thư viện Tri Thức',
+        detail: 'Thư viện mở cửa xuyên suốt T2–T6 (8:00–21:00) và T7–CN (9:00–18:00).',
+        time: 'Thông báo chung',
+        read: false,
+      },
+      {
+        id: 'lib-2',
+        type: 'library',
+        title: 'Cập nhật Quy định Mượn – Trả & Bảo mật thông tin độc giả',
+        detail: 'Áp dụng chu kỳ mượn tiêu chuẩn 14 ngày và hỗ trợ gia hạn trực tiếp tại quầy.',
+        time: 'Quy định',
+        read: true,
+      },
+    ]
+
+    return [...loanNotices, ...libraryNotices]
+  }, [library.loans, user])
+
+  if (!user) {
+    return <Navigate to="/login?next=%2Fnotifications" replace />
+  }
+
+  const notifications = baseNotifications
+    .filter((n) => !dismissedIds.includes(n.id))
+    .map((n) => (readIds.includes(n.id) ? { ...n, read: true } : n))
+
   const unreadCount = notifications.filter((n) => !n.read).length
 
-  // Filter notifications based on tab
   const filteredNotifications = notifications.filter((n) => {
     if (activeTab === 'Tất cả') return true
-    if (activeTab === 'Đơn hàng') return n.type === 'order'
-    if (activeTab === 'Khuyến mãi') return n.type === 'promo'
-    if (activeTab === 'Tin tức') return n.type === 'news' || n.type === 'system'
-    return true
+    if (activeTab === 'Mượn & trả') return n.type === 'loan'
+    return n.type === 'library'
   })
 
-  // Mark a single notification as read
-  const markAsRead = (id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-    )
+  function markAsRead(id: string) {
+    setReadIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
   }
 
-  // Mark all as read
-  const markAllAsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
-    toast.success('Đã đánh dấu đọc tất cả thông báo!')
+  function markAllAsRead() {
+    setReadIds(notifications.map((n) => n.id))
+    toast.success('Đã đánh dấu đọc tất cả thông báo.')
   }
 
-  // Delete a notification
-  const deleteNotification = (e: React.MouseEvent, id: string) => {
-    e.stopPropagation() // Prevent triggering click to mark as read
-    setNotifications((prev) => prev.filter((n) => n.id !== id))
-    toast.success('Đã xoá thông báo')
-  }
-
-  const getCardStyle = (read: boolean) => {
-    const base = 'flex items-start gap-4 rounded-2xl border p-4 transition-all duration-200 hover:shadow-md cursor-pointer relative group'
-    if (read) {
-      return `${base} bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 opacity-75 hover:opacity-100`
-    }
-
-    return `${base} bg-sage-50/60 dark:bg-sage-950/10 border-sage-200 dark:border-sage-900/50 shadow-[0_2px_8px_-3px_rgba(95,127,96,0.18)]`
+  function deleteNotification(id: string) {
+    setDismissedIds((prev) => [...prev, id])
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+    <div className="mx-auto max-w-3xl space-y-6 pb-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            <span>🔔</span> Thông báo
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            {unreadCount > 0 ? (
-              <span>Bạn có <span className="font-extrabold text-[#B98263]">{unreadCount}</span> thông báo chưa đọc</span>
-            ) : (
-              'Bạn đã đọc hết tất cả thông báo'
-            )}
+          <h1 className="font-serif text-2xl font-bold text-[#25362b] sm:text-3xl">Thông báo của bạn</h1>
+          <p className="mt-1 text-xs text-slate-500">
+            Bạn có <strong className="text-[#405940]">{unreadCount}</strong> thông báo chưa đọc
           </p>
         </div>
         {unreadCount > 0 && (
           <button
+            type="button"
             onClick={markAllAsRead}
-            className="text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-55 dark:hover:bg-slate-700 text-[#5F7F60] dark:text-sage-400 transition shadow-sm"
+            className="rounded-xl border border-[#d6e0d4] bg-white px-4 py-2 text-xs font-semibold text-[#3d624a] transition hover:bg-[#f5f8f4]"
           >
-            Đánh dấu tất cả đã đọc
+            Đánh dấu đã đọc tất cả
           </button>
         )}
       </div>
 
-      {/* Filter tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
-        {['Tất cả', 'Đơn hàng', 'Khuyến mãi', 'Tin tức'].map((tab) => {
-          const isActive = activeTab === tab
-          return (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition-all duration-200 whitespace-nowrap border ${
-                isActive
-                  ? 'bg-[#5F7F60] text-white border-[#5F7F60] shadow-sm'
-                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-55 dark:bg-slate-900 dark:text-slate-350 dark:border-slate-800 dark:hover:bg-slate-850'
-              }`}
-            >
-              {tab}
-            </button>
-          )
-        })}
-      </div>
-
-      {/* Notification list */}
-      <div className="space-y-3">
-        {filteredNotifications.map((n) => (
-          <div
-            key={n.id}
-            onClick={() => markAsRead(n.id)}
-            className={getCardStyle(n.read)}
+      <div className="flex flex-wrap gap-2">
+        {(['Tất cả', 'Mượn & trả', 'Thư viện'] as const).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setActiveTab(tab)}
+            className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+              activeTab === tab
+                ? 'border-[#405940] bg-[#405940] text-white'
+                : 'border-[#dfe6dc] bg-white text-slate-600 hover:bg-[#f7faf6]'
+            }`}
           >
-            {/* Icon */}
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-slate-850 shadow-sm border border-slate-100 dark:border-slate-800 text-xl">
-              {n.icon}
-            </div>
-
-            {/* Content */}
-            <div className="flex-1 min-w-0 pr-4">
-              <div className={`text-sm leading-snug transition-colors ${
-                n.read 
-                  ? 'text-slate-600 dark:text-slate-400 font-medium' 
-                  : 'text-slate-900 dark:text-slate-150 font-bold'
-              }`}>
-                {n.title}
-              </div>
-              <div className="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5 flex items-center gap-2">
-                <span>{n.time}</span>
-                <span>•</span>
-                <span className="capitalize font-semibold text-slate-500 dark:text-slate-450 text-[9px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200/50 dark:border-slate-700/50">
-                  {n.type === 'promo' ? 'Khuyến mãi' : n.type === 'order' ? 'Đơn hàng' : n.type === 'system' ? 'Hệ thống' : 'Tin tức'}
-                </span>
-              </div>
-            </div>
-
-            {/* Actions: delete button + unread dot */}
-            <div className="flex items-center gap-2 shrink-0 self-center">
-              {!n.read && (
-                <span className="h-2.5 w-2.5 rounded-full bg-[#5F7F60] dark:bg-sage-500 shrink-0 shadow-sm animate-pulse" />
-              )}
-              <button
-                type="button"
-                onClick={(e) => deleteNotification(e, n.id)}
-                className="opacity-0 group-hover:opacity-100 h-7 w-7 rounded-lg flex items-center justify-center text-slate-450 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-all border border-transparent hover:border-rose-100"
-                title="Xoá thông báo"
-              >
-                ✕
-              </button>
-            </div>
-          </div>
+            {tab}
+          </button>
         ))}
       </div>
 
-      {filteredNotifications.length === 0 && (
-        <div className="flex flex-col items-center py-20 text-center rounded-3xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-          <div className="text-5xl mb-4">📭</div>
-          <div className="text-base font-extrabold text-slate-900 dark:text-white">Không có thông báo nào</div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 max-w-xs leading-relaxed">
-            Hòm thư của bạn ở mục <span className="font-semibold">"{activeTab}"</span> đang trống. Các thông báo mới sẽ tự động cập nhật tại đây.
-          </p>
-          {activeTab !== 'Tất cả' && (
-            <button
-              onClick={() => setActiveTab('Tất cả')}
-              className="mt-4 rounded-xl bg-[#5F7F60] text-white px-4 py-2 text-xs font-bold shadow-sm hover:bg-[#4E694F] transition"
+      <div className="space-y-3">
+        {filteredNotifications.length ? (
+          filteredNotifications.map((item) => (
+            <div
+              key={item.id}
+              onClick={() => markAsRead(item.id)}
+              className={`cursor-pointer rounded-2xl border p-4 transition ${
+                item.read
+                  ? 'border-[#e5e8e1] bg-white'
+                  : 'border-[#bdd1bc] bg-[#f6faf5] shadow-sm'
+              }`}
             >
-              Xem tất cả thông báo
-            </button>
-          )}
-        </div>
-      )}
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    {!item.read && <span className="h-2 w-2 rounded-full bg-[#405940]" />}
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#5F7F60]">
+                      {item.type === 'loan' ? 'Mượn & trả' : 'Thông báo thư viện'} · {item.time}
+                    </span>
+                  </div>
+                  <h2 className="text-sm font-bold text-slate-900">{item.title}</h2>
+                  <p className="text-xs leading-relaxed text-slate-600">{item.detail}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    deleteNotification(item.id)
+                  }}
+                  aria-label="Ẩn thông báo"
+                  className="rounded-lg px-2 py-1 text-xs text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center text-sm text-slate-500">
+            Không có thông báo nào trong mục này.
+          </div>
+        )}
+      </div>
     </div>
   )
 }

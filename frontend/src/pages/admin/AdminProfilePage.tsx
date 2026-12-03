@@ -2,36 +2,14 @@ import { useState } from 'react'
 import { getAuthUser, setAuthUser } from '../../services/auth'
 import toast from 'react-hot-toast'
 import { useLibraryState } from '../../hooks/useLibraryState'
-
-const CONTACT_KEY = 'sachstore_library_admin_contact_v1'
-const DEFAULT_CONTACT = { phone: '0987654321', address: '123 Đường Sách, Quận 1, TP. Hồ Chí Minh' }
-
-function loadContact() {
-  const raw = localStorage.getItem(CONTACT_KEY)
-  if (!raw) return DEFAULT_CONTACT
-  try {
-    const parsed: unknown = JSON.parse(raw)
-    if (typeof parsed === 'object' && parsed !== null && 'phone' in parsed && 'address' in parsed
-      && typeof parsed.phone === 'string' && typeof parsed.address === 'string') {
-      return { phone: parsed.phone, address: parsed.address }
-    }
-    throw new Error('Thông tin liên hệ không đúng định dạng.')
-  } catch (error) {
-    console.error('Không thể tải thông tin liên hệ của quản trị viên.', error)
-    toast.error('Không thể đọc thông tin liên hệ đã lưu.')
-    return DEFAULT_CONTACT
-  }
-}
+import { isLoanOverdue } from '../../services/libraryStorage'
 
 export function AdminProfilePage() {
   const [user, setUser] = useState(() => getAuthUser())
   const [isEditing, setIsEditing] = useState(false)
-  const [name, setName] = useState(user?.name || 'Admin')
-  const [contact, setContact] = useState(loadContact)
-  const [phone, setPhone] = useState(contact.phone)
-  const [address, setAddress] = useState(contact.address)
+  const [name, setName] = useState(user?.name || 'Quản trị viên')
   const { library } = useLibraryState()
-  
+
   // Avatar upload states
   const [showAvatarModal, setShowAvatarModal] = useState(false)
   const [avatarInputUrl, setAvatarInputUrl] = useState('')
@@ -41,7 +19,10 @@ export function AdminProfilePage() {
 
   const recentLoans = [...library.loans]
     .sort((a, b) => Date.parse(b.borrowedAt) - Date.parse(a.borrowedAt))
-    .slice(0, 3)
+    .slice(0, 4)
+
+  const activeLoanCount = library.loans.filter((l) => l.status === 'borrowed').length
+  const overdueLoanCount = library.loans.filter((l) => isLoanOverdue(l)).length
 
   function handleSave(e: React.FormEvent) {
     e.preventDefault()
@@ -52,34 +33,23 @@ export function AdminProfilePage() {
     if (!user) return
 
     const updatedUser = { ...user, name: name.trim() }
-    const updatedContact = { phone: phone.trim(), address: address.trim() }
-    try {
-      localStorage.setItem(CONTACT_KEY, JSON.stringify(updatedContact))
-      setAuthUser(updatedUser)
-    } catch (error) {
-      console.error('Không thể lưu hồ sơ quản trị viên.', error)
-      toast.error('Không thể lưu hồ sơ trên thiết bị này.')
-      return
-    }
-
+    setAuthUser(updatedUser)
     setUser(updatedUser)
-    setContact(updatedContact)
     setIsEditing(false)
-    toast.success('Đã cập nhật hồ sơ quản trị viên.')
+    toast.success('Đã cập nhật tên hiển thị quản trị viên.')
   }
 
-  // Handle local file selection
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
 
     if (!file.type.startsWith('image/')) {
-      toast.error('Vui lòng chọn file hình ảnh hợp lệ')
+      toast.error('Vui lòng chọn file hình ảnh hợp lệ.')
       return
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      toast.error('Kích thước ảnh không vượt quá 2MB')
+      toast.error('Kích thước ảnh không vượt quá 2MB.')
       return
     }
 
@@ -87,132 +57,103 @@ export function AdminProfilePage() {
     reader.onload = () => {
       if (typeof reader.result === 'string') {
         setLocalAvatarData(reader.result)
-        setAvatarInputUrl('') // Clear URL input when file is chosen
+        setAvatarInputUrl('')
       }
     }
     reader.readAsDataURL(file)
   }
 
-  // Save changes to avatar
   function saveAvatar() {
     if (!user) return
     const finalUrl = localAvatarData || avatarInputUrl.trim()
     if (!finalUrl) {
-      toast.error('Vui lòng chọn ảnh hoặc nhập link ảnh')
+      toast.error('Vui lòng chọn ảnh hoặc nhập đường dẫn ảnh.')
       return
     }
 
-    const updatedUser = {
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      avatarUrl: finalUrl,
-    }
+    const updatedUser = { ...user, avatarUrl: finalUrl }
     setAuthUser(updatedUser)
     setUser(updatedUser)
     setShowAvatarModal(false)
     setLocalAvatarData(null)
     setAvatarInputUrl('')
-    toast.success('Cập nhật ảnh đại diện Admin thành công!')
+    toast.success('Cập nhật ảnh đại diện thành công!')
   }
+
+  const initials = user.name.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || 'A'
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div>
-        <div className="text-xs font-bold uppercase tracking-wider mb-1 text-sage-600">
-          Quản trị viên
+        <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#5F7F60]">
+          Tài khoản quản trị
         </div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-stone-900">Hồ sơ cá nhân</h1>
-        <p className="text-sm text-stone-500">Xem và cập nhật thông tin tài khoản quản trị.</p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Hồ sơ quản trị viên</h1>
+        <p className="mt-1 text-xs text-slate-500">Thông tin tài khoản điều hành và tóm tắt trạng thái thư viện hiện tại.</p>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
-        {/* Left Column: Avatar & Basic Stats */}
-        <div className="md:col-span-1 space-y-6">
-          <div className="rounded-2xl border border-[#efedf5] bg-white p-6 shadow-sm text-center">
-            {/* Admin Avatar Circle */}
-            <div className="relative mx-auto mb-4 h-24 w-24 group cursor-pointer" onClick={() => setShowAvatarModal(true)}>
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Cột trái: Thẻ nhận diện Admin */}
+        <div className="lg:col-span-1 space-y-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm text-center">
+            <button
+              type="button"
+              onClick={() => setShowAvatarModal(true)}
+              className="relative mx-auto mb-4 block h-24 w-24 group cursor-pointer rounded-full focus:outline-none"
+              aria-label="Thay đổi ảnh đại diện"
+            >
               {user.avatarUrl ? (
-                <img src={user.avatarUrl} alt={name} className="h-full w-full rounded-full object-cover border border-sage-100 shadow-md ring-4 ring-sage-50" />
+                <img src={user.avatarUrl} alt={name} className="h-full w-full rounded-full object-cover border border-sage-200 shadow-sm ring-4 ring-sage-50" />
               ) : (
-                <div className="flex h-full w-full items-center justify-center rounded-full text-white text-4xl font-extrabold shadow-md"
-                  style={{ background: 'linear-gradient(135deg, #765bd6, #a18ae8)' }}>
-                  👑
+                <div
+                  className="flex h-full w-full items-center justify-center rounded-full text-2xl font-extrabold text-white shadow-sm ring-4 ring-[#edf3ed]"
+                  style={{ background: 'linear-gradient(135deg, #5F7F60, #405940)' }}
+                >
+                  {initials}
                 </div>
               )}
-              {/* Hover overlay */}
-              <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 text-white text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity">
-                Thay đổi
-              </div>
-            </div>
+              <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/45 text-white text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+                Đổi ảnh
+              </span>
+            </button>
 
-            <h2 className="text-xl font-bold text-stone-900">{name}</h2>
-            <p className="text-sm text-stone-500 mb-2">{user.email}</p>
-            <span className="inline-flex items-center rounded-full border border-sage-100 bg-sage-50 px-2.5 py-0.5 text-xs font-semibold text-sage-700">
-              Quản trị thư viện
+            <h2 className="text-lg font-bold text-slate-900">{name}</h2>
+            <p className="mt-0.5 text-xs text-slate-500">{user.email}</p>
+            <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#d6e3d5] bg-[#edf3ed] px-3 py-1 text-[11px] font-bold text-[#3d624a]">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              Quản trị viên thư viện
             </span>
 
-            <div className="mt-6 border-t border-stone-100 pt-6 text-left space-y-4">
-              <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-stone-400">Vai trò chính</div>
-                <div className="text-sm font-semibold text-stone-800">Quản trị viên tối cao</div>
+            <div className="mt-6 grid grid-cols-3 gap-2 border-t border-slate-100 pt-5 text-center">
+              <div className="rounded-xl bg-[#f8faf7] p-2.5">
+                <div className="text-base font-bold text-slate-900">{library.books.length}</div>
+                <div className="text-[10px] text-slate-500">Đầu sách</div>
               </div>
-              <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-stone-400">Ngày gia nhập</div>
-                <div className="text-sm font-semibold text-stone-800">01/06/2026</div>
+              <div className="rounded-xl bg-[#f8faf7] p-2.5">
+                <div className="text-base font-bold text-emerald-700">{activeLoanCount}</div>
+                <div className="text-[10px] text-slate-500">Đang mượn</div>
               </div>
-              <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-stone-400">Trạng thái hệ thống</div>
-                <div className="text-sm font-semibold text-emerald-600 flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  Hoạt động (Trực tuyến)
-                </div>
+              <div className="rounded-xl bg-[#f8faf7] p-2.5">
+                <div className="text-base font-bold text-rose-600">{overdueLoanCount}</div>
+                <div className="text-[10px] text-slate-500">Quá hạn</div>
               </div>
-            </div>
-          </div>
-
-          {/* Activity Log Summary */}
-          <div className="rounded-2xl border border-[#efedf5] bg-white p-5 shadow-sm">
-            <h3 className="text-sm font-bold text-stone-800 mb-4">Nhật ký hoạt động gần đây</h3>
-            <div className="space-y-3 text-xs text-stone-600">
-              {recentLoans.length
-                ? recentLoans.map((loan) => (
-                    <div key={loan.id} className="flex items-start justify-between gap-2">
-                      <span className="min-w-0">• {loan.status === 'returned' ? 'Đã nhận trả' : 'Đang theo dõi'}: {loan.bookTitle}</span>
-                      <span className="shrink-0 text-stone-400">{loan.id}</span>
-                    </div>
-                  ))
-                : <p className="text-stone-400">Chưa có hoạt động mượn trả.</p>}
             </div>
           </div>
         </div>
 
-        {/* Right Column: Permissions & Detail Edit */}
-        <div className="md:col-span-2 space-y-6">
-          {/* Permissions section */}
-          <div className="rounded-2xl border border-[#efedf5] bg-white p-6 shadow-sm">
-            <h3 className="text-base font-bold text-stone-900 mb-4">🛡️ Quyền hạn trên hệ thống</h3>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <PermissionItem label="Quản lý kho sách" desc="Thêm, sửa, xoá đầu sách và số bản" enabled={true} />
-              <PermissionItem label="Quản lý mượn & trả" desc="Lập phiếu và nhận sách hoàn trả" enabled={true} />
-              <PermissionItem label="Quản lý độc giả" desc="Cập nhật thẻ và thông tin bạn đọc" enabled={true} />
-              <PermissionItem label="Quá hạn & phạt" desc="Theo dõi hạn trả và phí trễ" enabled={true} />
-              <PermissionItem label="Cấu hình hệ thống" desc="Thay đổi cài đặt website" enabled={false} />
-              <PermissionItem label="Quản trị cơ sở dữ liệu" desc="Truy xuất dữ liệu gốc" enabled={false} />
-            </div>
-          </div>
-
-          {/* Detailed Info / Form */}
-          <div className="rounded-2xl border border-[#efedf5] bg-white p-6 shadow-sm">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-base font-bold text-stone-900">📝 Thông tin chi tiết</h3>
+        {/* Cột phải: Thông tin tài khoản & Nhật ký */}
+        <div className="lg:col-span-2 space-y-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="mb-5 flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Thông tin tài khoản</h3>
+                <p className="mt-0.5 text-xs text-slate-500">Quản lý tên hiển thị của quản trị viên trên bảng điều khiển.</p>
+              </div>
               {!isEditing && (
                 <button
                   type="button"
                   onClick={() => setIsEditing(true)}
-                  className="rounded-xl px-4 py-2 text-xs font-bold text-white shadow-sm transition"
-                  style={{ background: 'linear-gradient(135deg, #765bd6, #a18ae8)' }}
+                  className="rounded-xl bg-[#4f6d51] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#3f5941]"
                 >
                   Chỉnh sửa
                 </button>
@@ -223,43 +164,34 @@ export function AdminProfilePage() {
               <form onSubmit={handleSave} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block">
-                    <span className="text-xs font-semibold text-stone-700">Họ và tên</span>
+                    <span className="text-xs font-semibold text-slate-700">Tên hiển thị</span>
                     <input
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#e6e3ec] bg-white px-3 py-2 text-sm outline-none transition focus:border-sage-400"
+                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-sage-500"
                     />
                   </label>
                   <label className="block">
-                    <span className="text-xs font-semibold text-stone-700">Số điện thoại</span>
+                    <span className="text-xs font-semibold text-slate-700">Email đăng nhập</span>
                     <input
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#e6e3ec] bg-white px-3 py-2 text-sm outline-none transition focus:border-sage-400"
+                      value={user.email}
+                      disabled
+                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-500"
                     />
                   </label>
                 </div>
-                <label className="block">
-                  <span className="text-xs font-semibold text-stone-700">Địa chỉ liên hệ</span>
-                  <input
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#e6e3ec] bg-white px-3 py-2 text-sm outline-none transition focus:border-sage-400"
-                  />
-                </label>
 
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
-                    onClick={() => setIsEditing(false)}
-                    className="rounded-xl border border-[#e9e6f0] bg-white px-4 py-2 text-xs font-semibold text-stone-700 transition hover:bg-sage-50"
+                    onClick={() => { setName(user.name); setIsEditing(false) }}
+                    className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                   >
                     Huỷ
                   </button>
                   <button
                     type="submit"
-                    className="rounded-xl px-4 py-2 text-xs font-bold text-white shadow-sm transition"
-                    style={{ background: 'linear-gradient(135deg, #765bd6, #a18ae8)' }}
+                    className="rounded-xl bg-[#4f6d51] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#3f5941]"
                   >
                     Lưu thay đổi
                   </button>
@@ -267,96 +199,104 @@ export function AdminProfilePage() {
               </form>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 text-sm">
-                <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-stone-400 mb-1">Họ và tên</div>
-                  <div className="font-semibold text-stone-800">{name}</div>
+                <div className="rounded-xl bg-[#f8faf7] p-4">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tên hiển thị</div>
+                  <div className="mt-1 font-semibold text-slate-800">{name}</div>
                 </div>
-                <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-stone-400 mb-1">Số điện thoại</div>
-                  <div className="font-semibold text-stone-800">{phone}</div>
+                <div className="rounded-xl bg-[#f8faf7] p-4">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Email hệ thống</div>
+                  <div className="mt-1 font-semibold text-slate-800">{user.email}</div>
                 </div>
-                <div className="sm:col-span-2">
-                  <div className="text-xs font-bold uppercase tracking-wider text-stone-400 mb-1">Địa chỉ liên hệ</div>
-                  <div className="font-semibold text-stone-800">{address}</div>
+                <div className="rounded-xl bg-[#f8faf7] p-4">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Vai trò</div>
+                  <div className="mt-1 font-semibold text-slate-800">Quản trị viên hệ thống</div>
                 </div>
-                <div className="sm:col-span-2">
-                  <div className="text-xs font-bold uppercase tracking-wider text-stone-400 mb-1">Email hệ thống</div>
-                  <div className="font-semibold text-stone-800">{user.email}</div>
+                <div className="rounded-xl bg-[#f8faf7] p-4">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Phạm vi quản lý</div>
+                  <div className="mt-1 font-semibold text-slate-800">Kho sách, Độc giả, Mượn trả &amp; Phí phạt</div>
                 </div>
               </div>
             )}
           </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 className="text-sm font-bold text-slate-900 mb-4">Hoạt động lưu thông gần đây</h3>
+            <div className="divide-y divide-slate-100">
+              {recentLoans.length ? (
+                recentLoans.map((loan) => (
+                  <div key={loan.id} className="flex items-center justify-between gap-3 py-2.5 text-xs">
+                    <div className="min-w-0">
+                      <span className="font-semibold text-slate-800">{loan.bookTitle}</span>
+                      <span className="ml-2 text-slate-400">· {loan.memberName}</span>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-[#f2f6f1] px-2.5 py-0.5 text-[10px] font-bold text-[#405940]">
+                      {loan.id}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p className="py-4 text-xs text-slate-400">Chưa có hoạt động lưu thông gần đây.</p>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Admin Avatar Edit Modal */}
       {showAvatarModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-[#efedf5] bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#f1eff6] pb-3">
-              <h3 className="text-base font-bold text-stone-900">📷 Thay đổi ảnh đại diện Admin</h3>
-              <button type="button" onClick={() => { setShowAvatarModal(false); setLocalAvatarData(null); }} className="text-stone-400 hover:text-stone-650 text-sm font-bold">✕</button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-bold text-slate-900">Thay đổi ảnh đại diện</h3>
+              <button type="button" onClick={() => { setShowAvatarModal(false); setLocalAvatarData(null) }} className="text-slate-400 hover:text-slate-700 text-sm font-bold">✕</button>
             </div>
 
-            {/* Avatar Preview */}
             <div className="flex justify-center py-2">
               <div className="h-24 w-24 rounded-full overflow-hidden border-2 border-sage-200">
                 {(localAvatarData || avatarInputUrl) ? (
                   <img src={localAvatarData || avatarInputUrl} alt="Preview" className="h-full w-full object-cover" />
                 ) : (
-                  <div className="h-full w-full bg-sage-50 flex items-center justify-center text-xs font-bold text-sage-700">Không có ảnh</div>
+                  <div className="h-full w-full bg-[#edf3ed] flex items-center justify-center text-xs font-bold text-[#405940]">Chưa chọn ảnh</div>
                 )}
               </div>
             </div>
 
-            {/* Options */}
             <div className="space-y-4">
-              {/* File Input */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Chọn ảnh từ thiết bị</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Chọn ảnh từ thiết bị</label>
                 <input
                   type="file"
                   accept="image/*"
                   onChange={handleFileChange}
-                  className="w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sage-100 file:text-sage-900 hover:file:bg-sage-200 cursor-pointer"
+                  className="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#edf3ed] file:text-[#3d624a] hover:file:bg-[#dfeade] cursor-pointer"
                 />
               </div>
 
-              <div className="relative flex py-2 items-center">
-                <div className="flex-grow border-t border-stone-200"></div>
-                <span className="flex-shrink mx-4 text-stone-450 text-xs font-bold">HOẶC</span>
-                <div className="flex-grow border-t border-stone-200"></div>
-              </div>
-
-              {/* URL Input */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Link ảnh từ web</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Hoặc dán đường dẫn ảnh</label>
                 <input
                   type="url"
-                  placeholder="https://example.com/avatar.jpg"
                   value={avatarInputUrl}
                   onChange={(e) => {
                     setAvatarInputUrl(e.target.value)
-                    setLocalAvatarData(null) // Clear file if URL is written
+                    setLocalAvatarData(null)
                   }}
-                  className="w-full rounded-xl border border-[#e6e3ec] bg-white px-3 py-2 text-xs outline-none transition focus:border-sage-400 text-stone-850"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-sage-400 text-slate-800"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#f1eff6]">
+            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
               <button
                 type="button"
-                onClick={() => { setShowAvatarModal(false); setLocalAvatarData(null); }}
-                className="rounded-xl border border-[#e9e6f0] bg-white px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-sage-50 transition"
+                onClick={() => { setShowAvatarModal(false); setLocalAvatarData(null) }}
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
               >
                 Huỷ
               </button>
               <button
                 type="button"
                 onClick={saveAvatar}
-                className="rounded-xl px-4 py-2 text-xs font-bold text-white shadow-sm transition"
-                style={{ background: 'linear-gradient(135deg, #765bd6, #a18ae8)' }}
+                className="rounded-xl bg-[#4f6d51] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#3f5941]"
               >
                 Cập nhật
               </button>
@@ -364,20 +304,6 @@ export function AdminProfilePage() {
           </div>
         </div>
       )}
-    </div>
-  )
-}
-
-function PermissionItem({ label, desc, enabled }: { label: string; desc: string; enabled: boolean }) {
-  return (
-    <div className={`flex gap-3 rounded-xl border p-3 shadow-sm ${enabled ? 'border-emerald-100 bg-emerald-50/50' : 'border-stone-100 bg-stone-50/50 opacity-60'}`}>
-      <span className={`text-lg leading-none ${enabled ? 'text-emerald-600' : 'text-stone-400'}`}>
-        {enabled ? '✓' : '×'}
-      </span>
-      <div>
-        <div className={`text-xs font-bold ${enabled ? 'text-stone-800' : 'text-stone-400'}`}>{label}</div>
-        <div className="text-[10px] text-stone-500 mt-0.5">{desc}</div>
-      </div>
     </div>
   )
 }

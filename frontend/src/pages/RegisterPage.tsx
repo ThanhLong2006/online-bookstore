@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { BrandWordmark } from '../components/layout/BrandWordmark'
+import { syncReaderOnAuth } from '../services/libraryStorage'
 
 type FieldErrors = Partial<Record<'name' | 'email' | 'password' | 'confirmPassword', string>>
 
@@ -40,6 +41,7 @@ type StoredUser = {
   email: string
   password: string
   role: 'user' | 'admin'
+  joinedAt?: string
 }
 
 const USERS_KEY = 'qls_users'
@@ -98,15 +100,16 @@ export function RegisterPage() {
         toast.error('Email đã tồn tại. Vui lòng dùng email khác.')
         return
       }
-      const isAdmin = name.trim().toLowerCase() === 'admin'
       const user: StoredUser = {
         name: name.trim(),
         email: email.trim(),
         password,
-        role: isAdmin ? 'admin' : 'user',
+        role: 'user',
+        joinedAt: new Date().toISOString(),
       }
       saveUsers([user, ...users])
-      toast.success(isAdmin ? 'Đăng ký thành công với quyền Quản trị!' : 'Đăng ký tài khoản thành công!')
+      syncReaderOnAuth({ name: user.name, email: user.email, role: 'user' })
+      toast.success('Đăng ký tài khoản thành công!')
       navigate(`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`)
     } finally {
       setSubmitting(false)
@@ -136,7 +139,7 @@ export function RegisterPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               onBlur={() => setTouched(prev => ({ ...prev, name: true }))}
-              placeholder="Nguyễn Văn A"
+              autoComplete="name"
               disabled={submitting}
               className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-1 focus:ring-sage-100 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
                 fieldError('name')
@@ -156,7 +159,7 @@ export function RegisterPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               onBlur={() => setTouched(prev => ({ ...prev, email: true }))}
-              placeholder="example@gmail.com"
+              autoComplete="email"
               disabled={submitting}
               className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-1 focus:ring-sage-100 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
                 fieldError('email')
@@ -176,7 +179,7 @@ export function RegisterPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onBlur={() => setTouched(prev => ({ ...prev, password: true }))}
-              placeholder="Tối thiểu 6 ký tự"
+              autoComplete="new-password"
               disabled={submitting}
               className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-1 focus:ring-sage-100 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
                 fieldError('password')
@@ -196,7 +199,7 @@ export function RegisterPage() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               onBlur={() => setTouched(prev => ({ ...prev, confirmPassword: true }))}
-              placeholder="Nhập lại mật khẩu"
+              autoComplete="new-password"
               disabled={submitting}
               className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-1 focus:ring-sage-100 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
                 fieldError('confirmPassword')

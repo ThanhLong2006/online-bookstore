@@ -9,7 +9,7 @@ import { BrandWordmark } from './BrandWordmark'
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   [
-    'inline-flex items-center justify-center h-10 px-4 rounded-lg text-sm font-bold transition-all duration-150',
+    'inline-flex items-center justify-center h-10 px-3 xl:px-4 rounded-lg text-[13px] xl:text-sm font-bold whitespace-nowrap transition-all duration-150',
     isActive
       ? 'bg-sage-100 text-sage-800'
       : 'text-slate-650 hover:bg-slate-100 hover:text-slate-905',
@@ -123,7 +123,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E6E6E6] bg-white text-slate-700 transition hover:bg-slate-50 md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E6E6E6] bg-white text-slate-700 transition hover:bg-slate-50 lg:hidden"
           >
             {mobileOpen ? (
               <svg viewBox="0 0 24 24" className="h-5 w-5"><path fill="currentColor" d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.71 2.88 18.3 9.17 12 2.88 5.71 4.29 4.29l6.3 6.3 6.29-6.3 1.42 1.42Z" /></svg>
@@ -138,7 +138,7 @@ export function Header() {
           </Link>
 
           {/* Desktop Nav links (Touch Target 40px) */}
-          <nav className="hidden items-center gap-1.5 md:flex">
+          <nav className="hidden items-center gap-1 lg:flex">
             <NavLink to="/" className={navLinkClass} end>Trang chủ</NavLink>
             <NavLink to="/trends" className={navLinkClass}>Xu hướng</NavLink>
 
@@ -263,7 +263,7 @@ export function Header() {
         </div>
 
         {/* Center: Search Bar (height 40px, rounded 8px) */}
-        <div className="flex-1 max-w-lg hidden md:block">
+        <div className="flex-1 max-w-md xl:max-w-lg hidden lg:block min-w-0">
           <form onSubmit={onSubmit}>
             <div className="relative" ref={searchWrapRef}>
               <div className="flex h-10 items-center gap-2 rounded-lg border border-[#E6E6E6] bg-[#F7F9FA] px-3 focus-within:border-[#5F7F60] focus-within:bg-white transition-all">
@@ -284,7 +284,7 @@ export function Header() {
                   className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400 text-slate-800"
                 />
                 <button type="submit"
-                  className="rounded-md px-3.5 h-7.5 text-xs font-bold text-white transition hover:opacity-90 flex items-center justify-center shrink-0"
+                  className="rounded-md px-3.5 h-8 text-xs font-bold text-white transition hover:opacity-90 flex items-center justify-center shrink-0"
                   style={{ background: 'linear-gradient(135deg, var(--primary), var(--primary-light))' }}>
                   Tìm
                 </button>
@@ -359,33 +359,18 @@ export function Header() {
                     <div className="text-xs text-stone-500 truncate">{user.email}</div>
                   </div>
 
-                  {user.role === 'admin' ? (
-                    <>
-                      <Link to="/admin/profile" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#5F7F60]/5 transition">
-                        <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#5F7F60]"><path fill="currentColor" d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" /></svg>
-                        Thông tin Admin
-                      </Link>
-                      <Link to="/admin" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-bold text-[#5F7F60] hover:bg-[#5F7F60]/5 transition">
-                        <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#5F7F60]"><path fill="currentColor" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" /></svg>
-                        Bảng điều khiển
-                      </Link>
-                    </>
-                  ) : (
-                    <>
-                      <Link to="/profile" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#5F7F60]/5 transition">
-                        <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#5F7F60]"><path fill="currentColor" d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" /></svg>
-                        Thông tin cá nhân
-                      </Link>
-                      <Link to="/wishlist" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#5F7F60]/5 transition">
-                        <svg viewBox="0 0 24 24" className="h-4 w-4 text-rose-500"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" /></svg>
-                        Sách yêu thích
-                      </Link>
-                      <Link to="/notifications" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#5F7F60]/5 transition">
-                        <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#5F7F60]"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" /></svg>
-                        Thông báo
-                      </Link>
-                    </>
-                  )}
+                  <Link to="/profile" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#5F7F60]/5 transition">
+                    <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#5F7F60]"><path fill="currentColor" d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" /></svg>
+                    Thông tin cá nhân
+                  </Link>
+                  <Link to="/wishlist" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#5F7F60]/5 transition">
+                    <svg viewBox="0 0 24 24" className="h-4 w-4 text-rose-500"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" /></svg>
+                    Sách yêu thích
+                  </Link>
+                  <Link to="/notifications" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-[#5F7F60]/5 transition">
+                    <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#5F7F60]"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" /></svg>
+                    Thông báo
+                  </Link>
 
                   <div className="my-1 h-px bg-slate-100" />
                   <button type="button" onClick={logout}
@@ -414,28 +399,28 @@ export function Header() {
 
       {/* Mobile search / menu overlay */}
       {mobileOpen && (
-        <div className="border-t border-[#E6E6E6] bg-white md:hidden">
+        <div className="border-t border-[#E6E6E6] bg-white lg:hidden">
           <div className="mx-auto w-full max-w-[1230px] space-y-4 px-4 py-4">
             <form onSubmit={onSubmit}>
               <div className="flex h-10 items-center gap-2 rounded-lg border border-[#E6E6E6] bg-[#F7F9FA] px-3">
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm kiếm tựa sách, tác giả, thể loại..." className="w-full bg-transparent text-sm outline-none text-slate-800" />
                 <button type="submit"
-                  className="rounded-md px-3.5 h-7.5 text-xs font-bold text-white shrink-0"
+                  className="inline-flex items-center justify-center rounded-md px-3.5 h-8 text-xs font-bold text-white shrink-0"
                   style={{ background: 'linear-gradient(135deg, var(--primary), var(--primary-light))' }}>
                   Tìm
                 </button>
               </div>
             </form>
             <nav className="grid grid-cols-2 gap-2">
-              <MobileLink to="/" onClick={() => setMobileOpen(false)}>🏠 Trang chủ</MobileLink>
-              <MobileLink to="/books" onClick={() => setMobileOpen(false)}>📚 Danh mục sách</MobileLink>
-              <MobileLink to="/trends" onClick={() => setMobileOpen(false)}>🔥 Xu hướng</MobileLink>
-              {user && <MobileLink to="/wishlist" onClick={() => setMobileOpen(false)}>❤️ Yêu thích</MobileLink>}
-              <MobileLink to="/news" onClick={() => setMobileOpen(false)}>📰 Tin tức</MobileLink>
-              <MobileLink to="/contact" onClick={() => setMobileOpen(false)}>📮 Liên hệ</MobileLink>
-              {user && <MobileLink to="/notifications" onClick={() => setMobileOpen(false)}>🔔 Thông báo</MobileLink>}
-              {user && <MobileLink to="/profile" onClick={() => setMobileOpen(false)}>👤 Tài khoản</MobileLink>}
-              {!user && <MobileLink to="/login" onClick={() => setMobileOpen(false)}>🔑 Đăng nhập</MobileLink>}
+              <MobileLink to="/" onClick={() => setMobileOpen(false)} icon="home">Trang chủ</MobileLink>
+              <MobileLink to="/books" onClick={() => setMobileOpen(false)} icon="books">Danh mục sách</MobileLink>
+              <MobileLink to="/trends" onClick={() => setMobileOpen(false)} icon="trends">Xu hướng</MobileLink>
+              <MobileLink to="/news" onClick={() => setMobileOpen(false)} icon="news">Tin tức</MobileLink>
+              <MobileLink to="/support" onClick={() => setMobileOpen(false)} icon="support">Hỗ trợ</MobileLink>
+              <MobileLink to="/contact" onClick={() => setMobileOpen(false)} icon="contact">Liên hệ</MobileLink>
+              {user && <MobileLink to="/wishlist" onClick={() => setMobileOpen(false)} icon="heart">Yêu thích</MobileLink>}
+              {user && <MobileLink to="/notifications" onClick={() => setMobileOpen(false)} icon="bell">Thông báo</MobileLink>}
+              {user && <MobileLink to="/profile" onClick={() => setMobileOpen(false)} icon="user">Tài khoản</MobileLink>}
             </nav>
           </div>
         </div>
@@ -444,11 +429,32 @@ export function Header() {
   )
 }
 
-function MobileLink({ to, onClick, children }: { to: string; onClick: () => void; children: React.ReactNode }) {
+function MobileIcon({ name }: { name: string }) {
+  const paths: Record<string, string> = {
+    home: 'm3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V10Z',
+    books: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z',
+    trends: 'M3 17l6-6 4 4 8-8M14 7h7v7',
+    news: 'M4 5h16v14H4zM8 9h8M8 13h5',
+    support: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm-2.5-11.5a2.5 2.5 0 1 1 4.2 1.8c-.9.7-1.7 1.3-1.7 2.4M12 18h.01',
+    contact: 'M4 6h16v12H4zM4 7l8 6 8-6',
+    heart: 'M12 21s-7-4.35-9.33-8.36C.7 9.28 2.42 5 6.5 5c2.1 0 3.7 1.15 4.5 2.5C11.8 6.15 13.4 5 15.5 5c4.08 0 5.8 4.28 3.83 7.64C19 16.65 12 21 12 21Z',
+    bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9ZM13.73 21a2 2 0 0 1-3.46 0',
+    user: 'M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+    admin: 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',
+  }
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#5F7F60]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={paths[name] ?? paths.home} />
+    </svg>
+  )
+}
+
+function MobileLink({ to, onClick, icon, children }: { to: string; onClick: () => void; icon: string; children: React.ReactNode }) {
   return (
     <Link to={to} onClick={onClick}
-      className="inline-flex items-center justify-center h-10 rounded-lg border border-[#E6E6E6] bg-[#F7F9FA] px-3 text-xs font-semibold text-slate-805 hover:bg-slate-100 transition text-center">
-      {children}
+      className="inline-flex items-center justify-center gap-2 h-10 rounded-lg border border-[#E6E6E6] bg-[#F7F9FA] px-3 text-xs font-semibold text-slate-800 hover:bg-sage-50 hover:border-sage-200 transition text-center">
+      <MobileIcon name={icon} />
+      <span>{children}</span>
     </Link>
   )
 }

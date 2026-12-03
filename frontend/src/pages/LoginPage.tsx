@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { setAuthUser } from '../services/auth'
+import { getAuthUser, setAuthUser } from '../services/auth'
+import { syncReaderOnAuth } from '../services/libraryStorage'
 import { BrandWordmark } from '../components/layout/BrandWordmark'
 
 function isValidEmail(email: string) {
@@ -52,6 +53,13 @@ export function LoginPage() {
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [submitting, setSubmitting] = useState(false)
 
+  useEffect(() => {
+    const current = getAuthUser()
+    if (current?.role === 'admin') {
+      navigate('/admin', { replace: true })
+    }
+  }, [navigate])
+
   const loginErrors = useMemo(() => validateLogin({ email, password }), [email, password])
 
   function fieldError(key: string) {
@@ -74,7 +82,7 @@ export function LoginPage() {
         const adminUser = { name: 'admin123', email: 'admin123@gmail.com', role: 'admin' as const }
         setAuthUser(adminUser)
         toast.success('Đăng nhập thành công với quyền Quản trị!')
-        navigate(next || '/admin', { replace: true })
+        navigate('/admin', { replace: true })
         return
       }
 
@@ -84,8 +92,9 @@ export function LoginPage() {
       }
 
       setAuthUser({ name: found.name, email: found.email, role: found.role })
+      syncReaderOnAuth({ name: found.name, email: found.email, role: found.role })
       toast.success(found.role === 'admin' ? 'Đăng nhập thành công với quyền Quản trị!' : 'Đăng nhập thành công!')
-      navigate(next || (found.role === 'admin' ? '/admin' : '/'), { replace: true })
+      navigate(found.role === 'admin' ? '/admin' : (next && !next.startsWith('/admin') ? next : '/'), { replace: true })
     } finally {
       setSubmitting(false)
     }
@@ -114,7 +123,7 @@ export function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               onBlur={() => setTouched(prev => ({ ...prev, email: true }))}
-              placeholder="example@gmail.com"
+              placeholder=""
               disabled={submitting}
               className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm outline-none transition focus:ring-1 focus:ring-sage-100 dark:bg-slate-950 dark:text-slate-100 ${
                 fieldError('email')
@@ -137,7 +146,8 @@ export function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onBlur={() => setTouched(prev => ({ ...prev, password: true }))}
-              placeholder="••••••••"
+              placeholder=""
+              autoComplete="current-password"
               disabled={submitting}
               className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm outline-none transition focus:ring-1 focus:ring-sage-100 dark:bg-slate-950 dark:text-slate-100 ${
                 fieldError('password')

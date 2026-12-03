@@ -1,11 +1,50 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
+const guides = [
+  {
+    step: '01',
+    title: 'Đăng ký tài khoản độc giả',
+    desc: 'Tạo tài khoản bằng email cá nhân để kích hoạt thẻ bạn đọc và theo dõi danh sách sách quan tâm.',
+  },
+  {
+    step: '02',
+    title: 'Tra cứu & chọn đầu sách',
+    desc: 'Tìm kiếm theo tựa sách, tác giả, thể loại hoặc nhờ trợ lý Toro tóm tắt nội dung trước khi mượn.',
+  },
+  {
+    step: '03',
+    title: 'Mượn sách tại quầy thư viện',
+    desc: 'Thủ thư lập phiếu mượn gắn với tài khoản của bạn với thời hạn tiêu chuẩn 14 ngày mỗi lượt.',
+  },
+  {
+    step: '04',
+    title: 'Gia hạn & hoàn trả đúng hạn',
+    desc: 'Có thể gia hạn thêm 7 ngày khi chưa quá hạn, hoặc mang sách hoàn trả trực tiếp tại quầy tiếp nhận.',
+  },
+]
+
 const faqs = [
-  { q: 'Thời gian giao hàng là bao lâu?', a: 'Nội thành TP.HCM và Hà Nội: 2-4 tiếng. Các tỉnh thành khác: 2-5 ngày làm việc.' },
-  { q: 'Tôi có thể đổi trả sách không?', a: 'Có! Chúng tôi chấp nhận đổi trả trong vòng 7 ngày nếu sách có lỗi từ nhà xuất bản hoặc giao sai sản phẩm.' },
-  { q: 'Làm sao để theo dõi đơn hàng?', a: 'Sau khi đặt hàng, bạn sẽ nhận email xác nhận có mã theo dõi. Bạn cũng có thể xem trong trang Thông tin tài khoản.' },
-  { q: 'Tri thức có ship COD không?', a: 'Có! Chúng tôi hỗ trợ thanh toán khi nhận hàng (COD) cho tất cả đơn hàng nội địa.' },
+  {
+    q: 'Thời hạn mượn sách tiêu chuẩn của thư viện là bao lâu?',
+    a: 'Mỗi phiếu mượn có thời hạn tiêu chuẩn là 14 ngày kể từ ngày lập phiếu. Bạn có thể đề nghị thủ thư gia hạn thêm 7 ngày nếu sách chưa quá hạn và không có bạn đọc khác đặt giữ.',
+  },
+  {
+    q: 'Thủ tục cấp thẻ độc giả hoạt động như thế nào?',
+    a: 'Khi bạn đăng ký và đăng nhập tài khoản trên hệ thống Tri Thức, hồ sơ độc giả của bạn sẽ tự động được ghi nhận vào hệ thống quản lý thư viện để sử dụng cho việc mượn trả.',
+  },
+  {
+    q: 'Phí trễ hạn được tính như thế nào nếu trả sách muộn?',
+    a: 'Hệ thống áp dụng mức phí xử lý quá hạn là 5.000 ₫ cho mỗi ngày trễ hạn tính từ sau ngày hết hạn trả sách cho đến ngày thủ thư xác nhận đã nhận lại sách.',
+  },
+  {
+    q: 'Vì sao thẻ độc giả bị tạm khóa và cách mở lại?',
+    a: 'Thẻ có thể bị tạm khóa nếu có phiếu mượn quá hạn kéo dài chưa hoàn trả hoặc phí trễ hạn chưa thanh toán. Sau khi hoàn trả sách và xử lý khoản phí tại quầy, quản trị viên sẽ mở lại quyền mượn ngay.',
+  },
+  {
+    q: 'Làm thế nào để theo dõi sách sắp đến hạn trả?',
+    a: 'Sau khi đăng nhập, bạn có thể kiểm tra thông báo nhắc hạn ngay ở biểu tượng chuông thông báo trên thanh điều hướng hoặc liên hệ trực tiếp quầy thủ thư.',
+  },
 ]
 
 export function SupportPage() {
@@ -13,79 +52,155 @@ export function SupportPage() {
 
   useEffect(() => {
     const hash = location.hash
-    if (hash) {
-      const element = document.querySelector(hash)
-      if (element) {
-        const timer = setTimeout(() => {
-          element.scrollIntoView({ behavior: 'smooth', block: 'center' })
-          element.classList.add('ring-4', 'ring-sage-500/30', 'border-sage-400')
-          setTimeout(() => {
-            element.classList.remove('ring-4', 'ring-sage-500/30', 'border-sage-400')
-          }, 2500)
-        }, 150)
-        return () => clearTimeout(timer)
-      }
-    }
+    if (!hash) return
+    const element = document.querySelector(hash)
+    if (!element) return
+    const timer = window.setTimeout(() => {
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      element.classList.add('ring-2', 'ring-sage-500/40')
+      window.setTimeout(() => {
+        element.classList.remove('ring-2', 'ring-sage-500/40')
+      }, 2000)
+    }, 150)
+    return () => window.clearTimeout(timer)
   }, [location.hash])
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-5xl space-y-8 pb-10">
       {/* Header */}
-      <div className="rounded-3xl p-8 text-center"
-        style={{ background: 'linear-gradient(135deg, #5F7F60 0%, #4E694F 100%)' }}>
-        <div className="text-4xl mb-3">📞</div>
-        <h1 className="text-3xl font-extrabold text-white mb-2">Hỗ trợ khách hàng</h1>
-        <p className="text-white/90 text-sm max-w-md mx-auto">
-          Chúng tôi luôn sẵn sàng hỗ trợ bạn. Dưới đây là các câu hỏi thường gặp và kênh liên hệ nhanh.
+      <section
+        className="rounded-3xl p-8 text-white shadow-sm sm:p-10"
+        style={{ background: 'linear-gradient(135deg, #4b684d 0%, #314734 100%)' }}
+      >
+        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-100/85">
+          Thư viện Tri Thức
         </p>
-      </div>
+        <h1 className="mt-2 font-serif text-3xl font-bold tracking-tight sm:text-4xl">
+          Trung tâm hỗ trợ độc giả
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/85">
+          Hướng dẫn quy trình đăng ký, mượn – trả sách, gia hạn phiếu mượn và giải đáp các quy định sử dụng dịch vụ thư viện.
+        </p>
+      </section>
 
-      {/* Quick contact cards */}
-      <div id="contact" className="grid gap-4 sm:grid-cols-3 transition-all duration-300 rounded-2xl">
-        {[
-          { icon: '📧', title: 'Email', desc: 'support@sachstore.vn', sub: 'Phản hồi trong 2-4 giờ', action: () => { window.location.href = 'mailto:support@sachstore.vn' } },
-          { icon: '📱', title: 'Hotline', desc: '1800 1234', sub: 'Miễn phí • 8:00 – 21:00', action: () => { window.location.href = 'tel:18001234' } },
-          { icon: '💬', title: 'Chat trực tiếp', desc: 'Chat ngay trên Zalo', sub: 'Trả lời trong 5 phút', action: () => { window.dispatchEvent(new CustomEvent('open-mock-chat', { detail: { type: 'zalo' } })) } },
-        ].map((c) => (
-          <button
-            key={c.title}
-            onClick={c.action}
-            type="button"
-            className="rounded-2xl border border-sage-200 bg-white p-5 text-center shadow-sm hover:shadow-md transition active:scale-95 w-full flex flex-col items-center justify-center focus:outline-none focus:border-sage-500 focus:ring-1 focus:ring-sage-200"
+      {/* Kênh hỗ trợ chính */}
+      <section id="contact" aria-labelledby="support-channels-heading" className="space-y-4">
+        <h2 id="support-channels-heading" className="font-serif text-xl font-bold text-[#25362b]">
+          Kênh tiếp nhận hỗ trợ chính thức
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <a
+            href="mailto:support@trithuc.vn"
+            className="flex items-start gap-3.5 rounded-2xl border border-[#dfe6dc] bg-white p-5 shadow-sm transition hover:border-[#a7bea6] hover:shadow-md"
           >
-            <div className="text-3xl mb-2">{c.icon}</div>
-            <div className="font-bold text-stone-900">{c.title}</div>
-            <div className="text-sm font-semibold mt-1" style={{ color: '#5F7F60' }}>{c.desc}</div>
-            <div className="text-xs text-stone-400 mt-0.5">{c.sub}</div>
-          </button>
-        ))}
-      </div>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#edf3ed] text-[#405940]">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m3 7 9 6 9-6" />
+              </svg>
+            </span>
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-slate-900">Email thủ thư</div>
+              <div className="mt-0.5 text-xs font-semibold text-[#5F7F60]">support@trithuc.vn</div>
+              <p className="mt-1 text-xs text-slate-500">Phản hồi trong 2–4 giờ làm việc</p>
+            </div>
+          </a>
+
+          <a
+            href="tel:18001234"
+            className="flex items-start gap-3.5 rounded-2xl border border-[#dfe6dc] bg-white p-5 shadow-sm transition hover:border-[#a7bea6] hover:shadow-md"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#edf3ed] text-[#405940]">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M7 3H5a2 2 0 0 0-2 2c0 8.84 7.16 16 16 16a2 2 0 0 0 2-2v-2l-5-2-2 3a14 14 0 0 1-6-6l3-2-2-5Z" />
+              </svg>
+            </span>
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-slate-900">Đường dây nóng</div>
+              <div className="mt-0.5 text-xs font-semibold text-[#5F7F60]">1800 1234</div>
+              <p className="mt-1 text-xs text-slate-500">T2–T6: 8:00–21:00 · T7–CN: 9:00–18:00</p>
+            </div>
+          </a>
+
+          <Link
+            to="/contact"
+            className="flex items-start gap-3.5 rounded-2xl border border-[#dfe6dc] bg-white p-5 shadow-sm transition hover:border-[#a7bea6] hover:shadow-md"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#edf3ed] text-[#405940]">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </span>
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-slate-900">Gửi yêu cầu trực tuyến</div>
+              <div className="mt-0.5 text-xs font-semibold text-[#5F7F60]">Biểu mẫu liên hệ &amp; Mạng xã hội</div>
+              <p className="mt-1 text-xs text-slate-500">Hỗ trợ đề xuất sách và gia hạn</p>
+            </div>
+          </Link>
+        </div>
+      </section>
+
+      {/* Quy trình 4 bước */}
+      <section aria-labelledby="support-guide-heading" className="rounded-2xl border border-[#dfe6dc] bg-white p-6 shadow-sm sm:p-8">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 id="support-guide-heading" className="font-serif text-xl font-bold text-[#25362b]">
+              Quy trình sử dụng thư viện
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">Bốn bước cơ bản dành cho bạn đọc mới tại Tri Thức</p>
+          </div>
+          <Link to="/policy#return" className="text-xs font-semibold text-[#5F7F60] hover:underline">
+            Xem đầy đủ quy định mượn trả →
+          </Link>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {guides.map((item) => (
+            <div key={item.step} className="rounded-xl border border-[#e8ede6] bg-[#f8faf7] p-4">
+              <div className="text-xs font-black tracking-widest text-[#5F7F60]">BƯỚC {item.step}</div>
+              <h3 className="mt-2 text-sm font-bold text-slate-900">{item.title}</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* FAQ */}
-      <div id="faq" className="rounded-2xl border border-sage-200 bg-white p-6 shadow-sm transition-all duration-300">
-        <h2 className="text-xl font-bold text-stone-900 mb-5">❓ Câu hỏi thường gặp</h2>
-        <div className="space-y-4">
-          {faqs.map((item, i) => (
-            <details key={i} className="group rounded-xl border border-sage-100 bg-sage-50 px-4 py-3 cursor-pointer">
-              <summary className="font-semibold text-stone-800 list-none flex items-center justify-between">
-                {item.q}
-                <svg viewBox="0 0 24 24" className="h-4 w-4 text-sage-600 transition group-open:rotate-180" fill="none" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+      <section id="faq" aria-labelledby="faq-heading" className="rounded-2xl border border-[#dfe6dc] bg-white p-6 shadow-sm sm:p-8">
+        <h2 id="faq-heading" className="font-serif text-xl font-bold text-[#25362b] mb-5">
+          Câu hỏi thường gặp
+        </h2>
+        <div className="space-y-3">
+          {faqs.map((item) => (
+            <details key={item.q} className="group rounded-xl border border-[#e3eae1] bg-[#f9fbf8] px-4 py-3.5 cursor-pointer">
+              <summary className="flex items-center justify-between gap-3 text-sm font-semibold text-slate-800 list-none">
+                <span>{item.q}</span>
+                <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#5F7F60] transition group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
               </summary>
-              <p className="mt-3 text-sm text-stone-600 leading-relaxed">{item.a}</p>
+              <p className="mt-3 border-t border-[#e7ece5] pt-3 text-xs leading-6 text-slate-600 sm:text-sm">
+                {item.a}
+              </p>
             </details>
           ))}
         </div>
-      </div>
+      </section>
 
-      <div className="text-center">
-        <Link to="/contact" className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white shadow-sm hover:opacity-90 transition"
-          style={{ background: 'linear-gradient(135deg, #5F7F60, #4E694F)' }}>
-          📮 Gửi yêu cầu hỗ trợ →
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <Link
+          to="/contact"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#5F7F60] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#405940]"
+        >
+          Liên hệ trực tiếp với thư viện →
+        </Link>
+        <Link
+          to="/policy"
+          className="inline-flex items-center gap-2 rounded-xl border border-[#d6e0d4] bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-[#f8faf7]"
+        >
+          Chính sách &amp; Điều khoản
         </Link>
       </div>
     </div>
   )
 }
-

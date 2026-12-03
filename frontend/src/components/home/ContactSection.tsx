@@ -28,6 +28,62 @@ function ContactIcon({ name, className = 'h-5 w-5' }: { name: IconName; classNam
   )
 }
 
+export const LIBRARY_SOCIAL_CHANNELS = [
+  {
+    id: 'facebook',
+    name: 'Facebook',
+    subtitle: 'Cộng đồng Thư viện & Văn hóa đọc',
+    href: 'https://www.facebook.com/nlv.gov.vn',
+    color: '#1877F2',
+  },
+  {
+    id: 'messenger',
+    name: 'Messenger',
+    subtitle: 'Nhắn tin hỗ trợ bạn đọc',
+    href: 'https://www.messenger.com/t/nlv.gov.vn',
+    color: '#0084FF',
+  },
+  {
+    id: 'zalo',
+    name: 'Zalo',
+    subtitle: 'Kênh Zalo hỗ trợ mượn trả',
+    href: 'https://zalo.me',
+    color: '#0068FF',
+  },
+  {
+    id: 'youtube',
+    name: 'YouTube',
+    subtitle: 'Kênh Video Thư viện & Sách',
+    href: 'https://www.youtube.com/@baotangthuvienbrvt',
+    color: '#FF0000',
+  },
+]
+
+function SocialBrandIcon({ id }: { id: string }) {
+  if (id === 'facebook') {
+    return (
+      <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
+        <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+      </svg>
+    )
+  }
+  if (id === 'messenger') {
+    return (
+      <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
+        <path d="M12 2C6.477 2 2 6.145 2 11.259c0 2.912 1.454 5.512 3.727 7.21V22l3.405-1.869c.909.252 1.872.388 2.868.388 5.523 0 10-4.145 10-9.26C22 6.145 17.523 2 12 2zm1.06 12.416-2.548-2.719-4.97 2.719 5.468-5.805 2.61 2.719 4.908-2.719-5.468 5.805z" />
+      </svg>
+    )
+  }
+  if (id === 'zalo') {
+    return <span className="text-xs font-black tracking-tight">Zalo</span>
+  }
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
+      <path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.94C17.93 4.8 12 4.8 12 4.8s-5.93 0-7.64.45A2.75 2.75 0 0 0 2.42 7.19 28.6 28.6 0 0 0 2 12a28.6 28.6 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.94c1.71.45 7.64.45 7.64.45s5.93 0 7.64-.45a2.75 2.75 0 0 0 1.94-1.94A28.6 28.6 0 0 0 22 12a28.6 28.6 0 0 0-.42-4.81zM10 15V9l5.2 3L10 15z" />
+    </svg>
+  )
+}
+
 function parseContactTopic(value: string): ContactTopic | '' {
   switch (value) {
     case 'ORDER':
@@ -49,8 +105,8 @@ function getErrorMessage(error: unknown) {
 }
 
 const fieldClass = 'w-full rounded-xl border border-[#dce5dc] bg-[#fbfcfa] py-3 pl-10 pr-3 text-sm text-[#304339] outline-none transition placeholder:text-[#9aa69c] focus:border-[#6f8f72] focus:ring-2 focus:ring-[#6f8f72]/10 disabled:opacity-60'
-const storeAddress = '123 Đường Sách, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh'
-const mapSearchQuery = encodeURIComponent(storeAddress)
+const libraryAddress = '123 Đường Sách, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh'
+const mapSearchQuery = encodeURIComponent(libraryAddress)
 const mapEmbedUrl = `https://maps.google.com/maps?q=${mapSearchQuery}&output=embed`
 const mapDirectionsUrl = `https://www.google.com/maps/search/?api=1&query=${mapSearchQuery}`
 
@@ -74,7 +130,7 @@ export function ContactSection() {
         topic: topic || undefined,
         message: message.trim(),
       })
-      toast.success('Cảm ơn bạn! Chúng tôi sẽ sớm phản hồi.')
+      toast.success('Cảm ơn bạn! Thư viện sẽ sớm phản hồi.')
       setName('')
       setEmail('')
       setPhone('')
@@ -88,9 +144,9 @@ export function ContactSection() {
   }
 
   const contactDetails = [
-    { icon: 'pin' as const, label: 'Địa chỉ', text: storeAddress },
-    { icon: 'phone' as const, label: 'Điện thoại', text: '1800 1234', href: 'tel:18001234' },
-    { icon: 'email' as const, label: 'Email', text: 'support@sachstore.vn', href: 'mailto:support@sachstore.vn' },
+    { icon: 'pin' as const, label: 'Địa chỉ thư viện', text: libraryAddress },
+    { icon: 'phone' as const, label: 'Hotline hỗ trợ', text: '1800 1234', href: 'tel:18001234' },
+    { icon: 'email' as const, label: 'Email thủ thư', text: 'support@trithuc.vn', href: 'mailto:support@trithuc.vn' },
     { icon: 'clock' as const, label: 'Giờ mở cửa', text: 'T2–T6: 08:00–21:00 · T7–CN: 09:00–18:00' },
   ]
 
@@ -114,17 +170,17 @@ export function ContactSection() {
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#faf9f6]/95 via-[#faf9f6]/90 to-[#faf9f6]/80" />
 
           <div className="max-w-lg">
-            <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#52715d]">Liên hệ với chúng tôi</p>
-            <h2 id="home-contact-heading" className="mt-4 font-serif text-3xl font-semibold leading-tight text-[#233b30] sm:text-4xl">
+            <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#52715d]">Liên hệ Thư viện Tri Thức</p>
+            <h1 id="home-contact-heading" className="mt-3 font-serif text-3xl font-semibold leading-tight text-[#233b30] sm:text-4xl">
               Chúng tôi luôn sẵn sàng lắng nghe bạn
-            </h2>
+            </h1>
             <p className="mt-4 max-w-md text-sm leading-6 text-[#68786c]">
-              Mọi ý kiến, thắc mắc hay đóng góp của bạn đều rất quý giá. Hãy liên hệ để cùng xây dựng một cộng đồng yêu sách ngày càng phát triển hơn.
+              Mọi ý kiến, yêu cầu gia hạn, đề xuất đầu sách hay thắc mắc về quy trình mượn trả đều được đội ngũ thủ thư tiếp nhận và hỗ trợ nhanh chóng.
             </p>
             <div className="mt-5 h-0.5 w-12 rounded-full bg-[#66856c]" />
           </div>
 
-          <div className="mt-8 space-y-4">
+          <div className="mt-7 space-y-3.5">
             {contactDetails.map((item) => (
               <div key={item.label} className="flex items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#315c4d] text-white shadow-sm">
@@ -143,6 +199,35 @@ export function ContactSection() {
               </div>
             ))}
           </div>
+
+          {/* Kênh mạng xã hội chính thức */}
+          <div className="mt-7 border-t border-[#e4e6de] pt-6">
+            <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[#52715d]">
+              Kết nối mạng xã hội về Thư viện &amp; Văn hóa đọc
+            </p>
+            <div className="grid grid-cols-2 gap-2.5">
+              {LIBRARY_SOCIAL_CHANNELS.map((social) => (
+                <a
+                  key={social.id}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-2.5 rounded-xl border border-[#dfe5dc] bg-white px-3 py-2.5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#9eb79c] hover:shadow-md"
+                >
+                  <span
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white shadow-sm"
+                    style={{ backgroundColor: social.color }}
+                  >
+                    <SocialBrandIcon id={social.id} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-bold text-[#243b2e] group-hover:text-[#195432]">{social.name} ↗</span>
+                    <span className="block truncate text-[10px] text-slate-500">{social.subtitle}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="flex items-center bg-[#f3f2ee] p-4 sm:p-7 lg:p-9">
@@ -152,7 +237,7 @@ export function ContactSection() {
                 <ContactIcon name="send" className="h-5 w-5" />
               </span>
               <div>
-                <h3 className="font-serif text-xl font-bold text-[#244438] sm:text-2xl">Gửi tin nhắn cho chúng tôi</h3>
+                <h2 className="font-serif text-xl font-bold text-[#244438] sm:text-2xl">Gửi tin nhắn cho thủ thư</h2>
                 <p className="mt-1 text-xs text-[#839087]">Chúng tôi sẽ phản hồi trong thời gian sớm nhất.</p>
               </div>
             </div>
@@ -162,7 +247,7 @@ export function ContactSection() {
                 <span className="mb-1.5 block text-xs font-semibold text-[#405247]">Họ và tên *</span>
                 <span className="relative block">
                   <ContactIcon name="person" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#91a096]" />
-                  <input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={120} required disabled={submitting} placeholder="Nhập họ và tên" className={fieldClass} />
+                  <input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={120} required disabled={submitting} className={fieldClass} />
                 </span>
               </label>
 
@@ -170,7 +255,7 @@ export function ContactSection() {
                 <span className="mb-1.5 block text-xs font-semibold text-[#405247]">Email *</span>
                 <span className="relative block">
                   <ContactIcon name="email" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#91a096]" />
-                  <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" maxLength={254} required disabled={submitting} placeholder="example@gmail.com" className={fieldClass} />
+                  <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" maxLength={254} required disabled={submitting} className={fieldClass} />
                 </span>
               </label>
 
@@ -178,7 +263,7 @@ export function ContactSection() {
                 <span className="mb-1.5 block text-xs font-semibold text-[#405247]">Số điện thoại</span>
                 <span className="relative block">
                   <ContactIcon name="phone" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#91a096]" />
-                  <input type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" maxLength={30} disabled={submitting} placeholder="Nhập số điện thoại" className={fieldClass} />
+                  <input type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" maxLength={30} disabled={submitting} className={fieldClass} />
                 </span>
               </label>
 
@@ -186,10 +271,10 @@ export function ContactSection() {
                 <span className="mb-1.5 block text-xs font-semibold text-[#405247]">Chủ đề</span>
                 <select value={topic} onChange={(event) => setTopic(parseContactTopic(event.target.value))} disabled={submitting} className={`${fieldClass} pl-3`}>
                   <option value="">Chọn chủ đề</option>
-                  <option value="ORDER">Vấn đề đơn hàng</option>
-                  <option value="RETURN">Đổi trả sách</option>
-                  <option value="PAYMENT">Thanh toán</option>
-                  <option value="SUGGEST">Góp ý / Đề xuất</option>
+                  <option value="ORDER">Mượn / Trả &amp; Gia hạn sách</option>
+                  <option value="RETURN">Thẻ độc giả &amp; Tài khoản</option>
+                  <option value="PAYMENT">Phí trễ hạn &amp; Bồi thường</option>
+                  <option value="SUGGEST">Đề xuất bổ sung đầu sách</option>
                   <option value="OTHER">Khác</option>
                 </select>
               </label>
@@ -199,7 +284,7 @@ export function ContactSection() {
               <span className="mb-1.5 block text-xs font-semibold text-[#405247]">Nội dung tin nhắn *</span>
               <span className="relative block">
                 <ContactIcon name="message" className="absolute left-3 top-3 h-4 w-4 text-[#91a096]" />
-                <textarea value={message} onChange={(event) => setMessage(event.target.value)} maxLength={5000} required disabled={submitting} rows={5} placeholder="Nhập nội dung cần hỗ trợ..." className={`${fieldClass} resize-y py-3 pl-10`} />
+                <textarea value={message} onChange={(event) => setMessage(event.target.value)} maxLength={5000} required disabled={submitting} rows={5} className={`${fieldClass} resize-y py-3 pl-10`} />
               </span>
             </label>
 
@@ -214,8 +299,8 @@ export function ContactSection() {
       <div className="bg-white px-5 py-6 sm:px-8">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h3 className="font-serif text-xl font-bold text-[#244438]">Tìm đường đến với chúng tôi</h3>
-            <p className="mt-1 text-xs text-[#718078]">{storeAddress}</p>
+            <h2 className="font-serif text-xl font-bold text-[#244438]">Tìm đường đến Thư viện Tri Thức</h2>
+            <p className="mt-1 text-xs text-[#718078]">{libraryAddress}</p>
           </div>
           <a href={mapDirectionsUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-[#416b55] hover:underline">
             Mở Google Maps <span aria-hidden="true">→</span>
@@ -224,7 +309,7 @@ export function ContactSection() {
         <div className="h-64 overflow-hidden rounded-2xl border border-[#e5e3dd] bg-[#f7f6f2] sm:h-80">
           <iframe
             src={mapEmbedUrl}
-            title="Bản đồ vị trí cửa hàng Tri thức"
+            title="Bản đồ vị trí Thư viện Tri Thức"
             className="h-full w-full border-0"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
@@ -235,7 +320,7 @@ export function ContactSection() {
 
       <div className="grid gap-5 bg-[#efeee9] px-6 py-6 sm:grid-cols-[1fr_auto] sm:items-center sm:px-10">
         <blockquote className="font-serif text-sm italic leading-6 text-[#43604d] sm:text-base">
-          “Mỗi câu hỏi của bạn là một bước tiến để chúng tôi phục vụ tốt hơn.”
+          “Mỗi trang sách mở ra một chân trời mới — Thư viện Tri Thức luôn đồng hành cùng bạn.”
           <span className="mt-2 block h-0.5 w-10 rounded-full bg-[#66856c]" />
         </blockquote>
         <div className="grid grid-cols-4 divide-x divide-[#c5d5bf]">

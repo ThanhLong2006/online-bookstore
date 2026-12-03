@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { setAuthUser } from '../services/auth'
+import { syncReaderOnAuth } from '../services/libraryStorage'
 import { BrandWordmark } from '../components/layout/BrandWordmark'
 
 type Mode = 'login' | 'register'
@@ -51,6 +52,7 @@ type StoredUser = {
   email: string
   password: string
   role: 'user' | 'admin'
+  joinedAt?: string
 }
 
 const USERS_KEY = 'qls_users'
@@ -117,21 +119,18 @@ export function AuthPage() {
           toast.error('Email đã tồn tại. Vui lòng dùng email khác.')
           return
         }
-        const isAdmin = name.trim().toLowerCase() === 'admin'
         const user: StoredUser = {
           name: name.trim(),
           email: email.trim(),
           password,
-          role: isAdmin ? 'admin' : 'user',
+          role: 'user',
+          joinedAt: new Date().toISOString(),
         }
         saveUsers([user, ...users])
-        toast.success(isAdmin ? 'Đăng ký thành công với quyền Quản trị!' : 'Đăng ký thành công!')
+        syncReaderOnAuth({ name: user.name, email: user.email, role: 'user' })
+        toast.success('Đăng ký thành công!')
         setMode('login')
-        setSuccessMessage(
-          isAdmin
-            ? 'Đăng ký thành công với quyền Quản trị. Vui lòng đăng nhập.'
-            : 'Đăng ký thành công. Vui lòng đăng nhập.',
-        )
+        setSuccessMessage('Đăng ký thành công. Vui lòng đăng nhập.')
         setPassword('')
         setConfirmPassword('')
       } finally {
@@ -152,9 +151,10 @@ export function AuthPage() {
         return
       }
       setAuthUser({ name: found.name, email: found.email, role: found.role })
+      syncReaderOnAuth({ name: found.name, email: found.email, role: found.role })
       toast.success('Đăng nhập thành công')
 
-      const target = next || (found.role === 'admin' ? '/admin' : '/')
+      const target = found.role === 'admin' ? '/admin' : (next && !next.startsWith('/admin') ? next : '/')
       navigate(target, { replace: true, state: { from: location.pathname } })
     } finally {
       setSubmitting(false)
@@ -219,7 +219,7 @@ export function AuthPage() {
                 'w-full rounded-xl border bg-white px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:ring-1 focus:ring-sage-300/30',
                 fieldError('name') ? 'border-rose-300 focus:border-rose-450' : 'border-stone-200 focus:border-sage-500',
               ].join(' ')}
-              placeholder="Nguyễn Văn A"
+              placeholder=" "
               autoComplete="name"
             />
             {fieldError('name') ? <div className="mt-1 text-[10px] font-semibold text-rose-700">{fieldError('name')}</div> : null}
@@ -236,7 +236,7 @@ export function AuthPage() {
               'w-full rounded-xl border bg-white px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:ring-1 focus:ring-sage-300/30',
               fieldError('email') ? 'border-rose-300 focus:border-rose-450' : 'border-stone-200 focus:border-sage-500',
             ].join(' ')}
-            placeholder="you@example.com"
+            placeholder=" "
             autoComplete="email"
           />
           {fieldError('email') ? <div className="mt-1 text-[10px] font-semibold text-rose-700">{fieldError('email')}</div> : null}
@@ -252,7 +252,7 @@ export function AuthPage() {
               'w-full rounded-xl border bg-white px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:ring-1 focus:ring-sage-300/30',
               fieldError('password') ? 'border-rose-300 focus:border-rose-450' : 'border-stone-200 focus:border-sage-500',
             ].join(' ')}
-            placeholder="••••••••"
+            placeholder=" "
             type="password"
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
           />
@@ -272,7 +272,7 @@ export function AuthPage() {
                   ? 'border-rose-300 focus:border-rose-450'
                   : 'border-stone-200 focus:border-sage-500',
               ].join(' ')}
-              placeholder="••••••••"
+              placeholder=" "
               type="password"
               autoComplete="new-password"
             />
