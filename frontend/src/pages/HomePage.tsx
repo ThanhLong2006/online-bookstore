@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { askBookAssistant } from '../services/api/bookAssistant'
 import { mockGetBooks } from '../services/api/mockData'
-import { ContactSection } from '../components/home/ContactSection'
+import { getAuthUser, onAuthChange } from '../services/auth'
 import type { Book } from '../types/book'
 
 const categories = [
@@ -79,6 +79,7 @@ function BookCard({ book, onSummarize, summarizing }: {
 }
 
 export function HomePage() {
+  const [isLoggedIn, setIsLoggedIn] = useState(() => Boolean(getAuthUser()))
   const [books, setBooks] = useState<Book[]>(() => mockGetBooks({ pageSize: 20, sort: 'rating_desc' }).items)
   const [searchText, setSearchText] = useState('')
   const [activeCategory, setActiveCategory] = useState('Tất cả')
@@ -89,6 +90,8 @@ export function HomePage() {
   const [summarizingId, setSummarizingId] = useState<string | number | null>(null)
   const assistantRef = useRef<HTMLElement | null>(null)
   const searchInputRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => onAuthChange(() => setIsLoggedIn(Boolean(getAuthUser()))), [])
 
   async function sendQuestion(prompt: string, book?: Book) {
     const question = prompt.trim()
@@ -151,14 +154,14 @@ export function HomePage() {
 
   return (
     <div className="space-y-12 pb-8">
-      <section aria-label="Banner Tri thức" className="overflow-hidden rounded-[24px] border border-[#e5e3dd] bg-[#faf9f6] shadow-sm">
-        <Link to="/books" aria-label="Khám phá danh mục sách Tri thức">
+      <section aria-label="Banner Tri thức" className="aspect-[4/1] w-full overflow-hidden">
+        <Link to="/books" aria-label="Khám phá danh mục sách Tri thức" className="block h-full w-full">
           <img
             src="/tri-thuc-banner.png"
             alt="Tri thức - không gian học tập, đọc sách và khám phá dành cho mọi độc giả."
-            width={1152}
-            height={768}
-            className="block h-auto w-full"
+            width={2073}
+            height={518}
+            className="block h-full w-full object-contain"
           />
         </Link>
       </section>
@@ -179,10 +182,10 @@ export function HomePage() {
         </div>
       </section>
 
-      <section aria-label="Lối tắt" className="grid gap-3 sm:grid-cols-3">
+      <section aria-label="Lối tắt" className={`grid gap-3 ${isLoggedIn ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
         {[
           { icon: '⌕', title: 'Tìm sách nhanh', text: 'Theo tên sách, tác giả và chủ đề', action: () => { searchInputRef.current?.focus(); searchInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }) } },
-          { icon: '♡', title: 'Sách yêu thích', text: 'Mở danh sách đọc cá nhân', href: '/wishlist' },
+          ...(isLoggedIn ? [{ icon: '♡', title: 'Sách yêu thích', text: 'Mở danh sách đọc cá nhân', href: '/wishlist' }] : []),
           { icon: '✦', title: 'Cố vấn sách AI', text: 'Nhận gợi ý đọc và tóm tắt', action: () => assistantRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) },
         ].map((feature) => (
           feature.href ? (
@@ -298,8 +301,6 @@ export function HomePage() {
           </div>
         </div>
       </section>
-
-      <ContactSection />
     </div>
   )
 }

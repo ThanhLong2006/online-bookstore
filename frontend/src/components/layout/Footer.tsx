@@ -17,50 +17,20 @@ export function Footer() {
               Công ty Cổ phần Sách và Thiết bị Giáo dục Tri Thức
             </p>
             <div className="text-xs text-slate-500 space-y-2.5 leading-relaxed font-normal">
-              <div className="flex items-start gap-2">
-                <span className="text-slate-400 mt-0.5">🏢</span>
+              <div>
                 <span><strong>Trụ sở chính:</strong> 123 Đường Sách, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh</span>
               </div>
-              <div className="flex items-start gap-2">
-                <span className="text-slate-400 mt-0.5">📝</span>
+              <div>
                 <span><strong>Giấy CNĐKDN số:</strong> 0109876543 do Sở KH&ĐT TP.HCM cấp ngày 10/10/2022</span>
               </div>
-              <div className="flex items-start gap-2">
-                <span className="text-slate-400 mt-0.5">👤</span>
+              <div>
                 <span><strong>Người đại diện pháp luật:</strong> Nguyễn Văn A</span>
               </div>
-              <div className="flex items-start gap-2">
-                <span className="text-slate-400 mt-0.5">✉️</span>
+              <div>
                 <span><strong>Email:</strong> support@sachstore.vn • <strong>Hotline:</strong> 1800 1234</span>
               </div>
             </div>
             
-            <div className="flex gap-3 pt-1">
-              {/* Facebook icon */}
-              <a href="#facebook-chat"
-                onClick={(e) => {
-                  e.preventDefault()
-                  window.dispatchEvent(new CustomEvent('open-mock-chat', { detail: { type: 'facebook' } }))
-                }}
-                className="group flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:bg-[#1877F2] hover:border-[#1877F2] hover:scale-110 active:scale-95"
-                title="Facebook Tri Thức">
-                <svg viewBox="0 0 24 24" className="h-4.5 w-4.5 text-slate-500 group-hover:text-white transition-colors duration-200" fill="currentColor">
-                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                </svg>
-              </a>
-              {/* Zalo icon */}
-              <a href="#zalo-chat"
-                onClick={(e) => {
-                  e.preventDefault()
-                  window.dispatchEvent(new CustomEvent('open-mock-chat', { detail: { type: 'zalo' } }))
-                }}
-                className="group flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:bg-[#0068FF] hover:border-[#0068FF] hover:scale-110 active:scale-95"
-                title="Zalo Tri Thức">
-                <svg viewBox="0 0 50 50" className="h-5 w-5 text-slate-500 group-hover:text-white transition-colors duration-200" fill="currentColor">
-                  <path d="M25 2C12.318 2 2 12.318 2 25c0 3.96 1.023 7.854 2.963 11.29L2.037 46.73c-.096.343.003.711.27.953A.999.999 0 0 0 3 48c.056 0 .112-.007.166-.021l10.849-2.928C17.45 46.99 21.21 48 25 48c12.682 0 23-10.318 23-23S37.682 2 25 2zM14 28h-2v-8h2v8zm4 0h-2v-8h2v8zm5 0h-2l-3-5v5h-2v-8h2l3 5v-5h2v8zm6-6h-4v1h4v2h-4v1h4v2h-6v-8h6v2z" />
-                </svg>
-              </a>
-            </div>
           </div>
 
           {/* Cột 2: Khám phá (col-span-2) */}

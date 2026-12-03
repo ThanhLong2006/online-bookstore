@@ -258,6 +258,7 @@ export function Header() {
             </div>
 
             <NavLink to="/news" className={navLinkClass}>Tin tức</NavLink>
+            <NavLink to="/contact" className={navLinkClass}>Liên hệ</NavLink>
           </nav>
         </div>
 
@@ -431,6 +432,7 @@ export function Header() {
               <MobileLink to="/trends" onClick={() => setMobileOpen(false)}>🔥 Xu hướng</MobileLink>
               {user && <MobileLink to="/wishlist" onClick={() => setMobileOpen(false)}>❤️ Yêu thích</MobileLink>}
               <MobileLink to="/news" onClick={() => setMobileOpen(false)}>📰 Tin tức</MobileLink>
+              <MobileLink to="/contact" onClick={() => setMobileOpen(false)}>📮 Liên hệ</MobileLink>
               {user && <MobileLink to="/notifications" onClick={() => setMobileOpen(false)}>🔔 Thông báo</MobileLink>}
               {user && <MobileLink to="/profile" onClick={() => setMobileOpen(false)}>👤 Tài khoản</MobileLink>}
               {!user && <MobileLink to="/login" onClick={() => setMobileOpen(false)}>🔑 Đăng nhập</MobileLink>}
