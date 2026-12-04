@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BrandWordmark } from './BrandWordmark'
 import { getAuthUser, onAuthChange } from '../../services/auth'
-import { LIBRARY_SOCIAL_CHANNELS } from '../home/ContactSection'
+import { LIBRARY_SOCIAL_CHANNELS, SocialBrandIcon } from '../home/ContactSection'
 
 export function Footer() {
   const [user, setUser] = useState(() => getAuthUser())
@@ -42,10 +42,28 @@ export function Footer() {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#e3eae1] bg-[#f8faf7] px-2.5 py-1.5 text-[11px] font-semibold text-[#35553f] transition hover:border-[#9eb79c] hover:bg-white"
+                  className="group inline-flex items-center gap-2 rounded-full border border-[#e3eae1] bg-white py-1.5 pl-2 pr-3 text-xs font-semibold text-[#35553f] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#b8cdb5] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6f8f72] focus-visible:ring-offset-2"
                 >
+                  <span
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                    style={{ color: social.color, backgroundColor: `${social.color}14` }}
+                    aria-hidden="true"
+                  >
+                    <SocialBrandIcon id={social.id} />
+                  </span>
                   <span>{social.name}</span>
-                  <span aria-hidden="true">↗</span>
+                  <svg
+                    viewBox="0 0 16 16"
+                    className="h-3.5 w-3.5 text-[#8a9a8d] transition duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#35553f]"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 11 11 5M5.5 5H11v5.5" />
+                  </svg>
                 </a>
               ))}
             </div>

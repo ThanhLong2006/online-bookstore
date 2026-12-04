@@ -59,7 +59,7 @@ export const LIBRARY_SOCIAL_CHANNELS = [
   },
 ]
 
-function SocialBrandIcon({ id }: { id: string }) {
+export function SocialBrandIcon({ id }: { id: string }) {
   if (id === 'facebook') {
     return (
       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">

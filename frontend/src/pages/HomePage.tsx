@@ -77,28 +77,28 @@ const whyChooseItems = [
     title: 'Nguồn sách bản quyền & biên mục chuẩn',
     description: 'Mỗi đầu sách đều đầy đủ thông tin tác giả, nhà xuất bản, năm phát hành và tóm tắt rõ ràng.',
     imageUrl: '/why-choose-1.jpg',
-    imageAlt: 'Kệ sách được phân loại gọn gàng tại Thư viện Tri Thức',
+    imageAlt: 'Những cuốn sách cũ xếp trên kệ gỗ trong thư viện',
   },
   {
     tag: 'Đồng hành cùng Toro',
     title: 'Gợi ý & tóm tắt sách thông minh',
     description: 'Trợ lý AI Toro hỗ trợ tìm sách đúng chủ đề quan tâm và tóm tắt nhanh ý chính trước khi mượn.',
-    imageUrl: '/why-choose-2.jpg',
-    imageAlt: 'Robot trợ lý Toro hỗ trợ độc giả chọn sách trên bàn đọc',
+    imageUrl: '/why-choose-toro-unsplash.png',
+    imageAlt: 'Robot hỗ trợ độc giả tìm và chọn sách tại thư viện',
   },
   {
     tag: 'Quy trình minh bạch',
     title: 'Quản lý mượn – trả trực quan',
     description: 'Kiểm soát thời hạn 14 ngày, lịch sử mượn trả và tình trạng từng bản sách rõ ràng, đúng hẹn.',
     imageUrl: '/why-choose-3.jpg',
-    imageAlt: 'Quầy thủ thư với thẻ đọc sách và lịch theo dõi mượn trả',
+    imageAlt: 'Thủ thư tra cứu sách trên máy tính tại quầy thư viện',
   },
   {
     tag: 'Trải nghiệm đọc mở',
     title: 'Không gian đọc sáng thoáng, thân thiện',
     description: 'Giao diện dịu mắt, lưu danh sách sách yêu thích và cập nhật tin tức văn hóa đọc mỗi tuần.',
     imageUrl: '/why-choose-4.jpg',
-    imageAlt: 'Không gian phòng đọc tràn ngập ánh sáng tự nhiên và cây xanh',
+    imageAlt: 'Lối đi yên tĩnh giữa các kệ sách và ghế bành trong thư viện',
   },
 ]
 
